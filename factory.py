@@ -42,7 +42,13 @@ from PIL import Image, ImageDraw, ImageFont
 OUT_DIR = Path(os.environ.get("OUT_DIR", "output_pack"))
 TELOS_PATH = Path(os.environ.get("TELOS_PATH", "telos_voice.json"))
 VOICE_CONTEXT_OVERRIDE = os.environ.get("VOICE_CONTEXT", "").strip()
-HANDLE = (os.environ.get("HANDLE", "").strip() or "@yourtherapyhandle")
+HANDLE = (os.environ.get("HANDLE", "").strip() or "@psychtaleswithaashita")
+# Every public asset names the creator's actual status. Non-negotiable for a
+# trainee: the audience must never be able to mistake this for licensed care.
+DISCLOSURE = (
+    os.environ.get("DISCLOSURE", "").strip()
+    or "Trainee Counselling Psychologist (supervised) — educational only"
+)
 VOICE = os.environ.get("VOICE", "en-IN-NeerjaNeural").strip()
 MODELS_TOKEN = os.environ.get("MODELS_TOKEN", "").strip()
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -644,7 +650,7 @@ def render_carousel_slides(pack: Dict[str, Any], out_dir: Path, handle: str) -> 
             fill=PALETTE["cream"] if is_cover else PALETTE["sage_dark"],
         )
 
-        cue = "Educational only • Tele-MANAS 14416" if is_closing else "Swipe →"
+        cue = "Educational only • Tele-MANAS 14416" if is_closing else "Trainee (supervised) • Swipe →"
         qb = draw.textbbox((0, 0), cue, font=font_small)
         draw.text(
             (W - inner_x - (qb[2] - qb[0]), footer_y + 2),
@@ -713,7 +719,7 @@ def render_reel_background(pack: Dict[str, Any], out_dir: Path, handle: str) -> 
     draw.text((100, H - 215), handle, font=font_badge, fill=PALETTE["cream"])
     footer_lines = wrap_lines(
         draw,
-        "Educational reflection • Not therapy or crisis care (Tele-MANAS 14416)",
+        "Trainee Counselling Psychologist (supervised) • Not therapy or crisis care (Tele-MANAS 14416)",
         font_footer,
         W - 200,
     )
@@ -989,6 +995,7 @@ def write_post_copy(pack: Dict[str, Any], out_dir: Path, handle: str, audio_mode
 ONEWELL 6-AGENT CONTENT PACK & ETHICS BRIEF
 Generated: {now_ist}
 Handle:    {handle}
+Disclosure:{DISCLOSURE}
 AI Mode:   {pack.get('generation_mode', 'unknown')}
 Voiceover: {audio_mode}
 =====================================================================

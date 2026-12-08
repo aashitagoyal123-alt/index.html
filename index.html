@@ -179,10 +179,14 @@
 <!-- PUBLIC CLIENT BIO & INTAKE VIEW (Shown ONLY when URL has ?mode=client) -->
 <div id="clientPortalView" class="container hidden" style="max-width:520px;margin-top:36px;">
   <div class="card">
-    <span class="pill" style="margin-bottom:10px;">Confidential 1:1 Therapy · India (Online / IST)</span>
-    <h2 id="pubPracticeName" style="margin-top:6px;">🛋️ 1:1 Therapy & Nervous System Practice</h2>
+    <span class="pill" style="margin-bottom:10px;">Trainee Counselling Psychologist · Supervised · Online (IST)</span>
+    <h2 id="pubPracticeName" style="margin-top:6px;">PsychTales with Aashita</h2>
     <p style="color:var(--muted);">
-      A calm, non-judgmental space for individual therapy, emotional regulation, boundaries, and grounded self-understanding.
+      Everyday psychology explained without shame — for young adults, teenagers and parents. Animated explainers most days, one face-and-voice reel a week, one long video on Sundays.
+    </p>
+    <div id="pubSocialRow" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;"></div>
+    <p class="muted" style="margin:0 0 12px;padding:8px 10px;background:var(--soft);border-radius:8px;">
+      <strong>Who is writing this:</strong> Aashita Goyal, <strong>Trainee Counselling Psychologist</strong> in a supervised Masters programme in India. Trainee status is stated on every post. Content here is educational — it is not therapy, not assessment, and not a diagnosis.
     </p>
     <a id="pubIntakeBtn" class="btn btn-wa" style="width:100%;text-align:center;margin-bottom:10px;" target="_blank" rel="noopener" href="#">
       💬 Request a Consultation on WhatsApp
@@ -206,8 +210,8 @@
   <header>
     <div class="brand">
       <img src="icons/icon-192.png" alt="" width="28" height="28" style="border-radius:7px;" />
-      Onewell Agent OS
-      <span class="pill">Phone + Laptop App</span>
+      PsychTales Studio
+      <span class="pill">Trainee · Pro bono · IG + YT</span>
     </div>
     <nav id="mainNav">
       <button type="button" data-tab="hq" class="active" onclick="showTab('hq', this)">🧠 HQ & Inbox</button>
@@ -323,8 +327,11 @@
               <input type="datetime-local" id="clTime" />
             </div>
             <div>
-              <label class="field-label" for="clFee">Fee (INR ₹)</label>
-              <input type="number" id="clFee" placeholder="1500" value="1500" />
+              <div data-money="1">
+                <label class="field-label" for="clFee">Fee (INR ₹)</label>
+                <input type="number" id="clFee" placeholder="1500" value="1500" />
+              </div>
+              <p class="muted" data-probono="1" style="margin:0 0 8px;">Pro bono mode: no fee is recorded for this client.</p>
             </div>
           </div>
 
@@ -364,14 +371,14 @@
         </p>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Client Code</th><th>Session (IST)</th><th>Consents</th><th>Fee &amp; Status</th><th>1-Tap Human-Transmit Actions</th></tr></thead>
+            <thead><tr><th>Client Code</th><th>Session (IST)</th><th>Consents</th><th id="thFee">Fee &amp; Status</th><th>1-Tap Human-Transmit Actions</th></tr></thead>
             <tbody id="clientTableBody"></tbody>
           </table>
         </div>
       </div>
 
       <div class="card">
-        <h3>📒 What Actually Happened (Session Ledger &amp; Month Money)</h3>
+        <h3 id="ledgerTitle">📒 What Actually Happened (Session Ledger &amp; Month Money)</h3>
         <p class="muted" style="margin-top:0;">
           A session is not "Done" just because the clock passed. Record the real outcome here, and the money panel stops guessing.
           <strong>Nothing auto-charges and nothing auto-sends</strong> — the app only applies <em>your own stated policy</em> to the amount and offers you a 1-tap receipt.
@@ -383,8 +390,8 @@
             <input id="lfCancelHours" type="number" min="0" max="168" step="1" placeholder="24" />
           </div>
           <div>
-            <label class="field-label" for="lfNoShowPct">Fee you charge for no-show / late cancel</label>
-            <select id="lfNoShowPct">
+            <label class="field-label" for="lfNoShowPct" data-money="1">Fee you charge for no-show / late cancel</label>
+            <select id="lfNoShowPct" data-money="1">
               <option value="0">0% — I don't charge</option>
               <option value="50">50% of session fee</option>
               <option value="100">100% of session fee</option>
@@ -408,7 +415,7 @@
           </div>
           <div>
             <label class="field-label">&nbsp;</label>
-            <button type="button" class="btn btn-outline" onclick="exportLedgerCsv()">⬇️ Coded CSV for CA</button>
+            <button type="button" class="btn btn-outline" onclick="exportLedgerCsv()" data-money="1">⬇️ Coded CSV for CA</button>
           </div>
           <div>
             <label class="field-label">&nbsp;</label>
@@ -717,10 +724,21 @@
           <input id="cfgRepo" placeholder="aashitagoyal123-alt/index.html" />
           <label class="field-label" for="cfgToken">GitHub Token (Only needed for 1-tap send from inside app; stored locally)</label>
           <input id="cfgToken" type="password" placeholder="ghp_... (optional — reading Inbox works without a token!)" />
-          <label class="field-label" for="cfgUpi">UPI ID for Session Invoices</label>
-          <input id="cfgUpi" placeholder="yourname@okaxis" />
+          <label class="check-row" style="margin:10px 0 4px;">
+            <input type="checkbox" id="cfgBilling" />
+            <span><strong>I charge clients</strong> — show fees, UPI receipts and the money ledger. Leave OFF for pro bono work.</span>
+          </label>
+          <div data-money="1">
+            <label class="field-label" for="cfgUpi">UPI ID for Session Invoices</label>
+            <input id="cfgUpi" placeholder="yourname@okaxis" />
+          </div>
           <label class="field-label" for="cfgPhone">Practice WhatsApp (with 91, digits only)</label>
           <input id="cfgPhone" placeholder="919876543210" />
+          <label class="field-label" for="cfgInsta"><strong>Social links</strong> — shown on your public bio page</label>
+          <input id="cfgInsta" placeholder="https://www.instagram.com/psychtaleswithaashita" />
+          <input id="cfgYoutube" placeholder="https://www.youtube.com/channel/..." style="margin-top:6px;" />
+          <input id="cfgThreads" placeholder="https://www.threads.com/@psychtaleswithaashita" style="margin-top:6px;" />
+          <input id="cfgLinkedin" placeholder="https://www.linkedin.com/in/aashita-goyal-psychology" style="margin-top:6px;" />
           <label class="field-label" for="cfgResourceUrl">Free Worksheet / Resource URL (for Public Bio Page)</label>
           <input id="cfgResourceUrl" placeholder="https://..." />
           <button type="button" class="btn" onclick="saveSettings()">💾 Save Settings on This Device</button>
@@ -861,15 +879,22 @@ const DEFAULT_STATE = {
     lastDoctorRun: ''
   },
   settings: {
-    practiceName: '🛋️ 1:1 Therapy & Nervous System Practice',
-    handle: '@yourtherapyhandle',
+    practiceName: 'PsychTales with Aashita',
+    handle: '@psychtaleswithaashita',
     repo: 'aashitagoyal123-alt/index.html',
     token: '',
-    upi: 'therapist@upi',
-    phone: '919876543210',
+    upi: '',
+    phone: '',
     resourceUrl: '',
     cancelWindowHours: 24,
-    noShowFeePct: 100
+    noShowFeePct: 100,
+    billingEnabled: false,
+    social: {
+      instagram: 'https://www.instagram.com/psychtaleswithaashita',
+      youtube: 'https://www.youtube.com/channel/UCeH9DkbCDk4aJ112HKUvPYg',
+      threads: 'https://www.threads.com/@psychtaleswithaashita',
+      linkedin: 'https://www.linkedin.com/in/aashita-goyal-psychology'
+    }
   }
 };
 
@@ -1344,9 +1369,16 @@ function saveSettings() {
   state.settings.handle = document.getElementById('cfgHandle').value.trim() || '@yourtherapyhandle';
   state.settings.repo = document.getElementById('cfgRepo').value.trim() || 'aashitagoyal123-alt/index.html';
   state.settings.token = document.getElementById('cfgToken').value.trim();
-  state.settings.upi = document.getElementById('cfgUpi').value.trim() || 'therapist@upi';
-  state.settings.phone = cleanPhone(document.getElementById('cfgPhone').value) || '919876543210';
+  state.settings.upi = document.getElementById('cfgUpi').value.trim();
+  state.settings.phone = cleanPhone(document.getElementById('cfgPhone').value);
   state.settings.resourceUrl = document.getElementById('cfgResourceUrl').value.trim();
+  state.settings.billingEnabled = document.getElementById('cfgBilling').checked;
+  state.settings.social = {
+    instagram: document.getElementById('cfgInsta').value.trim(),
+    youtube: document.getElementById('cfgYoutube').value.trim(),
+    threads: document.getElementById('cfgThreads').value.trim(),
+    linkedin: document.getElementById('cfgLinkedin').value.trim()
+  };
   save();
   fetchAgentInbox();
   alert('Settings saved on this device!');
@@ -1603,6 +1635,25 @@ const OUTCOME_LABEL = {
   'cancelled-in-time': 'Cancelled in time'
 };
 
+function billingOn() {
+  return state.settings.billingEnabled === true;
+}
+
+function applyBillingMode() {
+  const on = billingOn();
+  document.querySelectorAll('[data-money]').forEach(el => el.classList.toggle('hidden', !on));
+  document.querySelectorAll('[data-probono]').forEach(el => el.classList.toggle('hidden', on));
+  const box = document.getElementById('cfgBilling');
+  if (box) box.checked = on;
+
+  const th = document.getElementById('thFee');
+  if (th) th.textContent = on ? 'Fee & Status' : 'Payment';
+  const lt = document.getElementById('ledgerTitle');
+  if (lt) lt.textContent = on
+    ? '📒 What Actually Happened (Session Ledger & Month Money)'
+    : '📒 What Actually Happened (Session Ledger)';
+}
+
 function feeOf(c) {
   const n = Number(c && (c.feeCharged !== undefined && c.feeCharged !== null ? c.feeCharged : c.fee) || 0);
   return isNaN(n) ? 0 : Math.round(n);
@@ -1659,8 +1710,9 @@ function renderLedger() {
   if (hEl && document.activeElement !== hEl) hEl.value = hours;
   if (pEl && document.activeElement !== pEl) pEl.value = String(pct);
 
-  document.getElementById('lfPolicyLine').innerHTML =
-    `Your stated policy: free cancellation up to <strong>${hours}h</strong> before; <strong>${pct}%</strong> fee for no-show or later cancellation. The app never charges anyone — it just fills the amount and gives you a 1-tap UPI receipt.`;
+  document.getElementById('lfPolicyLine').innerHTML = billingOn()
+    ? `Your stated policy: free cancellation up to <strong>${hours}h</strong> before; <strong>${pct}%</strong> fee for no-show or later cancellation. The app never charges anyone — it just fills the amount and gives you a 1-tap UPI receipt.`
+    : `Pro bono mode: free cancellation up to <strong>${hours}h</strong> before, and <strong>no fee is ever charged</strong> — not for no-shows, not for late cancels. Turn on “I charge clients” in ⚙️ Settings when that changes.`;
 
   // ---- money for the selected month ----
   const live = state.clients.filter(c => !c.archived);
@@ -1675,12 +1727,17 @@ function renderLedger() {
   const waived = live.filter(c => (c.outcome === 'no-show' || c.outcome === 'cancelled-late') && feeOf(c) < Number(c.fee || 0) && inMonth(c.time))
     .reduce((a, c) => a + (Number(c.fee || 0) - feeOf(c)), 0);
 
+  const moneyTiles = billingOn()
+    ? lfStat('Collected', '₹' + collected, 'cash basis, by paid date', 'var(--accent-dark)') +
+      lfStat('Invoiced, unpaid', '₹' + pending, pending ? 'one tap to mark paid' : 'nothing outstanding', pending ? 'var(--warn)' : 'var(--muted)') +
+      lfStat('Attended but unbilled', '₹' + unbilled, unbilled ? 'send the receipt' : 'all invoiced', unbilled ? 'var(--urgent)' : 'var(--muted)')
+    : lfStat('Pro bono', 'No fees', 'nothing is charged or invoiced', 'var(--muted)') +
+      lfStat('Sessions this month', String(state.clients.filter(c => !c.archived && String(c.time || '').slice(0, 7) === month).length), 'in the selected month');
+
   document.getElementById('lfSummary').innerHTML =
     lfStat('Sessions attended', attended, 'outcome marked in this month') +
-    lfStat('Collected', '₹' + collected, 'cash basis, by paid date', 'var(--accent-dark)') +
-    lfStat('Invoiced, unpaid', '₹' + pending, pending ? 'one tap to mark paid' : 'nothing outstanding', pending ? 'var(--warn)' : 'var(--muted)') +
-    lfStat('Attended but unbilled', '₹' + unbilled, unbilled ? 'send the receipt' : 'all invoiced', unbilled ? 'var(--urgent)' : 'var(--muted)') +
-    lfStat('No-shows / cancels', noShows + ' / ' + cancelled, waived ? '₹' + waived + ' not charged by your choice' : 'per your policy');
+    moneyTiles +
+    lfStat('No-shows / cancels', noShows + ' / ' + cancelled, billingOn() ? (waived ? '₹' + waived + ' not charged by your choice' : 'per your policy') : 'pro bono — no fee either way');
 
   // ---- pending outcomes list ----
   const now = Date.now();
@@ -2452,21 +2509,43 @@ async function runDoctor() {
       : 'Every past session has an outcome (attended / no-show / cancelled).',
     unrecorded.length ? '📒 Session Ledger → mark what actually happened. Until then the month money is incomplete by design.' : '');
 
-  // 18. Attended but never invoiced
-  const unbilledNow = liveClients.filter(c => c.outcome === 'attended' && c.status === 'Draft');
-  push('Attendance invoiced', unbilledNow.length ? 'warn' : 'ok',
-    unbilledNow.length
-      ? `${unbilledNow.length} attended session(s) still at "Draft" — ₹${unbilledNow.reduce((a, c) => a + feeOf(c), 0)} not billed: ${unbilledNow.slice(0, 4).map(c => c.code).join(', ')}.`
-      : 'No attended session is sitting unbilled.',
-    unbilledNow.length ? '🛋️ Practice → tap the status pill to reach "Invoice Sent", then 🧾 PDF for the UPI receipt.' : '');
+  // 18-19. Money checks only exist if you actually charge
+  if (billingOn()) {
+    const unbilledNow = liveClients.filter(c => c.outcome === 'attended' && c.status === 'Draft');
+    push('Attendance invoiced', unbilledNow.length ? 'warn' : 'ok',
+      unbilledNow.length
+        ? `${unbilledNow.length} attended session(s) still at "Draft" — ₹${unbilledNow.reduce((a, c) => a + feeOf(c), 0)} not billed: ${unbilledNow.slice(0, 4).map(c => c.code).join(', ')}.`
+        : 'No attended session is sitting unbilled.',
+      unbilledNow.length ? '🛋️ Practice → tap the status pill to reach "Invoice Sent", then 🧾 PDF for the UPI receipt.' : '');
 
-  // 19. Old unpaid invoices
-  const stale = liveClients.filter(c => c.status === 'Invoice Sent' && c.invoicedAt && (Date.now() - new Date(c.invoicedAt).getTime()) > 30 * 86400000);
-  push('Invoices older than 30 days', stale.length ? 'warn' : 'ok',
-    stale.length
-      ? `${stale.length} invoice(s) unpaid for over a month: ${stale.slice(0, 4).map(c => c.code).join(', ')}.`
-      : 'Nothing is sitting unpaid past 30 days.',
-    stale.length ? 'This is a nudge, not an instruction — some clients pay late for good reasons. Only you decide whether to chase it.' : '');
+    const stale = liveClients.filter(c => c.status === 'Invoice Sent' && c.invoicedAt && (Date.now() - new Date(c.invoicedAt).getTime()) > 30 * 86400000);
+    push('Invoices older than 30 days', stale.length ? 'warn' : 'ok',
+      stale.length
+        ? `${stale.length} invoice(s) unpaid for over a month: ${stale.slice(0, 4).map(c => c.code).join(', ')}.`
+        : 'Nothing is sitting unpaid past 30 days.',
+      stale.length ? 'This is a nudge, not an instruction — some clients pay late for good reasons. Only you decide whether to chase it.' : '');
+  } else {
+    push('Billing mode', 'ok',
+      `Pro bono: ${liveClients.length} active client(s), no fees, no invoices, no UPI details stored. Fee and receipt UI is hidden rather than pretending to work.`,
+      'Turn on “I charge clients” in ⚙️ Settings if that changes — nothing else needs rebuilding.');
+  }
+
+  // 19b. Trainee disclosure actually present on the public page
+  const portal = document.getElementById('clientPortalView');
+  const disclosureOk = Boolean(portal && /trainee/i.test(portal.textContent) && /supervis/i.test(portal.textContent));
+  push('Trainee disclosure on public page', disclosureOk ? 'ok' : 'fail',
+    disclosureOk ? 'The client-facing page states trainee status and supervision, plus Tele-MANAS 14416.' : 'The public page does not clearly state that you are a supervised trainee.',
+    disclosureOk ? '' : 'Edit the public bio block so it names trainee status and supervision before you share the link.');
+
+  // 19c. Semester / dissertation clock (semester starts 14 Dec 2026)
+  const SEMESTER_START = '2026-12-14';
+  const daysToSemester = Math.ceil((new Date(SEMESTER_START + 'T00:00:00').getTime() - Date.now()) / 86400000);
+  const hasDissTask = state.tasks.some(t => /dissert|thesis|synopsis|proposal/i.test(t.title));
+  push('Semester & dissertation', daysToSemester < 0 ? 'warn' : (hasDissTask ? 'ok' : 'warn'),
+    daysToSemester > 0
+      ? `Semester starts in ${daysToSemester} day(s) (${SEMESTER_START}). ${hasDissTask ? 'A dissertation task exists in your queue.' : 'No dissertation task exists anywhere in the app.'}`
+      : `Semester started ${Math.abs(daysToSemester)} day(s) ago (${SEMESTER_START}). ${hasDissTask ? 'A dissertation task exists.' : 'Nothing about the dissertation is tracked.'}`,
+    hasDissTask ? '' : 'This is the highest-risk item in your life and the app is blind to it. Add one task, or tell me the topic and I will build a dissertation board.');
 
   // 20. Waiting recurring proposals
   const pendingDrafts = draftCount();
@@ -2524,6 +2603,22 @@ function render() {
     document.getElementById('pubIntakeBtn').href =
       `https://wa.me/${waNumber}?text=${encodeURIComponent('Hi, I would like to inquire about 1:1 therapy availability. (I understand this WhatsApp is for scheduling only and is not a 24/7 crisis line; emergency support in India is Tele-MANAS 14416).')}`;
 
+    const social = state.settings.social || {};
+    const socialDefs = [
+      ['instagram', '📸 Instagram'],
+      ['youtube', '▶️ YouTube'],
+      ['threads', '🧵 Threads'],
+      ['linkedin', '💼 LinkedIn']
+    ];
+    const socialRow = document.getElementById('pubSocialRow');
+    if (socialRow) {
+      const links = socialDefs
+        .filter(([k]) => social[k])
+        .map(([k, label]) => `<a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="${esc(social[k])}">${label}</a>`)
+        .join('');
+      socialRow.innerHTML = links || '<span class="muted">No social links saved yet — add them in ⚙️ Settings.</span>';
+    }
+
     const resBtn = document.getElementById('pubResourceBtn');
     if (resUrl) {
       resBtn.href = resUrl;
@@ -2562,6 +2657,7 @@ function render() {
   const todayStr = todayISTDateStr();
   let todayHtml = '';
 
+  applyBillingMode();
   renderLedger();
   renderSlots();
 
@@ -2580,7 +2676,9 @@ function render() {
       `Hi ${greetingName}, gentle reminder for our scheduled session on ${timeFormatted} (IST). Please let me know at least ${cancelHours} hours ahead if we need to reschedule. (Logistics message only — for 24/7 crisis support in India, call Tele-MANAS at 14416.)`
     )}`;
     const waHomework = `https://wa.me/${phoneDigits}?text=${encodeURIComponent(
-      `Hi ${greetingName}, thank you for today's session. Sharing your reflection practice & session invoice (Ref ${c.code}: ₹${feeNum} via UPI ${state.settings.upi}). Please note this number is checked during work hours for logistics only; for 24/7 crisis support call Tele-MANAS 14416.`
+      billingOn()
+        ? `Hi ${greetingName}, thank you for today's session. Sharing your reflection practice & session invoice (Ref ${c.code}: ₹${feeNum} via UPI ${state.settings.upi}). Please note this number is checked during work hours for logistics only; for 24/7 crisis support call Tele-MANAS 14416.`
+        : `Hi ${greetingName}, thank you for today's session. Sharing the reflection practice we discussed (Ref ${c.code}). Please note this number is checked during work hours for logistics only; for 24/7 crisis support call Tele-MANAS 14416.`
     )}`;
 
     const canWhatsApp = Boolean(phoneDigits) && Boolean(c.consentPolicy) && Boolean(c.consentRemind);
@@ -2609,16 +2707,18 @@ function render() {
       <td>${esc(timeFormatted)}</td>
       <td>${consentBadges}<br/><span class="pill ${c.outcome && c.outcome !== 'attended' ? 'pill-warn' : ''}" style="margin-top:4px;">${esc(OUTCOME_LABEL[c.outcome] || 'outcome not recorded')}</span></td>
       <td>
-        <strong>₹${esc(feeNum)}</strong>${feeOf(c) !== feeNum ? '<br/><span class="muted">billed ₹' + esc(feeOf(c)) + ' per policy</span>' : ''}<br/>
-        <span class="pill ${c.status === 'Invoice Sent' ? 'pill-warn' : ''}" style="cursor:pointer;margin-top:4px;" onclick="cyclePayStatus(${Number(c.id)})">${esc(c.status)} ↻</span>
+        ${billingOn()
+          ? `<strong>₹${esc(feeNum)}</strong>${feeOf(c) !== feeNum ? '<br/><span class="muted">billed ₹' + esc(feeOf(c)) + ' per policy</span>' : ''}<br/>
+             <span class="pill ${c.status === 'Invoice Sent' ? 'pill-warn' : ''}" style="cursor:pointer;margin-top:4px;" onclick="cyclePayStatus(${Number(c.id)})">${esc(c.status)} ↻</span>`
+          : '<span class="pill">Pro bono</span><br/><span class="muted">no fee</span>'}
       </td>
       <td>
         ${canWhatsApp
           ? `<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="${esc(waRemind)}" onclick="markReminderSent(${Number(c.id)})">📲 Remind</a>
-             <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="${esc(waHomework)}" onclick="markReminderSent(${Number(c.id)})">📄 HW &amp; UPI</a>`
+             <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="${esc(waHomework)}" onclick="markReminderSent(${Number(c.id)})">${billingOn() ? '📄 HW &amp; UPI' : '📄 Homework'}</a>`
           : `<span class="pill pill-urgent">WA Locked (Consent)</span>`
         }
-        <button type="button" class="btn btn-outline btn-sm" onclick="printInvoice(${Number(c.id)})">🧾 PDF</button>
+        ${billingOn() ? `<button type="button" class="btn btn-outline btn-sm" onclick="printInvoice(${Number(c.id)})">🧾 PDF</button>` : ''}
         <button type="button" class="btn btn-outline btn-sm" onclick="downloadICS(${Number(c.id)})">📅 .ics</button>
         <button type="button" class="btn btn-outline btn-sm" onclick="archiveSession(${Number(c.id)})" title="Keep the record, remove it from active work">🗄️</button>
         <button type="button" class="btn btn-outline btn-sm" onclick="deleteClientSession(${Number(c.id)})" title="Delete (writes an audit line)">✕</button>
@@ -2645,6 +2745,11 @@ function render() {
   document.getElementById('cfgUpi').value = state.settings.upi || '';
   document.getElementById('cfgPhone').value = state.settings.phone || '';
   document.getElementById('cfgResourceUrl').value = state.settings.resourceUrl || '';
+  const socialCfg = state.settings.social || {};
+  document.getElementById('cfgInsta').value = socialCfg.instagram || '';
+  document.getElementById('cfgYoutube').value = socialCfg.youtube || '';
+  document.getElementById('cfgThreads').value = socialCfg.threads || '';
+  document.getElementById('cfgLinkedin').value = socialCfg.linkedin || '';
 
   const doneEl = document.getElementById('doneCount');
   if (doneEl) doneEl.textContent = state.tasks.filter(t => t.done).length;

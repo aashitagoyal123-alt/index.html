@@ -1,7 +1,7 @@
 {
-  "name": "Onewell Therapist OS",
-  "short_name": "Onewell",
-  "description": "Installable Therapist OS for one practitioner: Life HQ, coded practice manager with session ledger and confirm-first recurring drafts, consents, 1-tap WhatsApp, UPI receipts, TELOS brain, honest Doctor check, 6-Agent content studio.",
+  "name": "PsychTales Studio",
+  "short_name": "PsychTales",
+  "description": "Installable studio for a supervised trainee counselling psychologist: daily carousel + faceless reel production, session log with consents (pro bono), reschedule-and-notify, TELOS voice, semester/dissertation clock and an honest Doctor check.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
