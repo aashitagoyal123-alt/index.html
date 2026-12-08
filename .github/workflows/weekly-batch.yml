@@ -42,6 +42,7 @@ jobs:
       - name: Probe the AI brain (silent fallbacks are not allowed)
         env:
           MODELS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python .github/scripts/probe_models.py | tee /tmp/probe.txt
 
       - name: Build the week (carousel + reel per day)
@@ -93,6 +94,6 @@ jobs:
           } > /tmp/batch_issue.md
 
           gh issue create \
-            --title "📦 Week batch #${GITHUB_RUN_NUMBER} — $(date -u +%d\ %b) (7 days built)" \
+            --title "📦 Week batch #${GITHUB_RUN_NUMBER} — $(date -u +%d\ %b) ($(ls -d output_week/day-* | wc -l) day(s) built)" \
             --label "needs-tap" \
             --body-file /tmp/batch_issue.md

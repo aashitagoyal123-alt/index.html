@@ -45,6 +45,7 @@ jobs:
       - name: Probe the AI brain (silent fallbacks are not allowed)
         env:
           MODELS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python .github/scripts/probe_models.py | tee /tmp/probe.txt
 
       - name: Run 6-Agent ContentOS Brain + Render 7 PNGs, MP3 & Reel MP4
