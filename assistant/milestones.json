@@ -1,0 +1,13 @@
+{
+  "_note": "Mirror of the dissertation board, public-safe. Edit dates here or with /milestone in an assistant issue. No client data.",
+  "milestones": [
+    { "id": "m1", "title": "First supervisor meeting booked", "due": "2026-12-18", "done": false },
+    { "id": "m2", "title": "Topic shortlisted — 2 or 3 options, one paragraph each", "due": "2026-12-24", "done": false },
+    { "id": "m3", "title": "Literature map: 20 sources read and noted", "due": "2027-01-15", "done": false },
+    { "id": "m4", "title": "Synopsis v1 sent to supervisor", "due": "2027-01-29", "done": false },
+    { "id": "m5", "title": "Ethics / institute approval form submitted", "due": "2027-02-12", "done": false },
+    { "id": "m6", "title": "Proposal approved by supervisor", "due": "2027-02-26", "done": false },
+    { "id": "m7", "title": "Proposal presentation done", "due": "2027-03-12", "done": false },
+    { "id": "m8", "title": "Tools and data-collection plan finalised", "due": "2027-03-26", "done": false }
+  ]
+}

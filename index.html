@@ -242,6 +242,35 @@
 
     <!-- TAB 1: LIFE ORGANISER HQ + LIVE AGENT INBOX -->
     <section id="tab-hq">
+      <div class="card" style="border:2px solid var(--accent);">
+        <h3 style="margin-top:0;">🗣️ Your assistant — talk to it, it keeps working</h3>
+        <p class="muted" style="margin-top:0;">
+          You cannot be expected to open this app every day. So the assistant lives where you already get notifications: <strong>GitHub issues</strong>. You write one line, close your phone, and it has acted by the time you look again. A brief arrives every morning at <strong>7:15 am</strong> whether your phone was on or not.
+        </p>
+        <div id="assistantActions" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <a class="btn" id="assistantNewBtn" target="_blank" rel="noopener">➕ Ask the assistant</a>
+          <a class="btn btn-outline" id="assistantBriefBtn" target="_blank" rel="noopener">☀️ Today's brief</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>You write</th><th>What it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>/task send synopsis draft due:2027-01-30</code></td><td>Saves it with a date, and puts it in tomorrow's brief</td></tr>
+              <tr><td><code>/done 2</code></td><td>Ticks the second open task</td></tr>
+              <tr><td><code>/list</code></td><td>Replies with everything open, earliest first</td></tr>
+              <tr><td><code>/milestone 1 2026-12-16</code></td><td>Moves a dissertation date — <code>/milestone 1 done</code> ticks it</td></tr>
+              <tr><td><code>/note idea: reel about comparison with cousins</code></td><td>Parks an idea in the inbox without pretending it is a plan</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="warn-box" style="margin-top:10px;">
+          <strong>Two boundaries, both deliberate.</strong> The assistant works in the <em>public</em> repo, so it refuses client codes, phone numbers and clinical notes outright — they belong in this app, encrypted. And it keeps its own task list: tasks you give it live in the repo, tasks you add in the Tasks box stay on this device. Give a task one home, not both.
+        </div>
+        <p class="muted" style="margin:8px 0 0;">
+          It cannot read WhatsApp, Instagram or your calendar, and it cannot send messages for you. It can hold dates, remind you, refuse bad ideas and keep the brief coming. That is the honest size of it.
+        </p>
+      </div>
+
       <div class="grid">
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
@@ -4202,6 +4231,12 @@ function render() {
     }
   }
   if (!document.getElementById('tab-telos').classList.contains('hidden')) renderTelos();
+
+  const ghRepo = (state.settings.repo || 'aashitagoyal123-alt/index.html').trim();
+  const newBtn = document.getElementById('assistantNewBtn');
+  if (newBtn) newBtn.href = `https://github.com/${ghRepo}/issues/new?template=assistant.md&labels=assistant`;
+  const briefBtn = document.getElementById('assistantBriefBtn');
+  if (briefBtn) briefBtn.href = `https://github.com/${ghRepo}/issues?q=is%3Aissue+label%3Aassistant`;
 
   const baseUrl = window.location.origin + window.location.pathname;
   const bioQuery = `?mode=client&wa=${encodeURIComponent(cleanPhone(state.settings.phone || ''))}`;

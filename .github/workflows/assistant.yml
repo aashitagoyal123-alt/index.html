@@ -1,0 +1,60 @@
+name: Assistant (commands + morning brief)
+
+# This is the part of the assistant that does not need her to open anything.
+# GitHub Issues is the chat window; the GitHub phone app is the notification.
+on:
+  issues:
+    types: [opened, edited]
+  issue_comment:
+    types: [created]
+  schedule:
+    - cron: '45 1 * * *'   # 07:15 IST — before her day, not during it
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: assistant
+  cancel-in-progress: false
+
+jobs:
+  assistant:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Make sure the labels exist
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh label create assistant --color 4a6b5b --description "Assistant briefs and commands" --force || true
+          gh label create content --color 4a6b5b --description "Rendered content pack" --force || true
+
+      - name: Apply the command / build the brief
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+        run: python .github/scripts/assistant.py
+
+      - name: Commit the new state, if it changed
+        run: |
+          git config user.name "psychtales-assistant"
+          git config user.email "assistant@users.noreply.github.com"
+          if [[ -n "$(git status --porcelain assistant/)" ]]; then
+            git add assistant/
+            git commit -m "assistant: state update [skip ci]"
+            git push
+          else
+            echo "No state change."
+          fi
