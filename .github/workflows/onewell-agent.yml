@@ -55,6 +55,7 @@ jobs:
           HANDLE: ${{ github.event.client_payload.handle || github.event.inputs.handle || '@yourtherapyhandle' }}
           MODELS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3-flash-preview' }}
         run: python factory.py
 
       - name: Package Downloadable Content ZIP (PNGs + MP3 + MP4 + Copy)

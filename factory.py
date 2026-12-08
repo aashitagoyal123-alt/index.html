@@ -488,14 +488,53 @@ def call_github_models(topic: str, token: str, lang: Optional[str] = None) -> Di
     raise RuntimeError(f"GitHub Models unavailable: {last_err}")
 
 
-# Google retires Gemini model ids without warning. Try a ladder instead of one.
-GEMINI_MODELS = [
-    m.strip()
-    for m in os.environ.get(
-        "GEMINI_MODELS", "gemini-2.5-flash,gemini-2.0-flash,gemini-flash-latest,gemini-1.5-flash"
-    ).split(",")
-    if m.strip()
-]
+# Google retires Gemini ids for new keys without notice ("no longer available to
+# new users"), so the model is discovered from the key, never assumed.
+GEMINI_MODEL_PREFERRED = os.environ.get("GEMINI_MODEL", "").strip()
+GEMINI_SKIP_WORDS = ("tts", "image", "embedding", "embed", "audio", "live", "veo", "imagen", "aqa")
+
+
+def _gemini_discover(api_key: str) -> List[str]:
+    """Model ids this key may use for generateContent, best-first."""
+    try:
+        url = "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200"
+        req = urllib.request.Request(url, headers={"x-goog-api-key": api_key})
+        with urllib.request.urlopen(req, timeout=45) as res:
+            data = json.loads(res.read())
+    except Exception as exc:  # noqa: BLE001
+        print(f"  ! Gemini model discovery failed: {exc}")
+        return []
+
+    names = [
+        m.get("name", "").replace("models/", "")
+        for m in data.get("models", [])
+        if "generateContent" in (m.get("supportedGenerationMethods") or [])
+    ]
+    text = [n for n in names if not any(w in n.lower() for w in GEMINI_SKIP_WORDS)]
+
+    def rank(name: str) -> tuple:
+        n = name.lower()
+        return (
+            0 if "flash" in n and "lite" not in n else
+            1 if "flash" in n else
+            2 if "pro" in n else 3,
+            0 if n.endswith("latest") else 1,
+            n,
+        )
+
+    return sorted(text, key=rank)
+
+
+def _gemini_candidates(api_key: str) -> List[Tuple[str, str]]:
+    ordered: List[Tuple[str, str]] = []
+    if GEMINI_MODEL_PREFERRED:
+        ordered.append(("v1beta", GEMINI_MODEL_PREFERRED))
+    for model in _gemini_discover(api_key):
+        if all(model != m for _, m in ordered):
+            ordered.append(("v1beta", model))
+    if not ordered:
+        ordered.append(("v1beta", "gemini-flash-latest"))
+    return ordered
 
 
 def call_gemini_fallback(topic: str, api_key: str, lang: Optional[str] = None) -> Dict[str, Any]:
@@ -512,20 +551,21 @@ def call_gemini_fallback(topic: str, api_key: str, lang: Optional[str] = None) -
         "generationConfig": {"temperature": 0.6, "responseMimeType": "application/json"},
     }
     last_err: Optional[Exception] = None
-    for model in GEMINI_MODELS:
+    for version, model in _gemini_candidates(api_key):
         url = (
-            "https://generativelanguage.googleapis.com/v1beta/models/"
-            f"{model}:generateContent?key={api_key}"
+            f"https://generativelanguage.googleapis.com/{version}/models/"
+            f"{model}:generateContent"
         )
         try:
-            res = _http_post_json(url, payload, headers={"x-goog-api-key": api_key}, timeout=90)
+            res = _http_post_json(url, payload, headers={"x-goog-api-key": api_key}, timeout=120)
             raw_content = res["candidates"][0]["content"]["parts"][0]["text"]
             parsed = parse_json_safely(raw_content)
-            parsed["generation_mode"] = f"gemini ({model})"
+            parsed["generation_mode"] = f"gemini ({version}/{model})"
+            print(f"  ✓ Gemini answered via {version}/{model}")
             return parsed
         except Exception as exc:  # noqa: BLE001
             last_err = exc
-            print(f"  ! Gemini {model} failed: {exc}")
+            print(f"  ! Gemini {version}/{model} failed: {exc}")
     raise RuntimeError(f"Gemini unavailable: {last_err}")
 
 
