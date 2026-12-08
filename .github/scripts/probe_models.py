@@ -1,9 +1,8 @@
-"""Ask GitHub Models one tiny question and print what actually happened.
+"""Ask Gemini which model ids this key can actually call, then say so.
 
-The factory degrades to template mode silently when the model is unreachable,
-which meant a week of placeholder captions could look like finished work. This
-probe runs first and its output is pasted into the issue, so the failure is
-visible instead of inferred.
+Google retires model ids for new keys without notice ("no longer available to
+new users"), so this never trusts a hardcoded name: it lists what the key can
+see, filters out the non-text models, and tries them until one answers.
 """
 
 import json
@@ -11,49 +10,44 @@ import os
 import urllib.error
 import urllib.request
 
-ENDPOINTS = [
-    ("https://models.github.ai/inference/chat/completions", "openai/gpt-4o-mini"),
-    ("https://models.inference.ai.azure.com/chat/completions", "gpt-4o-mini"),
-]
+SKIP_WORDS = ("tts", "image", "embedding", "embed", "audio", "live", "veo", "imagen", "aqa")
 
 
-def list_gemini_models(key: str) -> None:
-    """Ask Google which model ids this key is actually allowed to use."""
-    if not key:
-        return
-    url = f"https://generativelanguage.googleapis.com/v1beta/models?key={key}&pageSize=50"
+def _get(url: str, key: str, timeout: int = 45):
     req = urllib.request.Request(url, headers={"x-goog-api-key": key})
-    try:
-        with urllib.request.urlopen(req, timeout=60) as res:
-            data = json.loads(res.read())
-        usable = [
-            m.get("name", "").replace("models/", "")
-            for m in data.get("models", [])
-            if "generateContent" in (m.get("supportedGenerationMethods") or [])
-        ]
-        print(f"Gemini: {len(usable)} model(s) available to this key · {' '.join(usable[:12])}")
-    except urllib.error.HTTPError as exc:
-        print(f"Gemini: model list HTTP {exc.code} · {exc.read()[:160]!r}")
-    except Exception as exc:  # noqa: BLE001
-        print(f"Gemini: model list failed · {type(exc).__name__}: {exc}")
+    with urllib.request.urlopen(req, timeout=timeout) as res:
+        return json.loads(res.read())
 
 
-def check_gemini() -> None:
-    """Find a (api version, model id) pair this key can actually call."""
-    key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not key:
-        print("Gemini: no key set yet — packs will stay template placeholders.")
-        return
-    list_gemini_models(key)
-
-    models = [
-        m.strip()
-        for m in os.environ.get(
-            "GEMINI_MODELS",
-            "gemini-2.5-flash,gemini-2.5-pro,gemini-flash-latest,gemini-2.5-flash-lite,gemini-3-flash-preview",
-        ).split(",")
-        if m.strip()
+def list_text_models(key: str):
+    data = _get(
+        "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", key
+    )
+    names = [
+        m.get("name", "").replace("models/", "")
+        for m in data.get("models", [])
+        if "generateContent" in (m.get("supportedGenerationMethods") or [])
     ]
+    text = [n for n in names if not any(w in n.lower() for w in SKIP_WORDS)]
+
+    def rank(name: str) -> tuple:
+        n = name.lower()
+        return (
+            0 if "flash" in n and "lite" not in n else
+            1 if "flash" in n else
+            2 if "pro" in n else 3,
+            0 if n.endswith("latest") else 1,
+            n,
+        )
+
+    return sorted(text, key=rank), names
+
+
+def probe(key: str) -> None:
+    candidates, all_names = list_text_models(key)
+    print(f"Gemini: key valid · {len(all_names)} model(s) visible · {len(candidates)} text candidate(s)")
+    print(f"Gemini: order → {' '.join(candidates[:8])}")
+
     body = json.dumps(
         {
             "contents": [{"parts": [{"text": "Reply with the single word: ready"}]}],
@@ -61,12 +55,11 @@ def check_gemini() -> None:
         }
     ).encode()
 
-    for version in ("v1", "v1beta"):
-        for model in models:
+    for version in ("v1beta", "v1"):
+        for model in candidates:
             url = f"https://generativelanguage.googleapis.com/{version}/models/{model}:generateContent"
             req = urllib.request.Request(
-                url,
-                data=body,
+                url, data=body,
                 headers={"Content-Type": "application/json", "x-goog-api-key": key},
             )
             try:
@@ -79,67 +72,52 @@ def check_gemini() -> None:
                         .get("text", "")
                         .strip()
                     )
-                    print(f"Gemini: OK · {version}/{model} · replied {text!r} — use this one")
+                    print(f"Gemini: WORKING → {version}/{model} · replied {text!r}")
+                    print(f"Gemini: set GEMINI_MODEL={model} if you want to pin it")
                     return
             except urllib.error.HTTPError as exc:
-                detail = exc.read()[:140].decode("utf-8", "replace").replace("\n", " ")
-                print(f"Gemini: {version}/{model} = HTTP {exc.code} · {detail}")
+                msg = exc.read()[:120].decode("utf-8", "replace").replace("\n", " ")
+                msg = msg.split('"message":')[-1][:90].strip(' "{}')
+                print(f"Gemini: {version}/{model} = {exc.code} · {msg}")
             except Exception as exc:  # noqa: BLE001
-                print(f"Gemini: {version}/{model} = {type(exc).__name__}: {exc}")
-    print("Gemini: key is valid but no id answered — leave GEMINI_MODELS unset and tell me the lines above.")
+                print(f"Gemini: {version}/{model} = {type(exc).__name__}")
+    print("Gemini: key is valid, but none of the text models answered. Send me these lines.")
+
+
+def check_github_models(token: str) -> None:
+    if not token:
+        print("GitHub Models: no token in the job — skipped.")
+        return
+    payload = json.dumps(
+        {
+            "model": "openai/gpt-4o-mini",
+            "messages": [{"role": "user", "content": "Reply with the single word: ready"}],
+            "max_tokens": 4,
+        }
+    ).encode()
+    req = urllib.request.Request(
+        "https://models.github.ai/inference/chat/completions",
+        data=payload,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as res:
+            print(f"GitHub Models: HTTP {res.status} · body {res.read()[:120]!r}")
+    except Exception as exc:  # noqa: BLE001
+        print(f"GitHub Models: {type(exc).__name__}: {exc}")
 
 
 def main() -> None:
-    token = os.environ.get("MODELS_TOKEN", "").strip()
-    if not token:
-        print("AI brain: NOT CONFIGURED — no token reached the job. Packs will be template placeholders.")
-        check_gemini()
-        return
-
-    check_gemini()
-    for url, model in ENDPOINTS:
-        payload = json.dumps(
-            {
-                "model": model,
-                "messages": [{"role": "user", "content": "Reply with the single word: ready"}],
-                "max_tokens": 4,
-            }
-        ).encode()
-        req = urllib.request.Request(
-            url,
-            data=payload,
-            headers={
-                "Authorization": f"Bearer {token}",
-                "Content-Type": "application/json",
-                "Accept": "application/vnd.github+json",
-                "X-GitHub-Api-Version": "2022-11-28",
-            },
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=45) as res:
-                raw = res.read()
-                try:
-                    body = json.loads(raw)
-                except json.JSONDecodeError:
-                    print(
-                        f"AI brain: EMPTY/BAD BODY {url.split('/')[2]} · HTTP {res.status} · "
-                        f"{len(raw)} bytes · {raw[:200]!r}"
-                    )
-                    continue
-                text = body["choices"][0]["message"]["content"].strip()
-                print(f"AI brain: OK via {url.split('/')[2]} · model {model} · replied {text!r}")
-                return
-        except urllib.error.HTTPError as exc:
-            detail = exc.read()[:300].decode("utf-8", "replace")
-            print(f"AI brain: FAILED {url.split('/')[2]} · HTTP {exc.code} · {detail}")
-        except Exception as exc:  # noqa: BLE001
-            print(f"AI brain: FAILED {url.split('/')[2]} · {type(exc).__name__}: {exc}")
-
-    print("AI brain: every endpoint failed — this run will produce template placeholders.")
-    print(
-        "AI brain: note — a free Gemini key (aistudio.google.com) set as the repo secret "
-        "GEMINI_API_KEY gives the factory a working model. The key is never seen by the app."
-    )
+    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if key:
+        probe(key)
+    else:
+        print("Gemini: no key set — packs stay template placeholders.")
+    check_github_models(os.environ.get("MODELS_TOKEN", "").strip())
 
 
 if __name__ == "__main__":
