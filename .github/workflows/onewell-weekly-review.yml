@@ -1,4 +1,4 @@
-name: Onewell Weekly Review Nudge (Sunday 8:00 AM IST)
+name: Weekly Review Nudge (Sunday 8:00 AM IST)
 
 # Why this exists: the app cannot run while your phone is asleep, and nothing
 # should nag you with fake "insights". This job only opens a plain checklist
@@ -33,14 +33,14 @@ jobs:
           This is a nudge, not an analysis. Nothing here is measured, scored, or inferred.
 
           **1. Close the loop in the app (2 min)**
-          - [ ] Open Onewell → 🧭 **My TELOS** → Weekly Hill-Climb
+          - [ ] Open PsychTales Studio → 🧭 **My TELOS** → Weekly Hill-Climb
           - [ ] One honest line: *this week's real gap*
           - [ ] Three moves that are in your control
           - [ ] One line: *what I learned last week*
 
           **2. Protect the data (2 min)**
-          - [ ] 📲 Install & Sync → download an encrypted **.onewell** vault
-          - [ ] Send it to your other device (WhatsApp-to-self / Anytype / Syncthing)
+          - [ ] 📲 Install & Sync → download an encrypted vault file
+          - [ ] Send it to your other device (WhatsApp-to-self, or a USB cable)
           - [ ] Confirm Brave is **not** set to clear site data on exit for this app
 
           **3. Practice check (1 min)**

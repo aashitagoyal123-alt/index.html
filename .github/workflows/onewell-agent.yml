@@ -15,7 +15,7 @@ on:
         description: 'Instagram / Creator Handle on slides'
         required: false
         default: '@yourtherapyhandle'
-  # 3. Triggered remotely from your Onewell Web App
+  # 3. Triggered remotely from PsychTales Studio
   repository_dispatch:
     types: [build_content_pack]
 
