@@ -375,16 +375,57 @@
         </div>
 
         <div class="card">
-          <h3>📝 SOAP Scribe (Offline → Paper Notebook)</h3>
-          <p class="muted">Works 100% offline. Formats coded shorthand with <code>[DRAFT — REQUIRES CLINICIAN SIGNATURE]</code> so you can copy it into your paper notebook, or print it and file it.</p>
-          <label class="field-label" for="noteCode">Client Code Only (Never enter full name)</label>
-          <input id="noteCode" placeholder="e.g. CL-014" />
-          <label class="field-label" for="noteRaw">Coded Shorthand / Themes</label>
-          <textarea id="noteRaw" rows="5" placeholder="Subjective themes, somatic/affect observations, interventions used, plan..."></textarea>
-          <label class="field-label" for="noteHomework">Homework / Reflection Resource</label>
-          <input id="noteHomework" placeholder="e.g. 10-second boundary pause + grounding worksheet" />
-          <button type="button" class="btn" onclick="structureSoapNote()">✨ Format SOAP Draft</button>
-          <button type="button" class="btn btn-outline" onclick="exportNoteToAnytype()">📥 Export / print for your notebook</button>
+          <h3>📝 Clinical notes — stored on this device, encrypted in the vault</h3>
+          <p class="muted" style="margin-top:0;">
+            These are real clinical records, so they get the same treatment as a paper file: dated, tied to a <strong>code</strong>, written in SOAP, signed off by you, and never sent to GitHub or any AI. They live in this browser and inside the encrypted <code>.onewell</code> vault — nothing else.
+          </p>
+          <div class="task-form-grid" style="grid-template-columns:1.1fr 1fr 0.7fr 1fr;">
+            <div>
+              <label class="field-label" for="noteClient">Client code</label>
+              <select id="noteClient"></select>
+            </div>
+            <div>
+              <label class="field-label" for="noteDate">Session date</label>
+              <input id="noteDate" type="date" />
+            </div>
+            <div>
+              <label class="field-label" for="noteSession">Session no.</label>
+              <input id="noteSession" type="number" min="1" placeholder="1" />
+            </div>
+            <div>
+              <label class="field-label" for="noteRisk">Risk</label>
+              <select id="noteRisk">
+                <option value="none">Not present</option>
+                <option value="mentioned">Distress mentioned</option>
+                <option value="signposted">Signposted to 14416</option>
+                <option value="concern">Concern — supervisor informed</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="field-label" for="noteS">S — what they brought</label>
+          <textarea id="noteS" rows="2" placeholder="Their words, themes, what changed this week."></textarea>
+          <label class="field-label" for="noteO">O — what you observed</label>
+          <textarea id="noteO" rows="2" placeholder="Affect, regulation, engagement, anything concrete."></textarea>
+          <label class="field-label" for="noteA">A — your formulation (not a diagnosis)</label>
+          <textarea id="noteA" rows="2" placeholder="What you think is happening, and what you are unsure about."></textarea>
+          <label class="field-label" for="noteP">P — plan, homework, next step</label>
+          <textarea id="noteP" rows="2" placeholder="Practice for the week, what you will bring to supervision."></textarea>
+
+          <div class="crisis-box" style="margin:10px 0;">
+            <strong>Trainee discipline:</strong> you write "formulation", never "diagnosis". Anything you are unsure about is named as uncertain and taken to supervision — that is what makes this a record of a trainee under supervision rather than a claim of competence you do not have yet.
+          </div>
+          <button type="button" class="btn" onclick="saveNote()">💾 Save note</button>
+          <button type="button" class="btn btn-outline" onclick="resetNoteForm()">Clear form</button>
+          <button type="button" class="btn btn-outline" onclick="exportAllNotes()">📥 Export all notes (.txt, unencrypted)</button>
+
+          <div class="table-wrap" style="margin-top:12px;">
+            <table>
+              <thead><tr><th>Date</th><th>Code</th><th>#</th><th>Risk</th><th>Status</th><th></th></tr></thead>
+              <tbody id="notesTableBody"></tbody>
+            </table>
+          </div>
+          <p class="muted" style="margin:8px 0 0;" id="notesFoot"></p>
         </div>
       </div>
 
@@ -988,7 +1029,7 @@
           <strong>What goes in that folder:</strong> the encrypted <code>.onewell</code> vault and rendered packs (<code>slide_*.png</code>, MP4). <strong>Never</strong> a plain-text client list, and never a note with a name in it — Syncthing shares files, it does not encrypt them.
         </div>
         <p class="muted" style="margin:0 0 6px;" id="syncAge">—</p>
-        <p class="muted" style="margin:0 0 6px;font-size:0.82rem;">The vault always saves as <code>psychtales-vault.onewell</code> — the same name every time — so Syncthing updates one file on the other device instead of filling the folder with dated copies. Drop it in <code>~/PsychTales/vault/</code>.</p>
+        <p class="muted" style="margin:0 0 6px;font-size:0.82rem;">The vault always saves as <code>psychtales-vault.onewell</code> — the same name every time — so Syncthing updates one file on the other device instead of filling the folder with dated copies. Drop it in <code>~/PsychTales/vault/</code>. It carries your client records and clinical notes, encrypted with the password you type. If you lose that password, the file is unreadable — by you too.</p>
         <button type="button" class="btn btn-outline btn-sm" onclick="markVaultExported()">✅ I just put a fresh vault in the folder</button>
       </div>
 
@@ -1262,6 +1303,7 @@ const DEFAULT_STATE = {
     lastDoctorRun: '',
     lastVaultExport: ''
   },
+  notes: [],
   dissertation: {
     title: '',
     measure: '',
@@ -1337,6 +1379,7 @@ function loadState() {
       disclosures: Array.isArray(parsed.disclosures) ? parsed.disclosures : [],
       scope: { ...DEFAULT_STATE.scope, ...(parsed.scope || {}) },
       dissertation: { ...DEFAULT_STATE.dissertation, ...(parsed.dissertation || {}) },
+      notes: Array.isArray(parsed.notes) ? parsed.notes : [],
       telos: { ...DEFAULT_STATE.telos, ...(parsed.telos || {}) },
       reviews: Array.isArray(parsed.reviews) ? parsed.reviews : [],
       meta: { ...DEFAULT_STATE.meta, ...(parsed.meta || {}) },
@@ -1832,6 +1875,7 @@ async function importEncryptedVault(ev) {
       disclosures: Array.isArray(restored.disclosures) ? restored.disclosures : [],
       scope: { ...DEFAULT_STATE.scope, ...(restored.scope || {}) },
       dissertation: { ...DEFAULT_STATE.dissertation, ...(restored.dissertation || {}) },
+      notes: Array.isArray(restored.notes) ? restored.notes : [],
       telos: { ...DEFAULT_STATE.telos, ...(restored.telos || {}) },
       reviews: Array.isArray(restored.reviews) ? restored.reviews : [],
       meta: { ...DEFAULT_STATE.meta, ...(restored.meta || {}) },
@@ -1898,11 +1942,15 @@ function exportAllToAnytype() {
 }
 
 function exportBackupJson() {
+  if ((state.notes || []).length) {
+    const ok = confirm(`This .json is NOT encrypted and it now includes ${state.notes.length} clinical note(s).\n\nThat is fine on your own device. It is not fine in a shared folder, an email, or WhatsApp.\n\nUse the encrypted vault instead unless you are moving to a machine you own. Continue anyway?`);
+    if (!ok) return;
+  }
   const copy = { ...state, settings: { ...state.settings, token: '' } };
   const blob = new Blob([JSON.stringify(copy, null, 2)], { type: 'application/json;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `onewell-backup-${todayISTDateStr()}.json`;
+  a.download = `psychtales-backup-${todayISTDateStr()}${(state.notes || []).length ? '-UNENCRYPTED-CLINICAL' : ''}.json`;
   a.click();
   state.meta.lastBackupAt = new Date().toISOString();
   save();
@@ -2564,6 +2612,221 @@ function reopenTask(id) {
   save();
   renderDoneHistory();
   toast('Task moved back to your Priority Queue.');
+}
+
+/* ============================================================
+   CLINICAL NOTES
+   A clinical record, treated like one: coded, dated, SOAP, signed,
+   encrypted in the vault, never transmitted anywhere.
+   ============================================================ */
+let editingNoteId = null;
+
+const NOTE_RISK = {
+  none: { label: 'Not present', line: '' },
+  mentioned: { label: 'Distress mentioned', line: 'Distress named in session; no immediate-risk indicators recorded.' },
+  signposted: { label: 'Signposted 14416', line: 'Tele-MANAS 14416 shared in session. Not a crisis service; emergencies stay with emergency services.' },
+  concern: { label: 'Concern — supervisor informed', line: 'Concern recorded. Supervisor informed the same day; actions taken are listed above.' }
+};
+
+function noteSessionNo(code) {
+  return (state.notes || []).filter(n => n.code === code).length + 1;
+}
+
+function renderNoteClientOptions() {
+  const sel = document.getElementById('noteClient');
+  if (!sel) return;
+  const codes = Array.from(new Set((state.clients || []).map(c => c.code))).sort();
+  const current = sel.value;
+  sel.innerHTML = codes.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('')
+    || '<option value="">No clients yet</option>';
+  if (codes.includes(current)) sel.value = current;
+}
+
+function resetNoteForm() {
+  editingNoteId = null;
+  ['noteS', 'noteO', 'noteA', 'noteP'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  const dateEl = document.getElementById('noteDate');
+  if (dateEl) dateEl.value = todayISTDateStr();
+  const riskEl = document.getElementById('noteRisk');
+  if (riskEl) riskEl.value = 'none';
+  const sel = document.getElementById('noteClient');
+  const ses = document.getElementById('noteSession');
+  if (ses) ses.value = sel && sel.value ? noteSessionNo(sel.value) : 1;
+  renderNotes();
+}
+
+function saveNote() {
+  const code = document.getElementById('noteClient').value;
+  if (!code) return toast('Add a client first — a note needs a code to belong to.');
+  const date = document.getElementById('noteDate').value || todayISTDateStr();
+  const body = {
+    s: document.getElementById('noteS').value.trim(),
+    o: document.getElementById('noteO').value.trim(),
+    a: document.getElementById('noteA').value.trim(),
+    p: document.getElementById('noteP').value.trim()
+  };
+  if (!body.s && !body.o && !body.a && !body.p) {
+    return toast('An empty note is not a record. Write at least what they brought.');
+  }
+
+  // The firewall rule survives: no phone numbers in free text, ever.
+  const blob = Object.values(body).join(' ');
+  if (/(\+?91[\s-]?)?[6-9]\d{9}\b/.test(blob)) {
+    return toast('That looks like a phone number. Notes use codes only — remove the number before saving.');
+  }
+
+  const note = {
+    id: editingNoteId || 'N-' + Date.now(),
+    code,
+    at: date,
+    session: Number(document.getElementById('noteSession').value) || noteSessionNo(code),
+    risk: document.getElementById('noteRisk').value,
+    s: body.s, o: body.o, a: body.a, p: body.p,
+    signed: false,
+    editedAt: new Date().toISOString()
+  };
+
+  const idx = (state.notes || []).findIndex(n => n.id === note.id);
+  if (idx >= 0) state.notes[idx] = { ...state.notes[idx], ...note, signed: state.notes[idx].signed };
+  else state.notes.unshift(note);
+
+  editingNoteId = note.id;
+  save();
+  renderNotes();
+  toast('Saved on this device. It stays a draft until you sign it.');
+}
+
+function renderNotes() {
+  const tbody = document.getElementById('notesTableBody');
+  if (!tbody) return;
+  renderNoteClientOptions();
+  const dateEl = document.getElementById('noteDate');
+  if (dateEl && !dateEl.value) dateEl.value = todayISTDateStr();
+  const sel = document.getElementById('noteClient');
+  const sesEl = document.getElementById('noteSession');
+  if (sel && sel.value && sesEl && !sesEl.value) sesEl.value = noteSessionNo(sel.value);
+
+  const notes = (state.notes || []).slice().sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  tbody.innerHTML = notes.map(n => `
+    <tr>
+      <td>${esc(n.at)}</td>
+      <td><strong>${esc(n.code)}</strong></td>
+      <td>${esc(String(n.session || ''))}</td>
+      <td>${n.risk === 'none' ? '<span class="muted">—</span>' : `<span class="pill pill-warn">${esc((NOTE_RISK[n.risk] || {}).label || String(n.risk))}</span>`}</td>
+      <td>${n.signed ? '<span class="pill pill-ok">Signed</span>' : '<span class="pill pill-urgent">Draft</span>'}</td>
+      <td style="white-space:nowrap;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="openNote('${esc(n.id)}')">Open</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="toggleNoteSigned('${esc(n.id)}')">${n.signed ? 'Unsign' : 'Sign'}</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="exportNote('${esc(n.id)}')">📥</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="deleteNote('${esc(n.id)}')">✕</button>
+      </td>
+    </tr>`).join('') || '<tr><td colspan="6" class="muted">No notes yet. The first one starts with what they actually said.</td></tr>';
+
+  const drafts = notes.filter(n => !n.signed).length;
+  const foot = document.getElementById('notesFoot');
+  if (foot) {
+    foot.innerHTML = notes.length
+      ? `${notes.length} note(s) · ${drafts} unsigned draft(s) · on this device and inside the encrypted vault only.`
+      : 'Nothing here is stored anywhere except this device.';
+  }
+}
+
+function openNote(id) {
+  const n = (state.notes || []).find(x => x.id === id);
+  if (!n) return;
+  editingNoteId = n.id;
+  const sel = document.getElementById('noteClient');
+  if (!Array.from(sel.options).some(o => o.value === n.code)) {
+    sel.insertAdjacentHTML('afterbegin', `<option value="${esc(n.code)}">${esc(n.code)}</option>`);
+  }
+  sel.value = n.code;
+  document.getElementById('noteDate').value = n.at;
+  document.getElementById('noteSession').value = n.session || 1;
+  document.getElementById('noteRisk').value = n.risk || 'none';
+  document.getElementById('noteS').value = n.s || '';
+  document.getElementById('noteO').value = n.o || '';
+  document.getElementById('noteA').value = n.a || '';
+  document.getElementById('noteP').value = n.p || '';
+  document.getElementById('noteS').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function toggleNoteSigned(id) {
+  const n = (state.notes || []).find(x => x.id === id);
+  if (!n) return;
+  if (!n.signed) {
+    if (!confirm('Sign this note?\n\nYou are saying this is your own record, and that anything you were unsure about is going to supervision. It stays on this device.')) return;
+    n.signed = true;
+    n.signedAt = new Date().toISOString();
+  } else {
+    if (!confirm('Unsign this note and reopen it as a draft?')) return;
+    n.signed = false;
+    delete n.signedAt;
+  }
+  save();
+  renderNotes();
+}
+
+function deleteNote(id) {
+  const n = (state.notes || []).find(x => x.id === id);
+  if (!n) return;
+  const msg = n.signed
+    ? 'This note is signed. Deleting a signed record is the kind of thing an ethics committee asks about.\n\nDelete anyway?'
+    : 'Delete this draft note?';
+  if (!confirm(msg)) return;
+  state.notes = state.notes.filter(x => x.id !== id);
+  if (editingNoteId === id) resetNoteForm();
+  save();
+  renderNotes();
+}
+
+function noteToText(n) {
+  const risk = NOTE_RISK[n.risk] || NOTE_RISK.none;
+  return [
+    '[TRAINEE RECORD — written under supervision. Not a diagnosis.]',
+    `CLIENT CODE: ${n.code}`,
+    `DATE: ${n.at}${n.session ? `   SESSION: ${n.session}` : ''}`,
+    `STATUS: ${n.signed ? 'Signed' + (n.signedAt ? ' ' + fmtWhen(n.signedAt) : '') : 'DRAFT — not yet signed'}`,
+    '',
+    'S — SUBJECTIVE',
+    n.s || '—',
+    '',
+    'O — OBJECTIVE',
+    n.o || '—',
+    '',
+    'A — FORMULATION (trainee formulation, not a diagnosis)',
+    n.a || '—',
+    '',
+    'P — PLAN / HOMEWORK',
+    n.p || '—',
+    risk.line ? `\nRISK: ${risk.label}. ${risk.line}` : '',
+    '',
+    'Tele-MANAS 14416 is the crisis line. This record does not claim to be one.',
+    ''
+  ].join('\n');
+}
+
+function exportNote(id) {
+  const n = (state.notes || []).find(x => x.id === id);
+  if (!n) return;
+  downloadText(`${n.code}-${n.at}-note.txt`, noteToText(n));
+  toast('Exported as plain text — that file is unencrypted. Put it in the vault, not a shared folder.');
+}
+
+function exportAllNotes() {
+  if (!(state.notes || []).length) return toast('No notes to export yet.');
+  const text = (state.notes || [])
+    .slice().sort((a, b) => String(a.at).localeCompare(String(b.at)))
+    .map(noteToText).join('\n' + '='.repeat(70) + '\n\n');
+  downloadText(`psychtales-notes-${todayISTDateStr()}.txt`, text);
+  toast('Exported. This file is unencrypted: it is a printout, not a backup.');
+}
+
+function downloadText(filename, text) {
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
 }
 
 /* ============================================================
@@ -3631,6 +3894,15 @@ async function runDoctor() {
     `${scopeCount} area(s) excluded from content generation. ${state.clients.length ? 'Applies to every pack the agent builds.' : ''}`,
     scopeCount >= 3 ? '' : 'Open 🛟 Safety and list what you do not cover yet — the generator blocks those topics.');
 
+  // 19a-bis. Clinical notes
+  const noteCount = (state.notes || []).length;
+  const unsigned = (state.notes || []).filter(n => !n.signed).length;
+  push('Clinical notes (encrypted, on-device)', noteCount ? (unsigned ? 'warn' : 'ok') : 'ok',
+    noteCount
+      ? `${noteCount} note(s) stored locally, ${unsigned} unsigned draft(s). They travel only inside the encrypted .onewell vault — never to GitHub or any AI.`
+      : 'No notes yet. Once you write one it stays on this device and inside the encrypted vault.',
+    unsigned ? '📝 Sign the drafts you have finished, or delete the ones that were a mistake. An unsigned record is a note you cannot rely on.' : '');
+
   // 19b. Trainee disclosure actually present on the public page
   const portal = document.getElementById('clientPortalView');
   const disclosureOk = Boolean(portal && /trainee/i.test(portal.textContent) && /supervis/i.test(portal.textContent));
@@ -3788,6 +4060,7 @@ function render() {
   let todayHtml = '';
 
   applyBillingMode();
+  if (document.getElementById('notesTableBody')) renderNotes();
   if (document.getElementById('tab-safety') && !document.getElementById('tab-safety').classList.contains('hidden')) renderSafety();
   if (document.getElementById('tab-dissertation') && !document.getElementById('tab-dissertation').classList.contains('hidden')) renderDissertation();
   if (document.getElementById('tab-calendar') && !document.getElementById('tab-calendar').classList.contains('hidden')) renderCalendar();
