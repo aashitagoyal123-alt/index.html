@@ -219,6 +219,7 @@
       <button type="button" data-tab="practice" onclick="showTab('practice', this)">🛋️ Practice</button>
       <button type="button" data-tab="studio" onclick="showTab('studio', this)">🎬 AI Agent</button>
       <button type="button" data-tab="telos" onclick="showTab('telos', this)">🧭 My TELOS</button>
+      <button type="button" data-tab="safety" onclick="showTab('safety', this)">🛟 Safety</button>
       <button type="button" data-tab="doctor" onclick="showTab('doctor', this)">🩺 Doctor</button>
       <button type="button" data-tab="install" onclick="showTab('install', this)">📲 Install & Sync</button>
       <button type="button" data-tab="settings" onclick="showTab('settings', this)">⚙️ Settings</button>
@@ -617,6 +618,145 @@
       </div>
     </section>
 
+    <!-- TAB: SAFETY — DM disclosures, boundary replies, scope of practice -->
+    <section id="tab-safety" class="hidden">
+      <div class="warn-box">
+        <strong>What this is:</strong> a set of ready-to-use words for the situations that arrive in DMs, plus a record that you handled them. It is <strong>not</strong> a risk-assessment tool, not a crisis service, and not a substitute for supervision. Every script below is a <em>draft</em>: read it, change it to your own voice, and clear it with your supervisor before you rely on it.
+      </div>
+
+      <div class="card">
+        <h3>🚨 Someone discloses in your DMs — what to do, in order</h3>
+        <ol class="muted" style="margin:8px 0 12px;padding-left:20px;line-height:1.75;">
+          <li><strong>Reply within a few hours if you can.</strong> Silence reads as abandonment. One clear message is enough.</li>
+          <li><strong>Do not assess risk in the DM.</strong> Never ask "are you safe right now?" or "do you have a plan?" — that starts a clinical process you cannot hold in a chat window, without consent, at night, alone.</li>
+          <li><strong>Send the script</strong> (below) with Tele-MANAS and, if under 18, an instruction to tell a trusted adult.</li>
+          <li><strong>Stop the thread.</strong> If they keep writing, repeat the same message once and stop replying. One message, not forty.</li>
+          <li><strong>Log it</strong> (bottom of this page), then <strong>tell your supervisor the same day</strong> — including for minors and for anything that scared you.</li>
+        </ol>
+
+        <label class="field-label">Copy-paste reply — adult</label>
+        <div class="inbox-item" id="dmScriptAdult" style="font-size:0.88rem;line-height:1.6;">Thank you for telling me — that takes courage, and I don't want to respond with something generic. I need to be straight with you: I'm a trainee psychologist under supervision, and this inbox isn't a crisis service, so I can't do therapy or risk assessment here. What I can do is point you to people who can help right now: <strong>Tele-MANAS 14416</strong> (free, 24/7, Government of India) or <strong>1800-891-4416</strong>. If you are in immediate danger, please call <strong>112</strong> or go to the nearest emergency room. If you'd like to work through this properly with me, I can share how to book a session.</div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="copyFrom('dmScriptAdult')">📋 Copy this reply</button>
+
+        <label class="field-label" style="margin-top:12px;">Copy-paste reply — someone under 18 (add this line)</label>
+        <div class="inbox-item" id="dmScriptMinor" style="font-size:0.88rem;line-height:1.6;">Please also tell one adult you actually trust — a parent, a teacher, a hostel warden, an older sibling. You shouldn't have to carry this alone, and I'm not able to be that adult for you over Instagram. If you're in danger right now, call <strong>112</strong>; if you need to talk to someone immediately, <strong>Tele-MANAS 14416</strong> is free and answered 24/7. <strong>Childline 1098</strong> is there for anyone under 18.</div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="copyFrom('dmScriptMinor')">📋 Copy this reply</button>
+
+        <div class="crisis-box" style="margin-top:14px;">
+          <strong>What NOT to do:</strong> don't promise confidentiality you can't keep · don't say "I'm here for you anytime" · don't give your personal number · don't suggest medication, dosage or a diagnosis · don't investigate an abuse disclosure yourself · don't delete the message (log it, without names) · don't keep a long thread going to feel kind.
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>🧯 Escalation, without over-reacting</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>What you're seeing</th><th>Do this</th><th>Tell whom</th></tr></thead>
+              <tbody>
+                <tr><td>Immediate danger, stated intent, or a plan</td><td>Helpline + <strong>112</strong> / nearest ER in the same message</td><td>Supervisor same day</td></tr>
+                <tr><td>Under 18, any distress</td><td>Helpline + <strong>Tele-MANAS 14416</strong> + <strong>Childline 1098</strong>, and tell a trusted adult</td><td>Supervisor same day</td></tr>
+                <tr><td>Abuse or violence at home</td><td>Do not investigate. <strong>Childline 1098</strong> (under 18) or <strong>181</strong> (women's helpline)</td><td>Supervisor same day</td></tr>
+                <tr><td>Distress, no immediate risk</td><td>Helpline + invite to book a session</td><td>Mention at next supervision</td></tr>
+                <tr><td>Someone asks for a diagnosis</td><td>Decline once, explain why, offer general education</td><td>Not needed</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="muted" style="margin-bottom:0;">These are the standard public helplines. Confirm the numbers still work in your state before you paste them at 11 PM.</p>
+        </div>
+
+        <div class="card">
+          <h3>🚧 Your line: “I don't do therapy in DMs”</h3>
+          <p class="muted" style="margin-top:0;">Three replies that hold the line without sounding cold. Use the same one every time — inconsistency is what turns a boundary into a negotiation.</p>
+
+          <label class="field-label">1. When someone asks for personal advice</label>
+          <div class="inbox-item" id="dmBoundary1" style="font-size:0.87rem;">I can't give personal advice over DM — not because I don't care, but because it isn't safe or ethical without a proper session and your consent. I do share free resources here, and <strong>Tele-MANAS 14416</strong> is available 24/7 if you need support sooner.</div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="copyFrom('dmBoundary1')">📋 Copy</button>
+
+          <label class="field-label" style="margin-top:10px;">2. When someone asks “do I have X?”</label>
+          <div class="inbox-item" id="dmBoundary2" style="font-size:0.87rem;">I can't tell you whether you have a condition from a message — that isn't how assessment works, and anyone who does it in a DM is guessing. What I can do is explain the pattern generally, which is what my posts are for.</div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="copyFrom('dmBoundary2')">📋 Copy</button>
+
+          <label class="field-label" style="margin-top:10px;">3. When someone keeps pushing</label>
+          <div class="inbox-item" id="dmBoundary3" style="font-size:0.87rem;">I've said what I can offer here, and I don't want to keep repeating it — so I'll leave this here. The helpline number above is real and free. If you'd like to work with me, that happens in a booked session, not in this chat.</div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="copyFrom('dmBoundary3')">📋 Copy</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🎯 Scope — what you don't cover yet (enforced, not hoped)</h3>
+        <p class="muted" style="margin-top:0;">
+          You're a 4th-semester trainee under supervision. Saying “not my area yet” is competence, not weakness. Anything on this list is <strong>blocked in the content generator</strong> — the agent will refuse to build a pack on it rather than write something you'd have to defend.
+        </p>
+        <label class="field-label" for="scopeExcluded">Topics you will not produce content on (one per line)</label>
+        <textarea id="scopeExcluded" rows="8"></textarea>
+        <button type="button" class="btn" onclick="saveScope()">💾 Save Scope</button>
+        <div id="scopeStatus" class="muted" style="margin-top:8px;"></div>
+        <div class="warn-box" style="margin-top:12px;">
+          <strong>One correction I owe you:</strong> “queer” is not a “hardcore clinical problem” — it's a topic you haven't trained in, which is a completely legitimate reason to stay out of it. The app will block it as <em>“not yet trained — refer”</em>, never as something pathological. If a post ever frames queerness, identity or sexuality as a disorder or as “hardcore”, that is the fastest way to lose the young audience you're trying to reach — and it's clinically wrong.
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📓 Disclosure log (no names, ever)</h3>
+        <p class="muted" style="margin-top:0;">A memory aid for supervision, not a clinical record. It must never hold a name, handle, phone number or anything the person wrote.</p>
+        <div class="task-form-grid" style="grid-template-columns:1fr 1fr 1fr 1.4fr auto;">
+          <div>
+            <label class="field-label" for="dlPlatform">Where</label>
+            <select id="dlPlatform">
+              <option>Instagram DM</option>
+              <option>Instagram comment</option>
+              <option>Threads</option>
+              <option>YouTube comment</option>
+              <option>WhatsApp</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="dlAge">Age band</label>
+            <select id="dlAge">
+              <option>Under 18</option>
+              <option>18+</option>
+              <option>Unknown</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="dlCategory">Category</label>
+            <select id="dlCategory">
+              <option>Suicidal thoughts</option>
+              <option>Self-harm</option>
+              <option>Abuse / violence</option>
+              <option>Acute distress</option>
+              <option>Diagnosis request</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="dlAction">What you did</label>
+            <select id="dlAction">
+              <option>Helpline shared</option>
+              <option>Helpline + emergency (112/ER)</option>
+              <option>Trusted-adult prompt sent</option>
+              <option>Supervisor informed</option>
+              <option>Boundary reply only</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">&nbsp;</label>
+            <button type="button" class="btn" onclick="addDisclosureLog()">+ Log</button>
+          </div>
+        </div>
+        <p class="muted" style="margin:8px 0;">Do not type names, handles or phone numbers. The log refuses numbers and CL-codes.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>When (IST)</th><th>Where</th><th>Age</th><th>Category</th><th>Action</th><th></th></tr></thead>
+            <tbody id="disclosureTableBody"></tbody>
+          </table>
+        </div>
+        <p class="muted" style="margin-bottom:0;"><strong>Honest limit:</strong> this log lives only on this device. If you lose the device or Brave clears site data, it's gone — export a vault if you need it for supervision.</p>
+      </div>
+    </section>
+
     <!-- TAB 5: DOCTOR — HONEST HEALTH CHECK -->
     <section id="tab-doctor" class="hidden">
       <div class="banner">
@@ -859,6 +999,10 @@ const DEFAULT_STATE = {
   waitlist: [],
   ledger: [],
   drafts: [],
+  disclosures: [],
+  scope: {
+    excluded: 'Trauma processing / PTSD protocols\nSelf-harm and suicide (beyond signposting)\nEating disorders\nPsychosis, mania, personality-disorder diagnosis\nMedication, dosage and withdrawal\nAbuse disclosure and legal/forensic questions\nSexuality, gender identity and queer-specific counselling — not yet trained, refer out\nCouples and sex therapy — not yet trained'
+  },
   telos: {
     mission: '',
     season: '',
@@ -932,6 +1076,8 @@ function loadState() {
       waitlist: Array.isArray(parsed.waitlist) ? parsed.waitlist : [],
       ledger: Array.isArray(parsed.ledger) ? parsed.ledger : [],
       drafts: Array.isArray(parsed.drafts) ? parsed.drafts : [],
+      disclosures: Array.isArray(parsed.disclosures) ? parsed.disclosures : [],
+      scope: { ...DEFAULT_STATE.scope, ...(parsed.scope || {}) },
       telos: { ...DEFAULT_STATE.telos, ...(parsed.telos || {}) },
       reviews: Array.isArray(parsed.reviews) ? parsed.reviews : [],
       meta: { ...DEFAULT_STATE.meta, ...(parsed.meta || {}) },
@@ -948,7 +1094,7 @@ function save() {
 }
 
 function showTab(id, btnEl) {
-  ['hq', 'practice', 'studio', 'telos', 'doctor', 'install', 'settings'].forEach(t => {
+  ['hq', 'practice', 'studio', 'telos', 'safety', 'doctor', 'install', 'settings'].forEach(t => {
     const el = document.getElementById('tab-' + t);
     if (el) el.classList.toggle('hidden', t !== id);
   });
@@ -956,6 +1102,7 @@ function showTab(id, btnEl) {
     b.classList.toggle('active', b === btnEl || b.dataset.tab === id);
   });
   if (id === 'doctor') runDoctor();
+  if (id === 'safety') renderSafety();
   if (id === 'telos') renderTelos();
 }
 
@@ -1219,6 +1366,12 @@ async function triggerGitHubFactory() {
     return;
   }
 
+  const scopeHits = scopeBlocked(topic);
+  if (scopeHits.length) {
+    statusEl.innerHTML = `<div class="crisis-box"><strong>🚧 Outside your stated scope (${esc(scopeHits.join(', '))}):</strong> your saved scope says you don't produce content in this area yet. That's competence, not weakness — refer out instead. Edit the list in <b>🛟 Safety</b> only if your supervisor agrees you're ready.</div>`;
+    return;
+  }
+
   const repo = (state.settings.repo || 'aashitagoyal123-alt/index.html').trim();
   const token = (state.settings.token || '').trim();
   const handle = (state.settings.handle || '@yourtherapyhandle').trim();
@@ -1349,6 +1502,8 @@ async function importEncryptedVault(ev) {
       waitlist: Array.isArray(restored.waitlist) ? restored.waitlist : [],
       ledger: Array.isArray(restored.ledger) ? restored.ledger : [],
       drafts: Array.isArray(restored.drafts) ? restored.drafts : [],
+      disclosures: Array.isArray(restored.disclosures) ? restored.disclosures : [],
+      scope: { ...DEFAULT_STATE.scope, ...(restored.scope || {}) },
       telos: { ...DEFAULT_STATE.telos, ...(restored.telos || {}) },
       reviews: Array.isArray(restored.reviews) ? restored.reviews : [],
       meta: { ...DEFAULT_STATE.meta, ...(restored.meta || {}) },
@@ -2040,6 +2195,110 @@ function reopenTask(id) {
 }
 
 /* ============================================================
+   SAFETY: DM disclosures, boundary replies, scope of practice
+   ============================================================ */
+function copyFrom(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const text = (el.innerText || el.textContent || '').trim();
+  const done = () => toast('Copied. Change the wording so it sounds like you — a pasted script reads like one.');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      done();
+    });
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    done();
+  }
+}
+
+function scopeList() {
+  return (state.scope.excluded || '').split('\n').map(x => x.trim()).filter(Boolean);
+}
+
+// Does a topic fall inside the scope she has excluded? Deliberately blunt and
+// over-inclusive: a false block costs one retry, a missed block costs a post
+// she cannot defend to her supervisor.
+const SCOPE_KEYWORDS = [
+  ['trauma', 'ptsd', 'flashback'], ['self-harm', 'self harm', 'cutting', 'suicide', 'suicidal'],
+  ['eating disorder', 'anorexia', 'bulimia', 'binge'], ['psychosis', 'schizophrenia', 'mania', 'bipolar', 'personality disorder', 'bpd'],
+  ['medication', 'antidepressant', 'ssri', 'dosage', 'withdrawal'],
+  ['abuse', 'assault', 'domestic violence', 'legal', 'court', 'police'],
+  ['queer', 'lgbt', 'lgbtq', 'gay', 'lesbian', 'trans', 'gender identity', 'sexuality', 'coming out'],
+  ['sex therapy', 'sexual dysfunction']
+];
+
+function scopeBlocked(topic) {
+  const t = String(topic || '').toLowerCase();
+  const hits = [];
+  SCOPE_KEYWORDS.forEach(group => {
+    if (group.some(k => t.includes(k))) hits.push(group[0]);
+  });
+  return hits;
+}
+
+function saveScope() {
+  state.scope.excluded = document.getElementById('scopeExcluded').value.trim();
+  save();
+  document.getElementById('scopeStatus').innerHTML = `✅ Saved ${scopeList().length} excluded area(s). The content generator now refuses topics in these areas instead of writing them.`;
+  toast('Scope saved — the generator will block these topics.');
+}
+
+function renderSafety() {
+  const ta = document.getElementById('scopeExcluded');
+  if (ta && document.activeElement !== ta) ta.value = state.scope.excluded || '';
+  const status = document.getElementById('scopeStatus');
+  if (status && !status.textContent) {
+    status.textContent = `${scopeList().length} excluded area(s) saved. Edit the list, then press Save Scope.`;
+  }
+
+  const body = document.getElementById('disclosureTableBody');
+  if (!body) return;
+  body.innerHTML = (state.disclosures || []).map(d => `<tr>
+    <td>${esc(new Date(d.at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }))}</td>
+    <td>${esc(d.platform)}</td>
+    <td>${esc(d.age)}</td>
+    <td>${esc(d.category)}</td>
+    <td>${esc(d.action)}</td>
+    <td><button type="button" class="btn btn-outline btn-sm" onclick="removeDisclosure('${esc(d.id)}')">✕</button></td>
+  </tr>`).join('') || '<tr><td colspan="6" class="muted">Nothing logged. This table staying empty is the normal, good state.</td></tr>';
+}
+
+function addDisclosureLog() {
+  const entry = {
+    id: 'DL-' + Date.now(),
+    at: new Date().toISOString(),
+    platform: document.getElementById('dlPlatform').value,
+    age: document.getElementById('dlAge').value,
+    category: document.getElementById('dlCategory').value,
+    action: document.getElementById('dlAction').value
+  };
+  state.disclosures.unshift(entry);
+  state.disclosures = state.disclosures.slice(0, 200);
+  save();
+  renderSafety();
+  toast('Logged locally, without names. Tell your supervisor the same day — the log is a memory aid, not the action itself.', 6000);
+}
+
+function removeDisclosure(id) {
+  if (!confirm('Remove this log line? Only for a mistake — not to hide that a disclosure happened.')) return;
+  state.disclosures = state.disclosures.filter(d => String(d.id) !== String(id));
+  save();
+  renderSafety();
+}
+
+/* ============================================================
    TELOS: personal context brain (local only, no cloud, no client data)
    ============================================================ */
 function renderTelos() {
@@ -2193,8 +2452,10 @@ function voiceSummaryForAgent() {
   // long season note can never push them out of the payload.
   const core = bits.join('. ').slice(0, 900);
   const rails = (t.guardrails || '').split('\n').map(s => s.trim()).filter(Boolean);
-  const railText = rails.length ? `${core}. Guardrails (must obey): ${rails.join('; ').slice(0, 700)}` : core;
-  return railText.slice(0, 1600);
+  const excluded = scopeList();
+  const scopeText = excluded.length ? ` Out of scope, do not write about: ${excluded.join('; ')}.` : '';
+  const railText = rails.length ? `${core}. Guardrails (must obey): ${rails.join('; ').slice(0, 700)}${scopeText}` : `${core}${scopeText}`;
+  return railText.slice(0, 1800);
 }
 
 function saveWeeklyReview() {
@@ -2247,6 +2508,12 @@ async function sendTelosTopic() {
   if (!topic) return alert('Pick a pillar or type a public topic first.');
   if (/(\bCL-\d{2,4}[A-Z]?\b)|((\+?91[\s-]?)?[6-9]\d{9})/i.test(topic)) {
     status.innerHTML = '<div class="crisis-box"><strong>🛑 Blocked by Data-Flow Firewall:</strong> That topic looks like it contains a client code or phone number. Only public psychoeducational topics may be sent.</div>';
+    return;
+  }
+
+  const scopeHits2 = scopeBlocked(topic);
+  if (scopeHits2.length) {
+    status.innerHTML = `<div class="crisis-box"><strong>🚧 Outside your stated scope (${esc(scopeHits2.join(', '))}):</strong> your saved scope blocks this area. Refer out, or change the scope in <b>🛟 Safety</b> once your supervisor agrees you're trained for it.</div>`;
     return;
   }
   const repo = (state.settings.repo || 'aashitagoyal123-alt/index.html').trim();
@@ -2542,6 +2809,19 @@ async function runDoctor() {
       'Turn on “I charge clients” in ⚙️ Settings if that changes — nothing else needs rebuilding.');
   }
 
+  // 19a. Safety layer: scope + DM scripts
+  const scopeCount = scopeList().length;
+  const scriptsOk = Boolean(document.getElementById('dmScriptAdult') && document.getElementById('dmScriptMinor'));
+  push('Crisis scripts in DMs', scriptsOk ? 'ok' : 'fail',
+    scriptsOk
+      ? `Reply scripts for adults and under-18s are in 🛟 Safety, plus escalations for 112, Tele-MANAS 14416, Childline 1098 and 181. ${state.disclosures.length} disclosure(s) logged.`
+      : 'The DM reply scripts are missing from the page.',
+    scriptsOk ? '' : 'Open 🛟 Safety and check the page rendered correctly.');
+
+  push('Scope of practice', scopeCount >= 3 ? 'ok' : 'warn',
+    `${scopeCount} area(s) excluded from content generation. ${state.clients.length ? 'Applies to every pack the agent builds.' : ''}`,
+    scopeCount >= 3 ? '' : 'Open 🛟 Safety and list what you do not cover yet — the generator blocks those topics.');
+
   // 19b. Trainee disclosure actually present on the public page
   const portal = document.getElementById('clientPortalView');
   const disclosureOk = Boolean(portal && /trainee/i.test(portal.textContent) && /supervis/i.test(portal.textContent));
@@ -2685,6 +2965,7 @@ function render() {
   let todayHtml = '';
 
   applyBillingMode();
+  if (document.getElementById('tab-safety') && !document.getElementById('tab-safety').classList.contains('hidden')) renderSafety();
   renderLedger();
   renderSlots();
 

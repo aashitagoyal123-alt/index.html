@@ -413,11 +413,18 @@ def build_user_prompt(topic: str) -> str:
         voice_summary += f" What this practice is focusing on this season: {season}"
 
     guardrails = _as_text(TELOS_PROFILE.get("guardrails"))
+    scope = _as_text(TELOS_PROFILE.get("scope_exclusions"))
     extra = f"\n\nCreator TELOS Voice & Audience Memory:\n{voice_summary}" if voice_summary else ""
     if guardrails:
         extra += (
             "\n\nNON-NEGOTIABLE GUARDRAILS (a violation means the whole pack is discarded):\n"
             f"{guardrails}"
+        )
+    if scope:
+        extra += (
+            "\n\nOUT OF SCOPE — the creator is a supervised trainee and does not cover these. "
+            "Do not write about them, do not frame queerness or identity as pathology, and if the "
+            f"topic falls here, output a pack that refers the reader onward instead:\n{scope}"
         )
     return f"Create a complete 6-agent ContentOS pack for public topic: {topic}{extra}"
 
