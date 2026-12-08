@@ -518,7 +518,7 @@ def call_gemini_fallback(topic: str, api_key: str, lang: Optional[str] = None) -
             f"{model}:generateContent?key={api_key}"
         )
         try:
-            res = _http_post_json(url, payload, headers={})
+            res = _http_post_json(url, payload, headers={"x-goog-api-key": api_key}, timeout=90)
             raw_content = res["candidates"][0]["content"]["parts"][0]["text"]
             parsed = parse_json_safely(raw_content)
             parsed["generation_mode"] = f"gemini ({model})"
