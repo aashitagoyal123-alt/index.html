@@ -2,8 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Onewell — Therapist OS (Life HQ · Stillwell Practice · ContentOS)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2f4a3e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Onewell" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <title>Onewell — Installable AI Agent & Practice OS</title>
   <style>
     :root {
       --bg: #f5f3ed;
@@ -18,35 +25,35 @@
       --soft: #eef3ef;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 72px; line-height: 1.45; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 80px; line-height: 1.45; }
     header {
       background: var(--card);
       border-bottom: 1px solid var(--border);
-      padding: 14px 20px;
+      padding: 12px 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
       position: sticky;
       top: 0;
       z-index: 10;
     }
-    .brand { font-weight: 700; font-size: 1.12rem; color: var(--accent-dark); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    .brand { font-weight: 700; font-size: 1.08rem; color: var(--accent-dark); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    nav { display: flex; gap: 6px; flex-wrap: wrap; }
     nav button {
       background: transparent;
       border: 1px solid var(--border);
-      padding: 8px 13px;
+      padding: 7px 11px;
       border-radius: 8px;
       cursor: pointer;
       font-weight: 600;
       color: var(--text);
-      font-size: 0.9rem;
+      font-size: 0.86rem;
     }
     nav button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .container { max-width: 1080px; margin: 20px auto; padding: 0 16px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; }
+    .container { max-width: 1080px; margin: 18px auto; padding: 0 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(305px, 1fr)); gap: 16px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
     h2, h3 { margin-top: 0; color: var(--accent-dark); }
     label.field-label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-top: 4px; }
@@ -76,6 +83,7 @@
       margin-right: 6px;
       margin-top: 5px;
     }
+    .btn-install { background: var(--accent-dark); border-color: var(--accent-dark); color: #fff; }
     .btn-wa { background: #1fa855; border-color: #1fa855; color: #fff; }
     .btn-outline { background: transparent; color: var(--accent-dark); border: 1px solid var(--accent); }
     .btn-danger { background: var(--urgent); border-color: var(--urgent); color: #fff; }
@@ -84,7 +92,7 @@
       display: inline-block;
       padding: 3px 8px;
       border-radius: 6px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 600;
       background: #e8eee9;
       color: var(--accent-dark);
@@ -95,9 +103,22 @@
       background: var(--soft);
       border-left: 4px solid var(--accent);
       padding: 12px 14px;
-      border-radius: 6px;
+      border-radius: 8px;
       font-size: 0.87rem;
       margin-bottom: 16px;
+    }
+    .install-strip {
+      background: #2f4a3e;
+      color: #f5f3ed;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
     }
     .warn-box {
       background: #fff9ec;
@@ -114,10 +135,24 @@
       border-radius: 8px;
       font-size: 0.87rem;
     }
+    .step-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px;
+      margin-bottom: 10px;
+      background: #faf9f5;
+    }
+    .inbox-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #faf9f5;
+    }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
     th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
-    code { background: #ece9e0; padding: 2px 6px; border-radius: 4px; font-size: 0.84rem; word-break: break-all; }
+    code { background: #ece9e0; padding: 2px 6px; border-radius: 4px; font-size: 0.83rem; word-break: break-all; color: #1f2823; }
     .muted { color: var(--muted); font-size: 0.84rem; }
     .task-form-grid {
       display: grid;
@@ -127,7 +162,7 @@
     }
     @media (max-width: 760px) {
       .task-form-grid { grid-template-columns: 1fr; }
-      header { padding: 12px 14px; }
+      header { padding: 10px 12px; }
     }
     .hidden { display: none !important; }
   </style>
@@ -162,35 +197,52 @@
 <div id="therapistAppView">
   <header>
     <div class="brand">
-      🌿 Onewell Therapist OS
-      <span class="pill">₹0 GitHub Edition</span>
+      <img src="icons/icon-192.png" alt="" width="28" height="28" style="border-radius:7px;" />
+      Onewell Agent OS
+      <span class="pill">Phone + Laptop App</span>
     </div>
     <nav id="mainNav">
-      <button type="button" data-tab="hq" class="active" onclick="showTab('hq', this)">🧠 Life HQ</button>
+      <button type="button" data-tab="hq" class="active" onclick="showTab('hq', this)">🧠 HQ & Inbox</button>
       <button type="button" data-tab="practice" onclick="showTab('practice', this)">🛋️ Practice</button>
-      <button type="button" data-tab="studio" onclick="showTab('studio', this)">🎬 ContentOS</button>
-      <button type="button" data-tab="settings" onclick="showTab('settings', this)">⚙️ Settings & Vault</button>
+      <button type="button" data-tab="studio" onclick="showTab('studio', this)">🎬 AI Agent</button>
+      <button type="button" data-tab="install" onclick="showTab('install', this)">📲 Install & Sync</button>
+      <button type="button" data-tab="settings" onclick="showTab('settings', this)">⚙️ Settings</button>
     </nav>
   </header>
 
   <div class="container">
-    <!-- TAB 1: LIFE ORGANISER HQ -->
-    <section id="tab-hq">
-      <div class="banner">
-        <strong>🔒 Data-Flow Firewall:</strong> Client codes & schedules stay in this browser's <code>localStorage</code> (never sent to GitHub or cloud AI). Keep detailed clinical records inside your encrypted <strong>Anytype</strong> vault. Note: <code>?mode=client</code> is a URL view switch, not password protection—only use therapist tabs on your own personal devices.
+    <!-- 1-CLICK INSTALL BANNER (Appears automatically when not yet installed as standalone app) -->
+    <div id="pwaInstallBanner" class="install-strip hidden">
+      <div>
+        <strong>📲 Install Onewell on this device:</strong> Put this app on your Phone Home Screen &amp; Laptop Dock—opens full-screen like a native app, works offline for tasks/practice.
       </div>
+      <div>
+        <button id="btnOneClickInstall" type="button" class="btn hidden" style="background:#f5f3ed;color:#2f4a3e;border-color:#f5f3ed;margin:0;" onclick="promptNativeInstall()">⬇️ Install App Now</button>
+        <button type="button" class="btn btn-sm" style="background:transparent;color:#f5f3ed;border-color:#9ab3a6;margin:0;" onclick="showTab('install')">How to Install →</button>
+      </div>
+    </div>
 
+    <!-- TAB 1: LIFE ORGANISER HQ + LIVE AGENT INBOX -->
+    <section id="tab-hq">
       <div class="grid">
         <div class="card">
-          <h3>🛋️ Today's Scheduled Patients (IST)</h3>
-          <div id="todayPatientsList"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <h3 style="margin:0;">🤖 Agent Inbox (Finished Work for You)</h3>
+            <button type="button" class="btn btn-outline btn-sm" style="margin:0;" onclick="fetchAgentInbox()">↻ Refresh</button>
+          </div>
+          <p class="muted" style="margin:6px 0 10px;">Pulls finished 8:00 AM IST Content Packs &amp; alerts straight from your GitHub Agent.</p>
+          <div id="agentInboxList"><p class="muted">Loading finished agent packs...</p></div>
         </div>
+
         <div class="card">
-          <h3>💰 Practice Finance Snapshot</h3>
-          <p><strong>Paid (Recorded):</strong> ₹<span id="statPaid">0</span></p>
-          <p><strong>Outstanding (Invoice Sent):</strong> ₹<span id="statUnpaid">0</span> <span class="muted">(Drafts excluded)</span></p>
-          <p><strong>Open Items Needing Your Tap:</strong> <span id="statNeedsTap">0</span></p>
-          <p class="muted" style="margin-bottom:0;">Payment status is manually ticked ("Draft → Invoice Sent → Paid").</p>
+          <h3>🛋️ Today's Patients &amp; Finance (IST)</h3>
+          <div id="todayPatientsList" style="margin-bottom:12px;"></div>
+          <hr style="border:none;border-top:1px solid var(--border);margin:10px 0;" />
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:0.9rem;">
+            <span><strong>Paid:</strong> ₹<span id="statPaid">0</span></span>
+            <span><strong>Unpaid (Sent):</strong> ₹<span id="statUnpaid">0</span></span>
+            <span><strong>Needs Tap:</strong> <span id="statNeedsTap">0</span></span>
+          </div>
         </div>
       </div>
 
@@ -224,12 +276,12 @@
     <!-- TAB 2: STILLWELL THERAPY PRACTICE MANAGER -->
     <section id="tab-practice" class="hidden">
       <div class="warn-box">
-        <strong>Stillwell Clinical Rule:</strong> Store clients by <strong>Pseudonym Code</strong> (<code>CL-014</code>; for couples use separate codes <code>CL-14A</code> & <code>CL-14B</code>). Every client WhatsApp opens as a 1-tap draft so <em>you</em> review and press send—never auto-transmitted.
+        <strong>Stillwell Clinical Firewall:</strong> Client codes &amp; phone numbers stay strictly inside your device (never sent to GitHub or cloud AI). Every client WhatsApp opens as a 1-tap draft so <em>you</em> press send—never auto-sent.
       </div>
 
       <div class="grid">
         <div class="card">
-          <h3>➕ Log Session & Separate Consents</h3>
+          <h3>➕ Log Session &amp; Separate Consents</h3>
           <label class="field-label" for="clCode">Client Code (Pseudonym Shield)</label>
           <input id="clCode" placeholder="e.g. CL-014 (or CL-14A / CL-14B for couples)" />
           <label class="field-label" for="clName">First Name / Alias (Stays on this device only — optional)</label>
@@ -238,7 +290,7 @@
           <input id="clPhone" placeholder="e.g. 919876543210" />
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
             <div>
-              <label class="field-label" for="clTime">Session Date & Time (IST)</label>
+              <label class="field-label" for="clTime">Session Date &amp; Time (IST)</label>
               <input type="datetime-local" id="clTime" />
             </div>
             <div>
@@ -249,9 +301,9 @@
 
           <div style="margin:6px 0 12px;padding:10px;background:var(--soft);border-radius:8px;">
             <strong style="font-size:0.83rem;">Separate Consents (Default Off — Tick Only What Client Signed):</strong>
-            <label class="check-row"><input type="checkbox" id="clConsentPolicy" /> <span>1. Therapy Policy & Boundaries Consent Signed</span></label>
+            <label class="check-row"><input type="checkbox" id="clConsentPolicy" /> <span>1. Therapy Policy &amp; Boundaries Consent Signed</span></label>
             <label class="check-row"><input type="checkbox" id="clConsentRemind" /> <span>2. WhatsApp Logistics / Session Reminder Opt-In</span></label>
-            <label class="check-row"><input type="checkbox" id="clConsentAi" /> <span>3. Optional Coded-Only Note Structuring (Heidi / Local Jan.ai — never public cloud AI)</span></label>
+            <label class="check-row"><input type="checkbox" id="clConsentAi" /> <span>3. Optional Coded-Only Note Structuring (Local Jan.ai / Heidi — never public cloud AI)</span></label>
             <label class="check-row"><input type="checkbox" id="clConsentWaitlist" /> <span>4. Waitlist / Slot-Opening Notification Opt-In</span></label>
           </div>
 
@@ -259,8 +311,8 @@
         </div>
 
         <div class="card">
-          <h3>📝 Stillwell SOAP Scribe (Local Template → Anytype)</h3>
-          <p class="muted">Zero cloud calls. Structures coded shorthand locally with <code>[DRAFT — REQUIRES CLINICIAN SIGNATURE]</code> for your encrypted Anytype vault.</p>
+          <h3>📝 Stillwell SOAP Scribe (Offline → Anytype)</h3>
+          <p class="muted">Works 100% offline. Formats coded shorthand with <code>[DRAFT — REQUIRES CLINICIAN SIGNATURE]</code> to drop into your encrypted Anytype app.</p>
           <label class="field-label" for="noteCode">Client Code Only (Never enter full name)</label>
           <input id="noteCode" placeholder="e.g. CL-014" />
           <label class="field-label" for="noteRaw">Coded Shorthand / Themes</label>
@@ -273,10 +325,10 @@
       </div>
 
       <div class="card">
-        <h3>📋 Coded Client Tracker, 1-Tap WhatsApp & UPI Invoices</h3>
+        <h3>📋 Coded Client Tracker, 1-Tap WhatsApp &amp; UPI Invoices</h3>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Client Code</th><th>Session (IST)</th><th>Consents</th><th>Fee & Status</th><th>1-Tap Human-Transmit Actions</th></tr></thead>
+            <thead><tr><th>Client Code</th><th>Session (IST)</th><th>Consents</th><th>Fee &amp; Status</th><th>1-Tap Human-Transmit Actions</th></tr></thead>
             <tbody id="clientTableBody"></tbody>
           </table>
         </div>
@@ -287,27 +339,26 @@
     <section id="tab-studio" class="hidden">
       <div class="grid">
         <div class="card">
-          <h3>🏭 Trigger GitHub 6-Agent Media Factory (₹0)</h3>
+          <h3>🤖 Give Your 24/7 Cloud Agent a Topic (₹0)</h3>
           <p class="muted">
-            Sends a <strong>public psychoeducational topic</strong> to GitHub Actions → runs Competitor Critic, Hook Researcher, Writer, Clinical Ethics Veto, DM Funnel & Checklist → builds <strong>7 Carousel PNGs + Voiceover MP3 + <code>.vtt</code> + Captioned Reel MP4</strong> and emails you a GitHub Issue.
+            Your cloud brain runs on GitHub even when your phone &amp; laptop are switched off (including automatically at <strong>8:00 AM IST every morning</strong>). Type a public topic below to make <strong>7 Carousel PNGs + Indian Voiceover MP3 + <code>.vtt</code> + Captioned Reel MP4</strong> on demand.
           </p>
-          <label class="field-label" for="contentTopic">Public Content Topic (Firewall blocks CL-codes & phone numbers)</label>
+          <label class="field-label" for="contentTopic">Public Content Topic (Firewall blocks CL-codes &amp; phone numbers)</label>
           <input id="contentTopic" placeholder="e.g. Why people-pleasing is a nervous system freeze response" />
-          <button type="button" class="btn" onclick="triggerGitHubFactory()">🚀 Dispatch to GitHub Factory</button>
-          <a id="ghActionsLink" class="btn btn-outline" target="_blank" rel="noopener" href="https://github.com/aashitagoyal123-alt/index.html/actions">📦 Open GitHub Actions</a>
-          <a id="ghIssuesLink" class="btn btn-outline" target="_blank" rel="noopener" href="https://github.com/aashitagoyal123-alt/index.html/issues">📬 Approval Issues Queue</a>
+          <button type="button" class="btn" onclick="triggerGitHubFactory()">🚀 Send Topic to My Agent</button>
+          <a id="ghActionsLink" class="btn btn-outline" target="_blank" rel="noopener" href="https://github.com/aashitagoyal123-alt/index.html/actions">📦 Open Runs &amp; ZIPs</a>
           <div id="factoryStatus" style="margin-top:10px;font-size:0.87rem;"></div>
 
           <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
-          <strong style="font-size:0.84rem;">Recent Dispatches from This Browser:</strong>
+          <strong style="font-size:0.84rem;">Recent Topics Sent from This Device:</strong>
           <div id="factoryHistoryList" class="muted" style="margin-top:6px;"></div>
         </div>
 
         <div class="card">
-          <h3>🛡️ Comment & DM Safety Triage</h3>
+          <h3>🛡️ Comment &amp; DM Safety Triage</h3>
           <p class="muted">Flags crisis, medical, medication, diagnosis, abuse, legal, or fee/money messages so they are <strong>never</strong> answered with a generic template.</p>
           <textarea id="commentInput" rows="4" placeholder="Paste audience comment or Instagram DM here before replying..."></textarea>
-          <button type="button" class="btn" onclick="triageComment()">🔍 Check Safety & Draft</button>
+          <button type="button" class="btn" onclick="triageComment()">🔍 Check Safety &amp; Draft</button>
           <div id="commentOutput" style="margin-top:10px;font-size:0.88rem;"></div>
         </div>
       </div>
@@ -315,57 +366,108 @@
       <div class="card">
         <h3>📅 Honest Platform Publishing Handoff</h3>
         <p class="muted">
-          <strong>Honesty Rules:</strong> Nothing is marked "Published" automatically. IG Carousels & Reels can be batch-scheduled in Meta Business Suite (~15 min/week). <strong>IG Stories</strong> require manual tap-to-post for interactive stickers. <strong>YouTube Shorts</strong> upload via Studio (custom thumbnails/music limits apply). <strong>TikTok</strong> requires human privacy selection. <strong>ManyChat</strong> free keyword DMs apply to own IG posts within the 24h window only.
+          <strong>Honesty Rules:</strong> Nothing auto-publishes without your review. Batch-schedule Carousels &amp; Reels in Meta Business Suite (~15 min/week). <strong>IG Stories</strong> need manual tap-to-post. <strong>YouTube Shorts</strong> upload via Studio. <strong>TikTok</strong> requires human privacy selection.
         </p>
         <a class="btn btn-outline" target="_blank" rel="noopener" href="https://business.facebook.com/latest/composer">📱 Meta Business Suite</a>
         <a class="btn btn-outline" target="_blank" rel="noopener" href="https://studio.youtube.com">▶️ YouTube Studio</a>
-        <a class="btn btn-outline" target="_blank" rel="noopener" href="https://manychat.com">💬 ManyChat (IG 24h Keyword Funnel)</a>
+        <a class="btn btn-outline" target="_blank" rel="noopener" href="https://manychat.com">💬 ManyChat (IG 24h Keyword DM)</a>
       </div>
     </section>
 
-    <!-- TAB 4: SETTINGS, GITHUB & ANYTYPE VAULT -->
+    <!-- TAB 4: INSTALL ON PHONE & LAPTOP + ENCRYPTED SYNC -->
+    <section id="tab-install" class="hidden">
+      <div class="banner">
+        <strong>Honest Truth About "Installing an AI Agent on Phone &amp; Laptop":</strong><br/>
+        Phones (Android/iOS) kill heavy background apps to save battery, and phones cannot run video rendering + big AI models 24/7 without draining dead. So the smartest ₹0 setup has <strong>2 parts working together</strong>:<br/>
+        1️⃣ <strong>This Installable App (PWA)</strong> on your Phone Home Screen + Laptop Dock (instant icon, works offline).<br/>
+        2️⃣ <strong>Your Cloud Brain on GitHub</strong> (wakes up at 8:00 AM IST even when your phone is off, builds your media pack, and pings your phone via the official <strong>GitHub Mobile App</strong>).
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>📱 Install on Phone &amp; 💻 Laptop (2 Minutes, Zero Coding)</h3>
+
+          <div class="step-card">
+            <strong>Laptop (Chrome / Edge / Brave — Windows or Mac):</strong><br/>
+            <span class="muted">Click the button below (or click the small <strong>Install ⊕ icon</strong> on the right side of your browser address bar) → click <strong>Install</strong>. Onewell now sits on your Desktop / Mac Dock in its own app window!</span><br/>
+            <button id="btnInstallCard" type="button" class="btn btn-install btn-sm" onclick="promptNativeInstall()">💻 Install on This Device</button>
+          </div>
+
+          <div class="step-card">
+            <strong>Android Phone (Chrome):</strong><br/>
+            <span class="muted">Open your Onewell link in Chrome → tap <strong>⋮ (top-right menu)</strong> → tap <strong>"Install app"</strong> (or "Add to Home screen").</span>
+          </div>
+
+          <div class="step-card">
+            <strong>iPhone / iPad (Safari):</strong><br/>
+            <span class="muted">Open your Onewell link in Safari → tap the <strong>Share icon (square with ↑ arrow)</strong> → tap <strong>"Add to Home Screen"</strong> → tap <strong>Add</strong>.</span>
+          </div>
+
+          <div class="step-card">
+            <strong>Companion Apps to Install Once (All ₹0):</strong><br/>
+            <span class="muted">
+              • <strong>GitHub Mobile</strong> (Play Store / App Store) → gives you instant phone push notifications when your 8 AM AI pack is ready.<br/>
+              • <strong>Anytype</strong> (Phone + Laptop) → end-to-end encrypted local sync for real clinical notes.<br/>
+              • <strong>Jan.ai</strong> (Optional, Laptop only, jan.ai) → if you ever want a 100% offline chat AI on your laptop with zero internet.
+            </span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>🔐 Move Practice Data Between Phone ↔ Laptop (Encrypted Vault)</h3>
+          <p class="muted">
+            Because we refuse paid cloud servers and keep client codes private, Phone &amp; Laptop don't send your client list to a public database. Instead, lock your data with a password here (<code>AES-256-GCM</code> encryption in your browser) and send the tiny <code>.onewell</code> file to yourself on WhatsApp or Anytype to unlock on your other device.
+          </p>
+
+          <label class="field-label" for="syncPass">Vault Password (Never leaves your device)</label>
+          <input id="syncPass" type="password" placeholder="Choose a strong password you remember..." />
+
+          <button type="button" class="btn" onclick="exportEncryptedVault()">🔒 Download Encrypted Vault (.onewell)</button>
+          <label class="btn btn-outline" style="cursor:pointer;">
+            🔓 Unlock &amp; Restore .onewell File
+            <input type="file" accept=".onewell,.json" style="display:none;" onchange="importEncryptedVault(event)" />
+          </label>
+          <div id="vaultStatus" class="muted" style="margin-top:8px;"></div>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+          <strong style="font-size:0.84rem;">Plain Exports (For Anytype / Local Folder):</strong><br/>
+          <button type="button" class="btn btn-outline btn-sm" onclick="exportAllToAnytype()">📥 Anytype HQ (.md)</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="exportBackupJson()">💾 Unencrypted .json</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: SETTINGS -->
     <section id="tab-settings" class="hidden">
       <div class="grid">
         <div class="card">
-          <h3>⚙️ Practice, Bio Page & GitHub Connection</h3>
+          <h3>⚙️ Connect App to Your GitHub Agent</h3>
           <label class="field-label" for="cfgPracticeName">Public Bio Heading (Shown on <code>?mode=client</code>)</label>
           <input id="cfgPracticeName" placeholder="🛋️ 1:1 Therapy & Nervous System Practice" />
-          <label class="field-label" for="cfgHandle">Creator Handle (Printed on Carousel PNGs & Reels)</label>
+          <label class="field-label" for="cfgHandle">Creator Handle (Printed on Carousel PNGs &amp; Reels)</label>
           <input id="cfgHandle" placeholder="@yourtherapyhandle" />
           <label class="field-label" for="cfgRepo">GitHub Repo (<code>owner/repo</code>)</label>
           <input id="cfgRepo" placeholder="aashitagoyal123-alt/index.html" />
-          <label class="field-label" for="cfgToken">GitHub PAT Token (<code>repo</code> + <code>workflow</code> scopes — stored in this browser's localStorage)</label>
-          <input id="cfgToken" type="password" placeholder="ghp_... or github_pat_... (leave blank if triggering from GitHub UI)" />
+          <label class="field-label" for="cfgToken">GitHub Token (Only needed for 1-tap send from inside app; stored locally)</label>
+          <input id="cfgToken" type="password" placeholder="ghp_... (optional — reading Inbox works without a token!)" />
           <label class="field-label" for="cfgUpi">UPI ID for Session Invoices</label>
           <input id="cfgUpi" placeholder="yourname@okaxis" />
           <label class="field-label" for="cfgPhone">Practice WhatsApp (with 91, digits only)</label>
           <input id="cfgPhone" placeholder="919876543210" />
           <label class="field-label" for="cfgResourceUrl">Free Worksheet / Resource URL (for Public Bio Page)</label>
           <input id="cfgResourceUrl" placeholder="https://..." />
-          <button type="button" class="btn" onclick="saveSettings()">💾 Save Settings Locally</button>
-          <p class="muted" style="margin-top:8px;margin-bottom:0;">
-            Security note: Your PAT token sits in browser <code>localStorage</code> for personal 1-tap dispatch. Only save it on your own locked phone/laptop.
-          </p>
+          <button type="button" class="btn" onclick="saveSettings()">💾 Save Settings on This Device</button>
         </div>
 
         <div class="card">
-          <h3>📦 Anytype Vault, Fossify (.ics) & Backup</h3>
-          <p class="muted">Since localStorage is per-device/per-browser, export backups regularly and keep clinical notes in Anytype.</p>
-          <button type="button" class="btn" onclick="exportAllToAnytype()">📥 Export HQ Snapshot (.md for Anytype)</button>
-          <button type="button" class="btn btn-outline" onclick="exportBackupJson()">💾 Download JSON Backup</button>
-          <label class="btn btn-outline" style="cursor:pointer;">
-            📂 Restore JSON Backup
-            <input type="file" accept=".json,application/json" style="display:none;" onchange="importBackupJson(event)" />
-          </label>
-
-          <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
-          <p style="font-size:0.86rem;margin-bottom:6px;"><strong>🔗 Your Public Client Bio Link (for Instagram / YouTube Bio):</strong></p>
+          <h3>🔗 Your Public Instagram / YouTube Bio Link</h3>
+          <p class="muted">Put this link in your social bio so prospective clients see ONLY your calm intake card + Tele-MANAS 14416 boundary:</p>
           <code id="publicBioUrl"></code>
-          <div style="margin-top:8px;">
-            <a id="previewBioBtn" class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="?mode=client">👁️ Preview Client Bio View</a>
+          <div style="margin-top:10px;">
+            <a id="previewBioBtn" class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="?mode=client">👁️ Preview Client Bio Page</a>
           </div>
-          <p class="muted" style="margin-top:8px;margin-bottom:0;">
-            Note: Public visitors don't read your local browser storage—set default WhatsApp/resource links or pass <code>?mode=client&amp;wa=91...</code> when sharing if needed.
+          <p class="muted" style="margin-top:12px;margin-bottom:0;">
+            Security reminder: <code>?mode=client</code> is a clean view switch, not a password lock. Visitors never see your local data (because data lives only on your own device), so only use the Therapist tabs on your personal phone &amp; laptop.
           </p>
         </div>
       </div>
@@ -375,6 +477,42 @@
 
 <script>
 const DB_KEY = 'onewell.therapist.os.v1';
+let deferredInstallPrompt = null;
+
+// Register Service Worker so Chrome/Edge/Android/iOS recognize Onewell as an installable offline-capable app
+if ('serviceWorker' in navigator && !window.location.search.includes('mode=client')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+if (!isStandalone && !window.location.search.includes('mode=client')) {
+  document.getElementById('pwaInstallBanner').classList.remove('hidden');
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  document.getElementById('btnOneClickInstall').classList.remove('hidden');
+  document.getElementById('pwaInstallBanner').classList.remove('hidden');
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  document.getElementById('pwaInstallBanner').classList.add('hidden');
+});
+
+async function promptNativeInstall() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+  } else {
+    showTab('install');
+    alert('To install right now:\n• Laptop Chrome/Edge: click the Install icon (⊕) on the right side of the URL bar.\n• Android Chrome: tap ⋮ menu → Install app.\n• iPhone Safari: tap Share (↑) → Add to Home Screen.');
+  }
+}
 
 function todayISTDateStr() {
   const ist = new Date(Date.now() + (5.5 * 60 * 60 * 1000));
@@ -404,8 +542,8 @@ const DEFAULT_STATE = {
   tasks: [
     {
       id: 1,
-      title: 'Run & verify first Content-Pack workflow on GitHub Actions',
-      dept: '🎬 Content',
+      title: 'Install Onewell on Phone & Laptop (see 📲 Install & Sync tab)',
+      dept: '🧠 Life',
       priority: '1',
       due: todayISTDateStr(),
       done: false
@@ -468,12 +606,45 @@ function save() {
 }
 
 function showTab(id, btnEl) {
-  ['hq', 'practice', 'studio', 'settings'].forEach(t => {
-    document.getElementById('tab-' + t).classList.toggle('hidden', t !== id);
+  ['hq', 'practice', 'studio', 'install', 'settings'].forEach(t => {
+    const el = document.getElementById('tab-' + t);
+    if (el) el.classList.toggle('hidden', t !== id);
   });
   document.querySelectorAll('#mainNav button').forEach(b => {
     b.classList.toggle('active', b === btnEl || b.dataset.tab === id);
   });
+}
+
+// Live Agent Inbox: reads open GitHub Issues created by the 8 AM ContentOS workflow (works with zero token on public repo!)
+async function fetchAgentInbox() {
+  const box = document.getElementById('agentInboxList');
+  if (!box) return;
+  const repo = (state.settings.repo || 'aashitagoyal123-alt/index.html').trim();
+  box.innerHTML = '<p class="muted">Checking GitHub Agent queue...</p>';
+  try {
+    const headers = { 'Accept': 'application/vnd.github+json' };
+    if (state.settings.token) headers['Authorization'] = `Bearer ${state.settings.token}`;
+    const res = await fetch(`https://api.github.com/repos/${repo}/issues?state=open&labels=needs-tap&per_page=5`, { headers });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const issues = await res.json();
+    const realIssues = issues.filter(i => !i.pull_request);
+    if (!realIssues.length) {
+      box.innerHTML = `<div class="muted">No waiting packs right now. Send a topic in <b>🎬 AI Agent</b> or wait for your 8:00 AM IST automatic brief!</div>`;
+      return;
+    }
+    box.innerHTML = realIssues.map(item => `
+      <div class="inbox-item">
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
+          <strong>${esc(item.title)}</strong>
+          <span class="pill pill-urgent">Needs Tap</span>
+        </div>
+        <div class="muted" style="margin:4px 0 8px;">Ready ${esc(new Date(item.created_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }))}</div>
+        <a class="btn btn-sm" target="_blank" rel="noopener" href="${esc(item.html_url)}">📦 Open Pack &amp; Copy</a>
+      </div>
+    `).join('');
+  } catch (err) {
+    box.innerHTML = `<p class="muted">Offline or repo not reachable yet (${esc(err.message)}). Your local Tasks &amp; Practice tools still work 100% offline.</p>`;
+  }
 }
 
 function addTask() {
@@ -546,7 +717,7 @@ function addClientSession() {
 }
 
 function deleteClientSession(id) {
-  if (!confirm('Remove this session entry from local browser storage?')) return;
+  if (!confirm('Remove this session entry from local device storage?')) return;
   state.clients = state.clients.filter(c => c.id !== id);
   save();
 }
@@ -598,7 +769,7 @@ function printInvoice(id) {
     <body style="font-family:system-ui,sans-serif;padding:36px;max-width:520px;margin:24px auto;border:1px solid #d5d2c8;border-radius:12px;color:#1f2823;">
       <h2 style="margin-top:0;color:#2f4a3e;">🧾 Therapy Session Receipt / Invoice</h2>
       <p><strong>Client Reference Code:</strong> ${esc(c.code)}${c.name ? ' (' + esc(c.name) + ')' : ''}</p>
-      <p><strong>Session Date & Time:</strong> ${esc(new Date(c.time).toLocaleString('en-IN'))}</p>
+      <p><strong>Session Date &amp; Time:</strong> ${esc(new Date(c.time).toLocaleString('en-IN'))}</p>
       <p><strong>Professional Fee:</strong> ₹${esc(c.fee)}</p>
       <p><strong>Status:</strong> ${esc(c.status)}</p>
       <p><strong>UPI ID:</strong> <code>${esc(upi)}</code></p>
@@ -677,22 +848,21 @@ async function triggerGitHubFactory() {
   const statusEl = document.getElementById('factoryStatus');
   if (!topic) return alert('Enter a public content topic first.');
 
-  // Client-side privacy firewall
   if (/\bCL-\d{2,4}[A-Z]?\b/i.test(topic) || /(\+?91[\s-]?)?[6-9]\d{9}\b/.test(topic)) {
     statusEl.innerHTML = `<div class="crisis-box"><strong>🛑 Blocked by Data-Flow Firewall:</strong> Topic looks like it contains a Client Code (CL-XXX) or phone number. Only public psychoeducational topics may touch GitHub.</div>`;
     return;
   }
 
-  const repo = (state.settings.repo || '').trim();
+  const repo = (state.settings.repo || 'aashitagoyal123-alt/index.html').trim();
   const token = (state.settings.token || '').trim();
   const handle = (state.settings.handle || '@yourtherapyhandle').trim();
 
   if (!repo || !token) {
-    statusEl.innerHTML = `<div class="warn-box">⚠️ No PAT token saved in <b>⚙️ Settings & Vault</b>. Either add a token (scopes: <code>repo</code> + <code>workflow</code>) for 1-tap dispatch, OR <a target="_blank" rel="noopener" href="https://github.com/${esc(repo || 'aashitagoyal123-alt/index.html')}/actions">run directly inside GitHub Actions → Run workflow</a> (₹0, no token needed).</div>`;
+    statusEl.innerHTML = `<div class="warn-box">⚠️ To trigger with 1-tap from inside this app, add a GitHub PAT token in <b>⚙️ Settings</b> (one-time). Otherwise, tap <a target="_blank" rel="noopener" href="https://github.com/${esc(repo)}/actions"><b>Open Runs &amp; ZIPs → Run workflow</b></a> (works right now with zero token!).</div>`;
     return;
   }
 
-  statusEl.innerHTML = '⏳ Dispatching public topic to GitHub Actions...';
+  statusEl.innerHTML = '⏳ Sending topic to your 24/7 GitHub Agent...';
   try {
     const res = await fetch(`https://api.github.com/repos/${repo}/dispatches`, {
       method: 'POST',
@@ -711,18 +881,110 @@ async function triggerGitHubFactory() {
       state.dispatches.unshift({
         ts: new Date().toLocaleString('en-IN'),
         topic,
-        status: 'Placed (Running on GitHub)',
+        status: 'Placed (Agent Working)',
         url: `https://github.com/${repo}/actions`
       });
       state.dispatches = state.dispatches.slice(0, 8);
       save();
-      statusEl.innerHTML = `<div class="banner">✅ <strong>Placed!</strong> GitHub Actions is building your 7 Carousel PNGs, Voiceover MP3, <code>.vtt</code> & Reel MP4 (~2 mins). You'll get a GitHub Issue email when ready. <a target="_blank" rel="noopener" href="https://github.com/${esc(repo)}/actions">Open Actions Run</a></div>`;
+      statusEl.innerHTML = `<div class="banner">✅ <strong>Agent is working!</strong> Building your 7 Carousel PNGs, Voiceover MP3, <code>.vtt</code> &amp; Reel MP4 (~2 mins). Your phone will ping when it lands in <b>🧠 HQ &amp; Inbox</b>!</div>`;
       document.getElementById('contentTopic').value = '';
     } else {
-      statusEl.innerHTML = `<div class="crisis-box">⚠️ GitHub returned HTTP ${res.status}. Verify Repo (<code>owner/repo</code>), confirm workflow file is on the default <code>main</code> branch, and check PAT scopes (<code>repo</code> + <code>workflow</code>).</div>`;
+      statusEl.innerHTML = `<div class="crisis-box">⚠️ GitHub returned HTTP ${res.status}. Make sure PR #1 is merged on <code>main</code> and your PAT has <code>repo</code> + <code>workflow</code> scopes.</div>`;
     }
   } catch (e) {
     statusEl.innerHTML = `<div class="crisis-box">⚠️ Network Error: ${esc(e.message)}</div>`;
+  }
+}
+
+// AES-256-GCM Encrypted Vault for safe Phone <-> Laptop transfer
+async function deriveVaultKey(password, salt) {
+  const enc = new TextEncoder();
+  const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt, iterations: 120000, hash: 'SHA-256' },
+    keyMaterial,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt', 'decrypt']
+  );
+}
+
+function bufToB64(buf) {
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+function b64ToBuf(b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+async function exportEncryptedVault() {
+  const pass = document.getElementById('syncPass').value;
+  const status = document.getElementById('vaultStatus');
+  if (!pass || pass.length < 6) return alert('Choose a vault password of at least 6 characters.');
+  try {
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveVaultKey(pass, salt);
+    const plain = new TextEncoder().encode(JSON.stringify(state));
+    const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain);
+    const payload = {
+      format: 'onewell-encrypted-vault-v1',
+      created: new Date().toISOString(),
+      salt: bufToB64(salt),
+      iv: bufToB64(iv),
+      ciphertext: bufToB64(cipher)
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `onewell-vault-${todayISTDateStr()}.onewell`;
+    a.click();
+    status.textContent = '✅ Encrypted .onewell file downloaded! Send it to your other device (WhatsApp-to-self / Anytype) and unlock there.';
+  } catch (err) {
+    alert('Encryption failed: ' + err.message);
+  }
+}
+
+async function importEncryptedVault(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const pass = document.getElementById('syncPass').value;
+  const status = document.getElementById('vaultStatus');
+  if (!pass) {
+    ev.target.value = '';
+    return alert('Type your Vault Password in the box above first, then pick the .onewell file.');
+  }
+  try {
+    const text = await file.text();
+    const parsed = JSON.parse(text);
+    if (parsed.format !== 'onewell-encrypted-vault-v1') {
+      throw new Error('Not an encrypted .onewell vault file.');
+    }
+    const key = await deriveVaultKey(pass, b64ToBuf(parsed.salt));
+    const plainBuf = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: b64ToBuf(parsed.iv) },
+      key,
+      b64ToBuf(parsed.ciphertext)
+    );
+    const restored = JSON.parse(new TextDecoder().decode(plainBuf));
+    state = {
+      tasks: Array.isArray(restored.tasks) ? restored.tasks : [],
+      clients: Array.isArray(restored.clients) ? restored.clients : [],
+      dispatches: Array.isArray(restored.dispatches) ? restored.dispatches : [],
+      settings: { ...DEFAULT_STATE.settings, ...(restored.settings || {}) }
+    };
+    save();
+    status.textContent = '✅ Vault unlocked & synced onto this device!';
+  } catch (_) {
+    alert('Could not unlock vault — check that you typed the exact same password.');
+  } finally {
+    ev.target.value = '';
   }
 }
 
@@ -735,7 +997,8 @@ function saveSettings() {
   state.settings.phone = cleanPhone(document.getElementById('cfgPhone').value) || '919876543210';
   state.settings.resourceUrl = document.getElementById('cfgResourceUrl').value.trim();
   save();
-  alert('Settings saved in this browser!');
+  fetchAgentInbox();
+  alert('Settings saved on this device!');
 }
 
 function exportAllToAnytype() {
@@ -763,32 +1026,6 @@ function exportBackupJson() {
   a.click();
 }
 
-function importBackupJson(ev) {
-  const file = ev.target.files && ev.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const imported = JSON.parse(String(reader.result));
-      if (!Array.isArray(imported.tasks) || !Array.isArray(imported.clients)) {
-        throw new Error('Invalid backup structure');
-      }
-      const keepToken = state.settings.token;
-      state = {
-        tasks: imported.tasks,
-        clients: imported.clients,
-        dispatches: Array.isArray(imported.dispatches) ? imported.dispatches : [],
-        settings: { ...DEFAULT_STATE.settings, ...(imported.settings || {}), token: imported.settings?.token || keepToken }
-      };
-      save();
-      alert('Backup restored!');
-    } catch (err) {
-      alert('Could not restore JSON: ' + err.message);
-    }
-  };
-  reader.readAsText(file);
-}
-
 function render() {
   const params = new URLSearchParams(window.location.search);
   if (params.get('mode') === 'client') {
@@ -813,7 +1050,6 @@ function render() {
     return;
   }
 
-  // Priority Queue
   const labels = {
     '1': '1 · 🔥 Urgent+Important',
     '2': '2 · 🎯 Important',
@@ -837,7 +1073,6 @@ function render() {
     </tr>
   `).join('') || '<tr><td colspan="5" class="muted">Queue clear! 🎉</td></tr>';
 
-  // Practice & Finance
   let paid = 0;
   let unpaid = 0;
   const todayStr = todayISTDateStr();
@@ -846,7 +1081,7 @@ function render() {
   document.getElementById('clientTableBody').innerHTML = state.clients.map(c => {
     const feeNum = Number(c.fee || 0);
     if (c.status === 'Paid') paid += feeNum;
-    if (c.status === 'Invoice Sent') unpaid += feeNum; // Drafts excluded per Stillwell rule
+    if (c.status === 'Invoice Sent') unpaid += feeNum;
 
     const greetingName = c.name ? c.name : 'there';
     const timeFormatted = isNaN(new Date(c.time).getTime()) ? c.time : new Date(c.time).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
@@ -862,11 +1097,11 @@ function render() {
     const canWhatsApp = Boolean(phoneDigits) && Boolean(c.consentPolicy) && Boolean(c.consentRemind);
 
     if (String(c.time || '').slice(0, 10) === todayStr) {
-      todayHtml += `<div style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+      todayHtml += `<div style="margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border);">
         <strong>${esc(c.code)}</strong>${c.name ? ' <span class="muted">(' + esc(c.name) + ')</span>' : ''} — ${esc(timeFormatted)}
         ${canWhatsApp
-          ? `<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="${esc(waRemind)}">📲 1-Tap Remind</a>`
-          : `<span class="pill pill-warn">Check Consent/Phone</span>`}
+          ? `<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="${esc(waRemind)}">📲 Remind</a>`
+          : `<span class="pill pill-warn">Check Consent</span>`}
       </div>`;
     }
 
@@ -882,17 +1117,17 @@ function render() {
       <td>${consentBadges}</td>
       <td>
         <strong>₹${esc(feeNum)}</strong><br/>
-        <span class="pill ${c.status === 'Invoice Sent' ? 'pill-warn' : ''}" style="cursor:pointer;margin-top:4px;" title="Tap to cycle Draft → Invoice Sent → Paid" onclick="cyclePayStatus(${Number(c.id)})">${esc(c.status)} ↻</span>
+        <span class="pill ${c.status === 'Invoice Sent' ? 'pill-warn' : ''}" style="cursor:pointer;margin-top:4px;" onclick="cyclePayStatus(${Number(c.id)})">${esc(c.status)} ↻</span>
       </td>
       <td>
         ${canWhatsApp
           ? `<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="${esc(waRemind)}">📲 Remind</a>
-             <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="${esc(waHomework)}">📄 HW & UPI</a>`
-          : `<span class="pill pill-urgent" title="Requires Policy + WhatsApp Reminder consents & phone number">WA Locked (Consent)</span>`
+             <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="${esc(waHomework)}">📄 HW &amp; UPI</a>`
+          : `<span class="pill pill-urgent">WA Locked (Consent)</span>`
         }
         <button type="button" class="btn btn-outline btn-sm" onclick="printInvoice(${Number(c.id)})">🧾 PDF</button>
         <button type="button" class="btn btn-outline btn-sm" onclick="downloadICS(${Number(c.id)})">📅 .ics</button>
-        <button type="button" class="btn btn-outline btn-sm" onclick="deleteClientSession(${Number(c.id)})" title="Remove entry">✕</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="deleteClientSession(${Number(c.id)})">✕</button>
       </td>
     </tr>`;
   }).join('') || '<tr><td colspan="5" class="muted">No coded sessions logged yet.</td></tr>';
@@ -902,16 +1137,13 @@ function render() {
   document.getElementById('statPaid').textContent = paid;
   document.getElementById('statUnpaid').textContent = unpaid;
 
-  // Studio History & Links
   const repoSlug = state.settings.repo || 'aashitagoyal123-alt/index.html';
   document.getElementById('ghActionsLink').href = `https://github.com/${repoSlug}/actions`;
-  document.getElementById('ghIssuesLink').href = `https://github.com/${repoSlug}/issues?q=is%3Aissue+is%3Aopen+label%3Aneeds-tap`;
 
   document.getElementById('factoryHistoryList').innerHTML = state.dispatches.length
-    ? state.dispatches.map(d => `<div>• <strong>${esc(d.topic)}</strong> — <span>${esc(d.status)}</span> (${esc(d.ts)}) <a target="_blank" rel="noopener" href="${esc(d.url)}">Actions ↗</a></div>`).join('')
-    : 'No dispatches from this browser yet.';
+    ? state.dispatches.map(d => `<div>• <strong>${esc(d.topic)}</strong> — <span>${esc(d.status)}</span> (${esc(d.ts)}) <a target="_blank" rel="noopener" href="${esc(d.url)}">Open ↗</a></div>`).join('')
+    : 'No topics sent from this device yet.';
 
-  // Settings Inputs
   document.getElementById('cfgPracticeName').value = state.settings.practiceName || '';
   document.getElementById('cfgHandle').value = state.settings.handle || '';
   document.getElementById('cfgRepo').value = repoSlug;
@@ -927,6 +1159,9 @@ function render() {
 }
 
 render();
+if (!window.location.search.includes('mode=client')) {
+  fetchAgentInbox();
+}
 </script>
 </body>
 </html>

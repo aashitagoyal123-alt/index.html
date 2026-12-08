@@ -1,0 +1,25 @@
+{
+  "name": "Onewell Therapist OS",
+  "short_name": "Onewell",
+  "description": "Installable 3-in-1 Therapist Assistant: Life HQ, Stillwell Practice Manager & 6-Agent ContentOS.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f5f3ed",
+  "theme_color": "#2f4a3e",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
