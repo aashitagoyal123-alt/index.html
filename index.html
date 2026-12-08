@@ -895,13 +895,13 @@
             <label class="field-label" for="cfgUpi">UPI ID for Session Invoices</label>
             <input id="cfgUpi" placeholder="yourname@okaxis" />
           </div>
-          <label class="field-label" for="cfgPhone">Practice WhatsApp (with 91, digits only)</label>
+          <label class="field-label" for="cfgPhone"><strong>Work WhatsApp</strong> — reminders and the public “ask about a session” button (with 91, digits only). Never shown as a crisis line.</label>
           <input id="cfgPhone" placeholder="919876543210" />
-          <label class="field-label" for="cfgLang"><strong>Language</strong> — how the agent writes your captions</label>
+          <label class="field-label" for="cfgLang"><strong>Language</strong> — the caption always matches the post</label>
           <select id="cfgLang">
-            <option value="hinglish-captions">English body + Hinglish captions (recommended)</option>
-            <option value="english">English everywhere</option>
-            <option value="hinglish">Hinglish everywhere (captions + voiceover)</option>
+            <option value="match">Match the post — alternate days (English one day, Hinglish the next)</option>
+            <option value="english">English only</option>
+            <option value="hinglish">Hinglish only</option>
           </select>
           <p class="muted" style="margin:-4px 0 10px;font-size:0.82rem;" id="cfgLangNote"></p>
 
@@ -1054,7 +1054,7 @@ const DEFAULT_STATE = {
     lastDoctorRun: ''
   },
   settings: {
-    language: 'hinglish-captions',
+    language: 'match',
     practiceName: 'PsychTales with Aashita',
     handle: '@psychtaleswithaashita',
     repo: 'aashitagoyal123-alt/index.html',
@@ -1865,35 +1865,38 @@ function billingOn() {
 }
 
 const LANG_MODES = {
+  'match': {
+    label: 'Match the post, alternate days',
+    sample: 'You do not have to earn rest.  /  Rest ke liye pehle kaam karna zaroori nahi hai.'
+  },
   'english': {
-    label: 'English everywhere',
+    label: 'English only',
     sample: 'You do not have to earn rest. Sleep is not a reward for finishing.'
   },
-  'hinglish-captions': {
-    label: 'English body + Hinglish captions',
-    sample: 'You do not have to earn rest. Neend koi reward nahi hai jo tum kaam karke jeeto.'
-  },
   'hinglish': {
-    label: 'Hinglish everywhere',
+    label: 'Hinglish only',
     sample: 'Rest ke liye pehle kaam karna zaroori nahi hai. Neend reward nahi hai.'
   }
 };
 
 function langMode() {
-  return (state.settings && state.settings.language) || 'hinglish-captions';
+  return (state.settings && state.settings.language) || 'match';
 }
 
 // Hinglish only works if it sounds like her, not like a translated ad. One
 // sentence of real code-mix beats a caption full of "yaar" and "bilkul".
+// Her rule, in her words: the post and its caption are in the same language.
+// Never English slides with a Hinglish caption, or the reverse.
 function languageInstruction() {
   const mode = langMode();
+  const same = 'The caption MUST be in the same language as the post — an English post gets an English caption, a Hinglish post gets a Hinglish caption. Helpline numbers, clinical terms and the trainee disclosure stay in English either way.';
   if (mode === 'english') {
-    return 'Write entirely in English. No Hindi words, no decorative code-mixing.';
+    return `Write the post and the caption entirely in English. No Hindi words, no decorative code-mixing. ${same}`;
   }
   if (mode === 'hinglish') {
-    return 'Write in Hinglish: natural Roman-script code-mixing the way Indian therapists actually speak, not Hindi sentences translated word by word. Mix at the phrase level (one clause Hindi, next English). Keep clinical terms, helpline numbers and the trainee disclosure in English so they stay clear and searchable. Never use "yaar / bilkul / jugaad" as decoration.';
+    return `Write the post and the caption in Hinglish: Roman script, phrase-level code-mixing the way Indian therapists actually speak, never word-by-word translation, never yaar/bilkul/jugaad as decoration. ${same}`;
   }
-  return 'Write the body in plain English. Write the first caption line and the call to action in Hinglish (natural Roman-script, phrase-level code-mixing, never decorative slang). Keep helpline numbers, clinical terms and the trainee disclosure in English. Voiceover stays English.';
+  return `Alternate by day: an all-English post one day, an all-Hinglish post the next, so the feed carries both without you choosing. ${same}`;
 }
 
 function applyLangNote() {
@@ -3079,7 +3082,7 @@ function render() {
     if (waNumber) {
       intakeBtn.href = `https://wa.me/${waNumber}?text=${encodeURIComponent('Hi, I would like to ask about a session. (I understand this WhatsApp is for scheduling only and is not a 24/7 crisis line; emergency support in India is Tele-MANAS 14416).')}`;
       intakeBtn.classList.remove('hidden');
-      intakeBtn.textContent = '💬 Ask about a session on WhatsApp';
+      intakeBtn.textContent = '💬 Work WhatsApp — ask about a session (scheduling only)';
     } else {
       intakeBtn.removeAttribute('href');
       intakeBtn.classList.add('hidden');
@@ -3087,7 +3090,7 @@ function render() {
     const intakeNote = document.getElementById('pubIntakeNote');
     if (intakeNote) {
       intakeNote.textContent = waNumber
-        ? ''
+        ? 'Work number for scheduling. Not monitored 24/7, and not a crisis line — for that, Tele-MANAS 14416 is free, any time.'
         : 'No WhatsApp contact here — by choice. For free 24/7 support anywhere in India, Tele-MANAS on 14416.';
     }
 

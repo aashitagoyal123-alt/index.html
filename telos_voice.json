@@ -138,15 +138,15 @@
     "Couples and sex therapy — not yet trained"
   ],
   "language": {
-    "body": "English",
-    "captions": "Hinglish in Roman script — first line and CTA",
-    "voiceover": "English",
-    "disclosure": "English always (trainee status must stay unambiguous)",
+    "rule": "One language per post. The caption is written in the same language as the post — English post, English caption; Hinglish post, Hinglish caption. Never split.",
+    "mix": "Alternate by day: English on one day, Hinglish the next, so the feed has both without any manual choice.",
+    "hinglish_style": "Roman script, phrase-level code-mixing the way Indian therapists actually speak. Never word-by-word translation. Never yaar / bilkul / jugaad as decoration.",
+    "disclosure": "English always (trainee status must stay unambiguous, even inside a Hinglish post)",
     "rules": [
-      "Mix at phrase level: one clause Hindi, next clause English. Never translate word by word.",
-      "Never use yaar / bilkul / jugaad as decoration — they read as an ad pretending to be a friend.",
-      "Keep clinical terms, helpline numbers and the trainee disclosure in English so they stay findable and unambiguous.",
-      "No Devanagari script — Roman only, because it is typed on an Android keyboard and read on a small screen."
+      "The caption matches the post's language exactly — this is the rule she stated, and it overrides any house style.",
+      "Keep helpline numbers, clinical terms and the trainee disclosure in English even inside a Hinglish post, so they stay unambiguous and searchable.",
+      "No Devanagari — Roman script only: typed on an Android keyboard, read on a small screen.",
+      "Hinglish must sound spoken, not translated. If a line would not come out of her mouth, write it in English instead."
     ]
   }
 }
