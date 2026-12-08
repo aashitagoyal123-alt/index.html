@@ -310,6 +310,26 @@
 
     <!-- TAB 2: STILLWELL THERAPY PRACTICE MANAGER -->
     <section id="tab-practice" class="hidden">
+      <div id="reschedulePanel" class="card hidden" style="border:2px solid var(--accent);">
+        <h3 style="margin-top:0;">📅 Reschedule <span id="rsCode"></span></h3>
+        <p class="muted" style="margin-top:0;" id="rsCurrent"></p>
+        <div class="task-form-grid" style="grid-template-columns:1fr auto auto;">
+          <div>
+            <label class="field-label" for="rsTime">New date &amp; time (IST, as you keep it)</label>
+            <input id="rsTime" type="datetime-local" />
+          </div>
+          <div>
+            <label class="field-label">&nbsp;</label>
+            <button type="button" class="btn" onclick="saveReschedule()">💾 Save new time</button>
+          </div>
+          <div>
+            <label class="field-label">&nbsp;</label>
+            <button type="button" class="btn btn-outline" onclick="closeReschedule()">Cancel</button>
+          </div>
+        </div>
+        <div id="rsResult" style="margin-top:10px;font-size:0.88rem;"></div>
+      </div>
+
       <div class="warn-box">
         <strong>Stillwell Clinical Firewall:</strong> Client codes &amp; phone numbers stay strictly inside your device (never sent to GitHub or cloud AI). Every client WhatsApp opens as a 1-tap draft so <em>you</em> press send—never auto-sent.
       </div>
@@ -2195,6 +2215,76 @@ function reopenTask(id) {
 }
 
 /* ============================================================
+   ONE-TAP RESCHEDULE
+   The move is instant and local; the WhatsApp message is a draft the human
+   sends. Nothing is ever transmitted by the app.
+   ============================================================ */
+let pendingRescheduleId = null;
+
+function openReschedule(id) {
+  const c = state.clients.find(x => x.id === id);
+  if (!c) return;
+  pendingRescheduleId = id;
+  showTab('practice');
+
+  const panel = document.getElementById('reschedulePanel');
+  const base = new Date(c.time);
+  const fallback = isNaN(base.getTime()) ? new Date(Date.now() + 7 * 86400000) : new Date(base.getTime() + 7 * 86400000);
+  fallback.setMinutes(fallback.getMinutes() - fallback.getTimezoneOffset());
+
+  document.getElementById('rsCode').textContent = c.code;
+  document.getElementById('rsCurrent').textContent = isNaN(base.getTime())
+    ? `Currently: ${c.time}`
+    : `Currently: ${new Date(c.time).toLocaleString('en-IN', { dateStyle: 'full', timeStyle: 'short' })} · fee status unchanged · consents unchanged`;
+  document.getElementById('rsTime').value = fallback.toISOString().slice(0, 16);
+  document.getElementById('rsResult').innerHTML = '';
+  panel.classList.remove('hidden');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function closeReschedule() {
+  pendingRescheduleId = null;
+  document.getElementById('reschedulePanel').classList.add('hidden');
+}
+
+function saveReschedule() {
+  const c = state.clients.find(x => x.id === pendingRescheduleId);
+  if (!c) return closeReschedule();
+  const input = document.getElementById('rsTime');
+  const value = (input.value || '').slice(0, 16);
+  if (!value) {
+    document.getElementById('rsResult').innerHTML = '<span class="pill pill-urgent">Pick a new date and time first.</span>';
+    return;
+  }
+  if (value === c.time) {
+    document.getElementById('rsResult').innerHTML = '<span class="pill pill-warn">That is the same time it already has — nothing changed.</span>';
+    return;
+  }
+
+  const from = c.time;
+  c.time = value;
+  c.outcome = 'scheduled';
+  if (billingOn()) {
+    c.feeCharged = Number(c.fee || 0);
+    c.status = 'Draft';
+    delete c.paidAt;
+    delete c.invoicedAt;
+  }
+  logLedger(c.code, 'moved', { note: 'from ' + String(from).replace('T', ' ') + ' to ' + value.replace('T', ' ') });
+  save();
+
+  const pretty = new Date(value).toLocaleString('en-IN', { dateStyle: 'full', timeStyle: 'short' });
+  const canWa = Boolean(cleanPhone(c.phone)) && c.consentPolicy && c.consentRemind;
+  const msg = `Hi ${c.name || 'there'}, I need to move our session. The new time is ${pretty} (IST). Sorry for the change — does that still work for you? (Logistics message only; for 24/7 crisis support in India, call Tele-MANAS at 14416.)`;
+  const waLink = canWa
+    ? `<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/${cleanPhone(c.phone)}?text=${encodeURIComponent(msg)}" onclick="markReminderSent(${Number(c.id)})">📲 Send the new time on WhatsApp (draft)</a>`
+    : `<span class="pill pill-urgent">WhatsApp locked — needs policy consent + opt-in</span>`;
+
+  document.getElementById('rsResult').innerHTML = `<div class="banner"><strong>✅ Moved:</strong> ${esc(c.code)} is now <strong>${esc(pretty)}</strong>. Written to the ledger as “moved — from … to …”. Nothing was sent to anyone.</div><div style="margin-top:8px;">${waLink}</div>`;
+  toast('New time saved on this device. The WhatsApp message is a draft — you press send.');
+}
+
+/* ============================================================
    SAFETY: DM disclosures, boundary replies, scope of practice
    ============================================================ */
 function copyFrom(id) {
@@ -2997,6 +3087,7 @@ function render() {
         ${canWhatsApp
           ? `<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="${esc(waRemind)}" onclick="markReminderSent(${Number(c.id)})">📲 Remind</a>`
           : `<span class="pill pill-warn">Check Consent</span>`}
+        <button type="button" class="btn btn-outline btn-sm" onclick="openReschedule(${Number(c.id)})">📅 Reschedule</button>
       </div>`;
     }
 
@@ -3027,7 +3118,8 @@ function render() {
           : `<span class="pill pill-urgent">WA Locked (Consent)</span>`
         }
         ${billingOn() ? `<button type="button" class="btn btn-outline btn-sm" onclick="printInvoice(${Number(c.id)})">🧾 PDF</button>` : ''}
-        <button type="button" class="btn btn-outline btn-sm" onclick="downloadICS(${Number(c.id)})">📅 .ics</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="openReschedule(${Number(c.id)})">📅 Reschedule</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="downloadICS(${Number(c.id)})">🗓️ .ics</button>
         <button type="button" class="btn btn-outline btn-sm" onclick="archiveSession(${Number(c.id)})" title="Keep the record, remove it from active work">🗄️</button>
         <button type="button" class="btn btn-outline btn-sm" onclick="deleteClientSession(${Number(c.id)})" title="Delete (writes an audit line)">✕</button>
       </td>
