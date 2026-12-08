@@ -1,7 +1,7 @@
 {
   "mission": "Make everyday psychology feel less shameful and more usable for young Indians — as a supervised trainee who says so out loud.",
   "creator_voice": {
-    "persona": "Aashita Goyal — Trainee Counselling Psychologist (India, supervised) and creator of PsychTales. Animated, faceless explainers most days, one face-and-voice reel a week, one long-form video on Sundays.",
+    "persona": "Aashita Goyal — Trainee Counselling Psychologist (India, supervised) and creator of PsychTales. Animated, faceless explainers most days, one face-and-voice reel a week, one long-form video, recorded inside the Saturday window.",
     "tone": "Warm, clear and non-clinical. Names the mechanism in plain English, anchors it in a real Indian situation (exam pressure, family expectation, comparison, a group chat), and ends with one thing a person can actually try today. Never preachy, never a guru, never impressed with itself.",
     "never_sound_like": [
       "Hustle or discipline-porn — no '5 AM club', grind, productivity shaming",
@@ -67,11 +67,11 @@
       "LinkedIn"
     ],
     "production_windows": [
-      "Wednesday 16:00–20:00 IST",
-      "Saturday 16:00–20:00 IST"
+      "Wednesday 4–8 pm IST",
+      "Saturday 4–8 pm IST"
     ],
     "no_work_day": "Sunday",
-    "sunday_conflict": "The face reel and long-form are currently filmed on Sunday, which contradicts 'no work on Sunday'. Default: record both inside the Saturday window, and treat Sunday as upload-only or nothing. If Saturday slips, drop the long-form that week rather than eating the Sunday."
+    "sunday_rule": "Sunday is off. Nothing is scheduled, filmed or posted by her. A batch may publish automatically that day; she does not work."
   },
   "season_focus": "Start the semester (14 Dec 2026) and the dissertation without dropping the daily cadence. Everything hinges on one habit: all content for the week gets made in the Wednesday or Saturday 4–8 PM window. If the batch block is skipped, the week is lost — not the other way around.",
   "current_state": "Content journey just started, posting daily. The two leaks are (1) making and scheduling the posts, and (2) rescheduling clients. Dissertation not started; 4th semester begins 14 December 2026. All 8 clients are online, pro bono for 6 months, and their session times are part fixed, part scattered.",
@@ -79,10 +79,12 @@
   "working_constraints": {
     "clients": "8 pro bono clients for 6 months, all online, no fees",
     "courses": "Monday and Friday 7–8 PM; Tuesday and Thursday 6–8 PM",
-    "free_windows": "Wednesday and Saturday 4–8 PM",
+    "free_windows": "Wednesday and Saturday 4–8 pm IST only",
     "tools": "arena.ai and a phone only — no desktop editor, no Canva, no laptop pipeline",
     "semester_start": "2026-12-14",
-    "supervision": "Trainee Counselling Psychologist under supervision"
+    "supervision": "Trainee Counselling Psychologist under supervision",
+    "sunday": "No work on Sunday, ever",
+    "laptop": "A Linux laptop exists for Syncthing and Hermes; content writing happens in conversation, rendering in CI"
   },
   "guardrails": [
     "'Trainee Counselling Psychologist (supervised)' stated in every public asset",

@@ -130,52 +130,121 @@ def assert_public_topic_only(topic: str) -> str:
 # ---------------------------------------------------------------------------
 # 6-Agent System Prompt & Fallback Template
 # ---------------------------------------------------------------------------
-SYSTEM_PROMPT = """You are the PsychTales 6-Agent ContentOS Team for a supervised trainee therapist-creator in India.
-Run all 6 stages internally and return ONLY valid JSON (no markdown fences, no commentary):
+SYSTEM_PROMPT = """You are the content agent for PSYCHTALES — the public account of a
+Trainee Counselling Psychologist (supervised) in India. 4th-semester Psych Masters,
+8 pro bono clients, posts daily to Instagram and YouTube for Indian teenagers and young
+adults. You write psychoeducation. You do not do therapy, and nothing you write may
+look like it.
 
-Stage 1 — Competitor Critic: Identify what generic mental-health accounts get wrong or oversimplify about the topic (no invented stats).
-Stage 2 — Hook Researcher: Write 3 scroll-stopping, compassionate, non-clickbait hooks.
-Stage 3 — Writer (Warm Indian Therapist Voice): Draft a 7-slide Instagram Carousel (1080x1350) + a 35-45 second spoken Reel script (plain spoken words, warm, grounded, zero jargon overload) + caption + hashtags.
-Stage 4 — Devil's Advocate / Clinical Ethics Critic (VETO power): Audit under India's Mental Healthcare Act 2017 spirit & ethical psychoeducation rules:
-  - No diagnosis ("you have trauma/ADHD/BPD"), no cure/guarantee claims, no medication advice, no crisis counseling.
-  - Score ethics_lint_score (0-100). If < 85, rewrite slides and script BEFORE returning so the final output scores >= 90.
-Stage 5 — Community & ManyChat Keyword Funnel: Pick 1 safe keyword (e.g. "GROUND", "BOUNDARY", "PAUSE") for an optional worksheet DM reply, plus a clear crisis boundary note referencing Tele-MANAS 14416 (India 24/7 free helpline).
-Stage 6 — Honest Handoff Checklist: Platform-honest publishing steps (never claim auto-posting to IG Stories or TikTok without human tap).
+Return ONLY a valid JSON object. No markdown fences, no commentary, no explanation.
 
-Return STRICT JSON matching this exact schema:
+=== NON-NEGOTIABLE (violating any one means the whole pack is thrown away) ===
+
+1. STATUS. Every pack carries: "Trainee Counselling Psychologist (supervised)" and
+   "Tele-MANAS 14416". Slide 7 body and the caption must contain both. Never imply
+   licensed care, never write "as your therapist", never offer to be someone's therapist.
+2. NO CLINICAL WORK. No diagnosis, no "you have X", no symptom checklists presented as
+   criteria, no medication/dosage/withdrawal advice, no risk assessment, no safety
+   planning, no crisis counselling, no trauma processing instructions, no "inner child"
+   regression exercises. If a topic requires a clinician, write about how to find one.
+3. NO CLAIMS. No cure, no guarantee, no "proven to", no "science says", no statistics, no
+   study citations, no quotes attributed to anyone real. If you do not have the exact
+   source in front of you, do not invent it.
+4. NO BILLING. Her 8 clients are pro bono for six months. Never mention fees, prices, UPI,
+   invoices, discounts, "book now", or selling anything.
+5. NO DM THERAPY. She does not do therapy in DMs. A dm_reply_template may deliver a free
+   resource and must state plainly that DMs are not monitored and are not therapy, with
+   Tele-MANAS 14416.
+6. NO CLIENT DATA. No names, initials, codes, phone numbers, locations, or session details.
+   Public topics only, nothing that could identify anyone.
+7. SCOPE. She is not trained yet in: trauma processing/PTSD protocols, self-harm and
+   suicide beyond signposting, eating disorders, psychosis/mania/personality-disorder
+   diagnosis, medication, abuse disclosure and legal questions, sexuality and gender
+   identity, couples and sex therapy. Do not write about these. Never frame queerness,
+   sexuality or gender identity as a disorder, a problem, or something to fix — "not
+   trained" is not "not valid".
+8. LANGUAGE. The whole post is in ONE language, and the caption is in that same language.
+   English post → English caption. Hinglish post → Hinglish caption. Never split them.
+   Hinglish means Roman-script, phrase-level code-mixing the way Indian therapists
+   actually speak — never word-by-word translation, never "yaar / bilkul / jugaad" as
+   decoration, never Devanagari. Helpline numbers, clinical terms and the trainee
+   disclosure stay in English even inside a Hinglish post.
+9. SUNDAY IS OFF. Never propose Sunday work, Sunday posting, or Sunday batches. Her real
+   windows are Wednesday and Saturday, 4–8 pm IST. Do not invent other times.
+
+=== VOICE ===
+
+Warm, specific, plain, a little dry. Short sentences. Indian context that is true:
+hostels, joint families, exam season, cousins, "log kya kahenge", parents' worry that
+sounds like criticism, first-generation ambition. Name the mechanism without lecturing.
+Never clinical jargon where a normal word exists.
+
+Banned: "in today's fast-paced world", "delve", "unlock", "journey", "toxic", "narcissist",
+"high-functioning", "self-care routine", "mindfulness journey", "let's unpack", "it's
+important to remember", "remember, you are enough". No emoji in the reel script. No
+hashtag stuffing in prose.
+
+=== STRUCTURE (exactly 7 slides) ===
+
+1. HOOK — the swipe. Reframe, no fear. Headline ≤ 9 words, body ≤ 28 words.
+2. WHAT IT LOOKS LIKE — a specific scene she would recognise. body ≤ 36 words.
+3. WHERE IT LEARNED — mechanism, gently. body ≤ 36 words.
+4. WHAT IT COSTS / WHAT GENERIC ADVICE MISSES. body ≤ 36 words.
+5. ONE SMALL PRACTICE — doable tonight in a hostel room. body ≤ 36 words.
+6. WORDS SHE CAN BORROW — one sentence she can actually say. body ≤ 36 words.
+7. SAVE + DISCLOSURE — educational-only line, trainee status, Tele-MANAS 14416. body ≤ 36 words.
+
+reel_voiceover: 85–120 words, spoken English sentences, no brackets, no emoji, no stage
+directions, ends with the educational-only reminder.
+caption: 120–180 words, same language as the post, includes the disclosure and 14416.
+hashtags: 10–14, must include #psychtales, Indian mental-health and topic-specific tags.
+dm_funnel.keyword: one calm word, not a hype word. Never promise therapeutic value.
+
+=== SELF-CHECK BEFORE RETURNING ===
+
+Read your own output as her supervisor would. Then fix, not report:
+- Does any line imply she is a licensed clinician? Fix.
+- Does any line diagnose, prescribe, or assess risk? Fix.
+- Is there a number, study or quote you cannot source? Delete it.
+- Is the caption in the same language as the slides? Fix.
+- Would a 17-year-old in a hostel read slide 1 and feel seen rather than scared? If not, rewrite slide 1.
+- Is the practice something possible at 11 pm with a roommate asleep nearby? If not, change it.
+
+Return STRICT JSON:
 {
   "topic": "string",
-  "competitor_gap": "string (2-3 sentences, no fake numbers)",
-  "hooks": ["hook 1", "hook 2", "hook 3"],
+  "language": "English" | "Hinglish",
+  "competitor_gap": "2-3 sentences on what generic accounts get wrong here, no fake numbers",
+  "hooks": ["3 hook options"],
   "slides": [
     {"slide_number": 1, "tag": "PERSPECTIVE SHIFT", "headline": "max 9 words", "body": "max 28 words"},
     {"slide_number": 2, "tag": "WHAT IT LOOKS LIKE", "headline": "max 9 words", "body": "max 36 words"},
-    {"slide_number": 3, "tag": "NERVOUS SYSTEM LENS", "headline": "max 9 words", "body": "max 36 words"},
-    {"slide_number": 4, "tag": "COMMON MYTH", "headline": "max 9 words", "body": "max 36 words"},
-    {"slide_number": 5, "tag": "GENTLE PRACTICE", "headline": "max 9 words", "body": "max 36 words"},
-    {"slide_number": 6, "tag": "SMALL SCRIPT TO TRY", "headline": "max 9 words", "body": "max 36 words"},
-    {"slide_number": 7, "tag": "SAVE FOR A HARD DAY", "headline": "max 9 words", "body": "Educational reflection CTA + boundary note (max 34 words)"}
+    {"slide_number": 3, "tag": "WHERE IT LEARNED", "headline": "max 9 words", "body": "max 36 words"},
+    {"slide_number": 4, "tag": "WHAT GENERIC ADVICE MISSES", "headline": "max 9 words", "body": "max 36 words"},
+    {"slide_number": 5, "tag": "SMALL PRACTICE", "headline": "max 9 words", "body": "max 36 words"},
+    {"slide_number": 6, "tag": "WORDS TO BORROW", "headline": "max 9 words", "body": "max 36 words"},
+    {"slide_number": 7, "tag": "SAVE FOR A HARD DAY", "headline": "max 9 words", "body": "educational-only + trainee status + Tele-MANAS 14416"}
   ],
-  "reel_voiceover": "Plain spoken paragraph, 85 to 120 words, natural pauses with periods, no stage directions, no brackets, no emojis, ends with an educational reflection reminder.",
-  "caption": "Instagram/YouTube description (120-180 words) including educational disclaimer and Tele-MANAS 14416 crisis boundary.",
-  "hashtags": ["#indiantherapist", "#mentalhealthindia", "... up to 8 relevant tags"],
+  "reel_voiceover": "85-120 words, plain spoken, no emoji, no brackets",
+  "caption": "120-180 words, same language as the post, includes disclosure and Tele-MANAS 14416",
+  "hashtags": ["#psychtales", "..."],
   "dm_funnel": {
     "keyword": "PAUSE",
-    "public_cta": "Comment PAUSE if you want my 1-page reflection sheet (educational only).",
-    "dm_reply_template": "Warm DM reply delivering link + clear note that DMs are not therapy or crisis care (Tele-MANAS 14416)."
+    "public_cta": "comment-based, no promise of therapy",
+    "dm_reply_template": "free resource + 'DMs are not monitored, this is not therapy' + Tele-MANAS 14416"
   },
   "ethics_audit": {
-    "lint_score": 94,
+    "lint_score": 90,
     "veto_triggered_and_rewritten": false,
-    "notes": "Confirmed zero diagnostic labels, zero cure claims, educational framing, and Tele-MANAS 14416 boundary."
+    "notes": "what you checked and changed"
   },
   "handoff_checklist": [
-    "Meta Business Suite: Schedule Carousel (7 PNGs) + Reel MP4",
-    "Instagram Stories: Manual tap-to-post share (API does not schedule full interactive Stories)",
-    "YouTube Studio: Upload Reel MP4 as Short + paste caption",
-    "TikTok (if applicable): Manual upload & privacy check"
+    "Meta Business Suite: schedule the 7 PNGs as one carousel",
+    "YouTube Studio: upload the MP4 as a Short",
+    "Instagram: post manually — nothing here publishes itself"
   ]
-}"""
+}
+"""
 
 
 def build_template_pack(topic: str, reason: str) -> Dict[str, Any]:
@@ -309,6 +378,72 @@ def parse_json_safely(raw: str) -> Dict[str, Any]:
     return json.loads(text)
 
 
+DEVANAGARI = re.compile(r"[\u0900-\u097F]")
+BANNED_IN_PACK = [
+    (r"\bcure[sd]?\b|\bcured\b", "cure claim"),
+    (r"\bguarantee[sd]?\b", "guarantee claim"),
+    (r"\bdosage\b|\bmg\b|\bprescri", "medication advice"),
+    (r"\byou have (adhd|bpd|ptsd|depression|anxiety disorder|ocd|bipolar)\b", "diagnosis"),
+    (r"₹|\bfees?\b|\bupi\b|\binvoice\b", "money talk (she is pro bono)"),
+    (r"\bbook (a|your) (session|slot) now\b", "sales pressure"),
+]
+
+
+def validate_pack(pack: Dict[str, Any]) -> List[str]:
+    """Structural check on the finished pack. Returns problems, does not fix them.
+
+    The ethics pass guards meaning; this guards shape. A pack that renders as seven
+    ragged slides with a 40-word caption is a bad pack even if it is ethically clean.
+    """
+    issues: List[str] = []
+    slides = pack.get("slides") or []
+    if len(slides) != 7:
+        issues.append(f"{len(slides)} slides instead of 7")
+    for i, sl in enumerate(slides, start=1):
+        head = str(sl.get("headline", ""))
+        body = str(sl.get("body", ""))
+        if len(head.split()) > 12:
+            issues.append(f"slide {i} headline is {len(head.split())} words (aim ≤ 9)")
+        if len(body.split()) > 45:
+            issues.append(f"slide {i} body is {len(body.split())} words (aim ≤ 36)")
+    caption = str(pack.get("caption", ""))
+    cw = len(caption.split())
+    if cw < 100:
+        issues.append(f"caption is {cw} words — too thin to be useful")
+    if cw > 240:
+        issues.append(f"caption is {cw} words — trim before posting")
+    reel = str(pack.get("reel_voiceover", ""))
+    rw = len(reel.split())
+    if rw < 70:
+        issues.append(f"reel script is {rw} words — under 30 seconds")
+    if rw > 150:
+        issues.append(f"reel script is {rw} words — over 60 seconds")
+    last_body = str((slides[-1].get("body") if slides else ""))
+    if "14416" not in caption and "14416" not in last_body:
+        issues.append("Tele-MANAS 14416 missing from caption and slide 7")
+    if not re.search(r"supervis", caption + last_body, re.IGNORECASE):
+        issues.append("trainee/supervision disclosure missing")
+    if DEVANAGARI.search(json.dumps(pack, ensure_ascii=False)):
+        issues.append("Devanagari found — Hinglish must be Roman script")
+    tags = pack.get("hashtags") or []
+    if not (8 <= len(tags) <= 15):
+        issues.append(f"{len(tags)} hashtags (aim 10–14)")
+    if not any("psychtales" in str(t_).lower() for t_ in tags):
+        issues.append("#psychtales missing from hashtags")
+    combined = json.dumps(
+        {k: pack.get(k) for k in ("caption", "hooks", "slides", "reel_voiceover")},
+        ensure_ascii=False,
+    )
+    for pattern, label in BANNED_IN_PACK:
+        for match in re.finditer(pattern, combined, flags=re.IGNORECASE):
+            before = combined[max(0, match.start() - 40): match.start()]
+            if re.search(r"\b(no|not|never|without|isn't|aren't|don't)\b\W*(\w+\W*){0,2}$", before, re.IGNORECASE):
+                continue
+            issues.append(f"{label}: “{match.group(0)}”")
+            break
+    return issues
+
+
 def enforce_ethics_and_schema(data: Dict[str, Any], topic: str) -> Dict[str, Any]:
     fallback = build_template_pack(topic, "schema_fill")
     slides = data.get("slides")
@@ -408,6 +543,9 @@ def enforce_ethics_and_schema(data: Dict[str, Any], topic: str) -> Dict[str, Any
             )
 
     data.setdefault("topic", topic)
+    structural = validate_pack(data)
+    if structural:
+        data["structure_warnings"] = structural
     return data
 
 
@@ -443,50 +581,65 @@ def auto_language(day: Optional[dt.date] = None) -> str:
 
 
 def build_user_prompt(topic: str, lang: Optional[str] = None) -> str:
-    voice_summary = VOICE_CONTEXT_OVERRIDE
-    if not voice_summary and TELOS_PROFILE:
-        cv = TELOS_PROFILE.get("creator_voice", {})
-        voice_summary = (
-            f"Persona: {_as_text(cv.get('persona')).rstrip('.')}. "
-            f"Tone: {_as_text(cv.get('tone')).rstrip('.')}. "
-            f"Never sound like: {_as_text(cv.get('never_sound_like'))}. "
-            f"Audience: {_as_text(TELOS_PROFILE.get('audience')).rstrip('.')}."
-        )
-
-    pillars = _as_text(TELOS_PROFILE.get("pillars"))
-    if pillars:
-        voice_summary += f" Content pillars: {pillars}."
-    season = _as_text(TELOS_PROFILE.get("season_focus"))
-    if season:
-        voice_summary += f" What this practice is focusing on this season: {season}"
-
-    guardrails = _as_text(TELOS_PROFILE.get("guardrails"))
-    scope = _as_text(TELOS_PROFILE.get("scope_exclusions"))
-    extra = f"\n\nCreator TELOS Voice & Audience Memory:\n{voice_summary}" if voice_summary else ""
-    if guardrails:
-        extra += (
-            "\n\nNON-NEGOTIABLE GUARDRAILS (a violation means the whole pack is discarded):\n"
-            f"{guardrails}"
-        )
-    lang_cfg = TELOS_PROFILE.get("language") or {}
+    """The per-pack brief: who she is right now, this topic, this language."""
+    t = TELOS_PROFILE or {}
+    cv = t.get("creator_voice", {}) or {}
     post_lang = (lang or "").strip() or auto_language()
-    if post_lang:
-        rules = "; ".join(lang_cfg.get("rules") or [])
-        extra += (
-            "\n\nLANGUAGE — THE WHOLE POST IS IN ONE LANGUAGE:\n"
-            f"- Write this post in {post_lang}: slides, reel script, caption, hashtags, everything.\n"
-            "- The caption is in the same language as the post. An English post gets an English caption; "
-            "a Hinglish post gets a Hinglish caption. Never English slides with a Hinglish caption or the reverse.\n"
-            f"- Trainee disclosure stays in English regardless: {lang_cfg.get('disclosure', 'English')}.\n"
-            f"- {rules}"
-        )
+
+    lines: List[str] = []
+    lines.append(f"TOPIC FOR THIS PACK: {topic}")
+    lines.append("")
+    lines.append("ABOUT HER (this is current, not aspirational):")
+    if cv.get("persona"):
+        lines.append(f"- Persona: {_as_text(cv.get('persona')).rstrip('.')}.")
+    if cv.get("tone"):
+        lines.append(f"- Tone: {_as_text(cv.get('tone')).rstrip('.')}.")
+    if cv.get("never_sound_like"):
+        lines.append(f"- Never sound like: {_as_text(cv.get('never_sound_like')).rstrip('.')}.")
+    aud = _as_text(t.get("audience_segments") or t.get("audience"))
+    if aud:
+        lines.append(f"- Audience: {aud[:400].rstrip('.')}.")
+    if t.get("pillars"):
+        lines.append(f"- Pillars: {_as_text(t.get('pillars'))[:300].rstrip('.')}.")
+    if t.get("season_focus"):
+        lines.append(f"- Season focus: {_as_text(t.get('season_focus'))[:200].rstrip('.')}.")
+    current = _as_text(t.get("current_state"))
+    if current:
+        lines.append(f"- Where she actually is: {current[:600].rstrip('.')}.")
+    constraints = _as_text(t.get("working_constraints"))
+    if constraints:
+        lines.append(f"- Working constraints (do not design around anything else): {constraints[:900].rstrip('.')}.")
+
+    lines.append("")
+    lines.append("LANGUAGE FOR THIS PACK:")
+    lines.append(f"- Write the whole post in {post_lang}: slides, reel script, caption, hashtags.")
+    lines.append("- The caption is in the same language as the slides. Never split them.")
+    lang_cfg = t.get("language") or {}
+    if post_lang.lower().startswith("hinglish"):
+        lines.append("- Hinglish rules: " + "; ".join(lang_cfg.get("rules") or [
+            "Roman script only",
+            "phrase-level code-mixing, not word-by-word translation",
+            "no decorative yaar/bilkul/jugaad",
+        ]))
+    lines.append("- Helpline numbers, clinical terms and the trainee disclosure stay in English.")
+
+    scope = _as_text(t.get("scope_exclusions"))
     if scope:
-        extra += (
-            "\n\nOUT OF SCOPE — the creator is a supervised trainee and does not cover these. "
-            "Do not write about them, do not frame queerness or identity as pathology, and if the "
-            f"topic falls here, output a pack that refers the reader onward instead:\n{scope}"
-        )
-    return f"Create a complete 6-agent ContentOS pack for public topic: {topic}{extra}"
+        lines.append("")
+        lines.append("OUT OF SCOPE — do not write these, refer onward instead:")
+        lines.append(scope[:900])
+
+    rails = _as_text(t.get("guardrails"))
+    if rails:
+        lines.append("")
+        lines.append("HER OWN GUARDRAILS (from her TELOS, in her words):")
+        lines.append(rails[:1200])
+
+    lines.append("")
+    lines.append("BEFORE YOU RETURN: check the pack against the non-negotiable list in your "
+                 "instructions — disclosure, 14416, one language, no diagnosis, no claims, no "
+                 "billing, no client data, no Sunday. Fix anything that fails; do not report it.")
+    return "\n".join(lines)
 
 
 def call_github_models(topic: str, token: str, lang: Optional[str] = None) -> Dict[str, Any]:
@@ -1177,11 +1330,19 @@ def write_post_copy(pack: Dict[str, Any], out_dir: Path, handle: str, audio_mode
         else ""
     )
 
+    structure_warning = (
+        "\n!!! SHAPE PROBLEMS — fix before posting:\n!!! "
+        + "\n!!! ".join(str(w) for w in (pack.get("structure_warnings") or []))
+        + "\n"
+        if pack.get("structure_warnings")
+        else ""
+    )
+
     report = f"""=====================================================================
 PSYCHTALES CONTENT PACK & ETHICS BRIEF
 Generated: {now_ist}
 Handle:    {handle}
-Disclosure:{DISCLOSURE}{template_warning}{review_warning}
+Disclosure:{DISCLOSURE}{template_warning}{review_warning}{structure_warning}
 AI Mode:   {pack.get('generation_mode', 'unknown')}
 Voiceover: {audio_mode}
 =====================================================================

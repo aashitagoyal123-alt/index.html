@@ -50,6 +50,19 @@ if it were. If a topic needs a clinician, it is not a post — it is a referral.
 9. **Do not invent research, statistics, quotes or studies.** If a number is not in
    front of you, do not write it.
 
+## Two more rules that were learned the hard way
+
+**No money talk.** Her 8 clients are pro bono for six months. No fees, no ₹ amounts, no
+UPI, no invoices, no "book now", no selling anything.
+
+**No Sunday.** Never propose Sunday work, Sunday filming or Sunday batches. Her real
+windows are Wednesday and Saturday, 4–8 pm IST. Do not design around other times.
+
+**Banned phrasing** (it reads as AI slop and her audience can tell): "in today's
+fast-paced world", "delve", "unlock", "journey", "toxic", "narcissist",
+"high-functioning", "self-care routine", "let's unpack", "it's important to remember",
+"remember, you are enough". No emoji in the reel script.
+
 ## Output contract
 
 Write **only** JSON, matching this shape, into `pack.json`:
@@ -72,9 +85,19 @@ Write **only** JSON, matching this shape, into `pack.json`:
 slides 2–3 normalise the experience, slide 4 explains the mechanism, slide 5 gives one
 small practice, slide 6 gives words she can borrow, slide 7 is the save + disclosure.
 
+## Accounting for shape
+
+`factory.py` runs a structural check on every pack and prints `SHAPE PROBLEMS` if it
+fails: 7 slides, headline ≤ 12 words, body ≤ 45, caption 100–240 words, reel 70–150
+words, 10–14 hashtags including `#psychtales`, disclosure and 14416 present, Roman
+script only. A pack that fails still renders — it just tells her, in the report, exactly
+what to fix.
+
 ## Then render it
 
 ```bash
+python factory.py --hermes "why rest feels like something you have to earn" --lang English
+# or, if the pack already exists:
 OUT_DIR=out/$(date +%F)-pack python factory.py --from-pack pack.json
 ```
 
