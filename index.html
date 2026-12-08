@@ -893,6 +893,14 @@
           </div>
           <label class="field-label" for="cfgPhone">Practice WhatsApp (with 91, digits only)</label>
           <input id="cfgPhone" placeholder="919876543210" />
+          <label class="field-label" for="cfgLang"><strong>Language</strong> — how the agent writes your captions</label>
+          <select id="cfgLang">
+            <option value="hinglish-captions">English body + Hinglish captions (recommended)</option>
+            <option value="english">English everywhere</option>
+            <option value="hinglish">Hinglish everywhere (captions + voiceover)</option>
+          </select>
+          <p class="muted" style="margin:-4px 0 10px;font-size:0.82rem;" id="cfgLangNote"></p>
+
           <label class="field-label" for="cfgInsta"><strong>Social links</strong> — shown on your public bio page</label>
           <input id="cfgInsta" placeholder="https://www.instagram.com/psychtaleswithaashita" />
           <input id="cfgYoutube" placeholder="https://www.youtube.com/channel/..." style="margin-top:6px;" />
@@ -1042,6 +1050,7 @@ const DEFAULT_STATE = {
     lastDoctorRun: ''
   },
   settings: {
+    language: 'hinglish-captions',
     practiceName: 'PsychTales with Aashita',
     handle: '@psychtaleswithaashita',
     repo: 'aashitagoyal123-alt/index.html',
@@ -1547,6 +1556,8 @@ function saveSettings() {
   state.settings.phone = cleanPhone(document.getElementById('cfgPhone').value);
   state.settings.resourceUrl = document.getElementById('cfgResourceUrl').value.trim();
   state.settings.billingEnabled = document.getElementById('cfgBilling').checked;
+  state.settings.language = document.getElementById('cfgLang').value || 'hinglish-captions';
+  applyLangNote();
   state.settings.social = {
     instagram: document.getElementById('cfgInsta').value.trim(),
     youtube: document.getElementById('cfgYoutube').value.trim(),
@@ -1811,6 +1822,45 @@ const OUTCOME_LABEL = {
 
 function billingOn() {
   return state.settings.billingEnabled === true;
+}
+
+const LANG_MODES = {
+  'english': {
+    label: 'English everywhere',
+    sample: 'You do not have to earn rest. Sleep is not a reward for finishing.'
+  },
+  'hinglish-captions': {
+    label: 'English body + Hinglish captions',
+    sample: 'You do not have to earn rest. Neend koi reward nahi hai jo tum kaam karke jeeto.'
+  },
+  'hinglish': {
+    label: 'Hinglish everywhere',
+    sample: 'Rest ke liye pehle kaam karna zaroori nahi hai. Neend reward nahi hai.'
+  }
+};
+
+function langMode() {
+  return (state.settings && state.settings.language) || 'hinglish-captions';
+}
+
+// Hinglish only works if it sounds like her, not like a translated ad. One
+// sentence of real code-mix beats a caption full of "yaar" and "bilkul".
+function languageInstruction() {
+  const mode = langMode();
+  if (mode === 'english') {
+    return 'Write entirely in English. No Hindi words, no decorative code-mixing.';
+  }
+  if (mode === 'hinglish') {
+    return 'Write in Hinglish: natural Roman-script code-mixing the way Indian therapists actually speak, not Hindi sentences translated word by word. Mix at the phrase level (one clause Hindi, next English). Keep clinical terms, helpline numbers and the trainee disclosure in English so they stay clear and searchable. Never use "yaar / bilkul / jugaad" as decoration.';
+  }
+  return 'Write the body in plain English. Write the first caption line and the call to action in Hinglish (natural Roman-script, phrase-level code-mixing, never decorative slang). Keep helpline numbers, clinical terms and the trainee disclosure in English. Voiceover stays English.';
+}
+
+function applyLangNote() {
+  const note = document.getElementById('cfgLangNote');
+  if (!note) return;
+  const m = LANG_MODES[langMode()] || LANG_MODES['hinglish-captions'];
+  note.innerHTML = `Sounds like: <em>“${esc(m.sample)}”</em>`;
 }
 
 function applyBillingMode() {
@@ -2544,8 +2594,9 @@ function voiceSummaryForAgent() {
   const rails = (t.guardrails || '').split('\n').map(s => s.trim()).filter(Boolean);
   const excluded = scopeList();
   const scopeText = excluded.length ? ` Out of scope, do not write about: ${excluded.join('; ')}.` : '';
-  const railText = rails.length ? `${core}. Guardrails (must obey): ${rails.join('; ').slice(0, 700)}${scopeText}` : `${core}${scopeText}`;
-  return railText.slice(0, 1800);
+  const langText = ` ${languageInstruction()}`;
+  const railText = rails.length ? `${core}. Guardrails (must obey): ${rails.join('; ').slice(0, 700)}${scopeText}${langText}` : `${core}${scopeText}${langText}`;
+  return railText.slice(0, 2200);
 }
 
 function saveWeeklyReview() {
@@ -2997,7 +3048,7 @@ function render() {
     if (intakeNote) {
       intakeNote.textContent = waNumber
         ? ''
-        : 'WhatsApp link is off until a number is saved in the app’s Settings — this page will never show a placeholder number.';
+        : 'No WhatsApp contact here — by choice. For free 24/7 support anywhere in India, Tele-MANAS on 14416.';
     }
 
     const social = state.settings.social || {};
@@ -3146,6 +3197,9 @@ function render() {
   document.getElementById('cfgPhone').value = state.settings.phone || '';
   document.getElementById('cfgResourceUrl').value = state.settings.resourceUrl || '';
   const socialCfg = state.settings.social || {};
+  const langCfg = document.getElementById('cfgLang');
+  if (langCfg) langCfg.value = state.settings.language || 'hinglish-captions';
+  applyLangNote();
   document.getElementById('cfgInsta').value = socialCfg.instagram || '';
   document.getElementById('cfgYoutube').value = socialCfg.youtube || '';
   document.getElementById('cfgThreads').value = socialCfg.threads || '';

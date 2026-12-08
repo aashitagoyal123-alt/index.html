@@ -420,6 +420,16 @@ def build_user_prompt(topic: str) -> str:
             "\n\nNON-NEGOTIABLE GUARDRAILS (a violation means the whole pack is discarded):\n"
             f"{guardrails}"
         )
+    lang = TELOS_PROFILE.get("language") or {}
+    if lang:
+        rules = "; ".join(lang.get("rules") or [])
+        extra += (
+            "\n\nLANGUAGE (do not drift from this):\n"
+            f"- Body and voiceover: {lang.get('body')}.\n"
+            f"- Captions: {lang.get('captions')}.\n"
+            f"- Trainee disclosure: {lang.get('disclosure')}.\n"
+            f"- {rules}"
+        )
     if scope:
         extra += (
             "\n\nOUT OF SCOPE — the creator is a supervised trainee and does not cover these. "
