@@ -1,4 +1,4 @@
-name: Onewell Autonomous Therapist Agent (8 AM Brief + Media Studio)
+name: PsychTales Daily Agent (8 AM pack + media studio)
 
 on:
   # 1. Runs automatically every morning at 8:00 AM IST (02:30 UTC)
@@ -73,7 +73,7 @@ jobs:
         run: |
           RESOLVED_TOPIC=$(python -c "import json; print(json.load(open('output_pack/content.json')).get('topic','Daily Content Pack'))")
           {
-            echo "### 🎬 Your 6-Agent Content Pack is Ready!"
+            echo "### 🎬 Today's pack is ready"
             echo "**1-Click Download (\`Content-Pack-${GITHUB_RUN_NUMBER}.zip\` — 7 Carousel PNGs + Voiceover MP3 + Captions \`.vtt\` + Captioned Reel MP4):**"
             echo "👉 [Open Run #${GITHUB_RUN_NUMBER} & Scroll to Artifacts](https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})"
             echo ""
@@ -85,13 +85,13 @@ jobs:
             echo ""
             echo "---"
             echo "### 🧠 Chief of Staff Morning Checklist (Human-in-the-Loop)"
-            echo "- [ ] Open your **Onewell Web App** to review today's patients & tap 1-Tap WhatsApp Client Reminders"
+            echo "- [ ] Open **PsychTales Studio** to check today's sessions & send reminders"
             echo "- [ ] Download \`Content-Pack-${GITHUB_RUN_NUMBER}.zip\` above & schedule Carousel/Reel in Meta Business Suite / YouTube Studio"
             echo "- [ ] Share Story manually (IG API does not auto-publish full interactive Stories)"
-            echo "- [ ] Export signed SOAP notes to your encrypted **Anytype Clinical Vault**"
+            echo "- [ ] Write today's session notes in your paper notebook (the app keeps no clinical record)"
           } > /tmp/issue_body.md
 
           gh issue create \
-            --title "☀️ Onewell Pack #${GITHUB_RUN_NUMBER}: ${RESOLVED_TOPIC}" \
+            --title "☀️ Pack #${GITHUB_RUN_NUMBER}: ${RESOLVED_TOPIC}" \
             --label "needs-tap,content" \
             --body-file /tmp/issue_body.md
