@@ -42,6 +42,11 @@ jobs:
           python -m pip install --upgrade pip
           pip install pillow edge-tts
 
+      - name: Probe the AI brain (silent fallbacks are not allowed)
+        env:
+          MODELS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python .github/scripts/probe_models.py | tee /tmp/probe.txt
+
       - name: Run 6-Agent ContentOS Brain + Render 7 PNGs, MP3 & Reel MP4
         env:
           TOPIC: ${{ github.event.client_payload.topic || github.event.inputs.topic || '' }}
@@ -76,6 +81,8 @@ jobs:
             echo "### 🎬 Today's pack is ready"
             echo "**1-Click Download (\`Content-Pack-${GITHUB_RUN_NUMBER}.zip\` — 7 Carousel PNGs + Voiceover MP3 + Captions \`.vtt\` + Captioned Reel MP4):**"
             echo "👉 [Open Run #${GITHUB_RUN_NUMBER} & Scroll to Artifacts](https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})"
+            echo ""
+            echo "**AI brain check:** \`$(cat /tmp/probe.txt)\`"
             echo ""
             echo "---"
             echo "### 📝 Generated Scripts & Clinical Ethics Audit"

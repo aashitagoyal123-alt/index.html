@@ -183,6 +183,7 @@ def build_template_pack(topic: str, reason: str) -> Dict[str, Any]:
     return {
         "topic": topic,
         "generation_mode": f"template_fallback ({reason})",
+        "is_template": True,
         "competitor_gap": (
             "Most mental-health posts frame protective habits as character flaws or offer quick hacks, "
             "skipping how the body learned that pattern to stay safe in relationships."
@@ -1009,11 +1010,19 @@ def write_post_copy(pack: Dict[str, Any], out_dir: Path, handle: str, audio_mode
     checklist = "\n".join(f"  [ ] {item}" for item in pack.get("handoff_checklist", []))
     hashtags = " ".join(pack.get("hashtags", []))
 
+    template_warning = (
+        "\n!!! TEMPLATE MODE — this pack was NOT written by the agent.\n"
+        "!!! The AI brain did not run, so the body text below is generic\n"
+        "!!! placeholder structure. Do not post it as it is.\n"
+        if pack.get("is_template") or str(pack.get("generation_mode", "")).startswith("template")
+        else ""
+    )
+
     report = f"""=====================================================================
 PSYCHTALES CONTENT PACK & ETHICS BRIEF
 Generated: {now_ist}
 Handle:    {handle}
-Disclosure:{DISCLOSURE}
+Disclosure:{DISCLOSURE}{template_warning}
 AI Mode:   {pack.get('generation_mode', 'unknown')}
 Voiceover: {audio_mode}
 =====================================================================
@@ -1129,19 +1138,34 @@ def batch_main() -> None:
     # Captions in one file: pasting 7 captions into Meta Business Suite is the
     # whole job, so make that one copy-paste rather than seven file opens.
     cap_lines = []
+    templates = [i for i in built if i["pack"].get("is_template")
+                   or str(i["pack"].get("generation_mode", "")).startswith("template")]
     md = [
         "# This week's batch",
         "",
         f"Built {dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')} · {len(built)} day(s) · handle {HANDLE}",
         f"Disclosure carried on every asset: **{DISCLOSURE}**",
         "",
+    ]
+    if templates:
+        md += [
+            "## ⚠️ Do not post these yet",
+            "",
+            f"{len(templates)} of {len(built)} day(s) came out in **template mode** — the AI brain did not run "
+            f"(GitHub Models unreachable or rate-limited). The wording is placeholder structure, identical "
+            f"across days apart from the topic. Rewrite them yourself, or fix the model and re-run before you "
+            f"schedule anything. Day(s) affected: " + ", ".join(str(i['n']) for i in templates) + ".",
+            "",
+        ]
+    md += [
         "| # | Topic | Files |",
         "|---|---|---|",
     ]
     for item in built:
         pack = item["pack"]
         cap = " ".join(str(pack.get("caption", "")).split())
-        cap_lines.append(f"--- Day {item['n']} — {item['topic']} ---\n{cap}\n")
+        marker = "[TEMPLATE — REWRITE BEFORE POSTING]\n" if item["pack"].get("is_template") else ""
+        cap_lines.append(f"--- Day {item['n']} — {item['topic']} ---\n{marker}{cap}\n")
         md.append(f"| {item['n']} | {item['topic']} | `day-{item['n']:02d}/` |")
 
     md += [
