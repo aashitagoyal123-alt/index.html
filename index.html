@@ -1153,6 +1153,37 @@ function esc(str) {
     .replace(/'/g, '&#39;');
 }
 
+// 12-hour clock, everywhere. Indian English writes "6:30 pm", not "18:30", and a
+// therapist keeping evening slots should not have to convert in her head.
+function fmtTime12(d) {
+  const dt = d instanceof Date ? d : new Date(d);
+  if (isNaN(dt.getTime())) return '';
+  let h = dt.getHours();
+  const m = String(dt.getMinutes()).padStart(2, '0');
+  const ap = h < 12 ? 'am' : 'pm';
+  h = h % 12 || 12;
+  return `${h}:${m} ${ap}`;
+}
+
+function fmtWhen(value, opts) {
+  const d = value instanceof Date ? value : new Date(value);
+  if (isNaN(d.getTime())) return String(value || '');
+  const o = opts || {};
+  const date = d.toLocaleDateString('en-IN', {
+    weekday: o.weekday ? 'short' : undefined,
+    day: 'numeric',
+    month: o.long ? 'long' : 'short',
+    year: o.year ? 'numeric' : undefined
+  });
+  return `${date}, ${fmtTime12(d)}`;
+}
+
+function fmtFull(value) {
+  const d = value instanceof Date ? value : new Date(value);
+  if (isNaN(d.getTime())) return String(value || '');
+  return `${d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}, ${fmtTime12(d)}`;
+}
+
 function cleanPhone(raw) {
   return String(raw ?? '').replace(/[^\d]/g, '');
 }
@@ -1340,7 +1371,7 @@ async function fetchAgentInbox() {
           <strong>${esc(item.title)}</strong>
           <span class="pill pill-urgent">Needs Tap</span>
         </div>
-        <div class="muted" style="margin:4px 0 8px;">Ready ${esc(new Date(item.created_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }))}</div>
+        <div class="muted" style="margin:4px 0 8px;">Ready ${esc(fmtWhen(item.created_at))}</div>
         <a class="btn btn-sm" target="_blank" rel="noopener" href="${esc(item.html_url)}">📦 Open Pack &amp; Copy</a>
       </div>
     `).join('');
@@ -1491,7 +1522,7 @@ function printInvoice(id) {
     <body style="font-family:system-ui,sans-serif;padding:36px;max-width:520px;margin:24px auto;border:1px solid #d5d2c8;border-radius:12px;color:#1f2823;">
       <h2 style="margin-top:0;color:#2f4a3e;">🧾 Therapy Session Receipt / Invoice</h2>
       <p><strong>Client Reference Code:</strong> ${esc(c.code)}${c.name ? ' (' + esc(c.name) + ')' : ''}</p>
-      <p><strong>Session Date &amp; Time:</strong> ${esc(new Date(c.time).toLocaleString('en-IN'))}</p>
+      <p><strong>Session Date &amp; Time:</strong> ${esc(fmtWhen(c.time))}</p>
       <p><strong>Professional Fee:</strong> ₹${esc(c.fee)}</p>
       <p><strong>Status:</strong> ${esc(c.status)}</p>
       <p><strong>UPI ID:</strong> <code>${esc(upi)}</code></p>
@@ -1647,7 +1678,7 @@ async function triggerGitHubFactory() {
 
     if (res.status === 204 || res.ok) {
       state.dispatches.unshift({
-        ts: new Date().toLocaleString('en-IN'),
+        ts: fmtWhen(),
         topic,
         status: 'Placed (Agent Working)',
         url: `https://github.com/${repo}/actions`
@@ -1895,7 +1926,7 @@ function renderSlots() {
     const src = state.clients.find(c => String(c.id) === String(dr.sourceId));
     const consentNow = src ? Boolean(src.consentPolicy) : Boolean(dr.consentPolicy);
     const waNow = src ? Boolean(src.consentPolicy && src.consentRemind) : Boolean(dr.consentRemind);
-    const when = isNaN(new Date(dr.time).getTime()) ? dr.time : new Date(dr.time).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const when = isNaN(new Date(dr.time).getTime()) ? dr.time : fmtWhen(dr.time, { weekday: true });
     const clash = state.clients.some(c => !c.archived && c.code === dr.code && c.time === dr.time);
     return `<div class="inbox-item">
       <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap;">
@@ -1999,7 +2030,7 @@ function confirmDraft(id, silent) {
   state.drafts.splice(idx, 1);
   logLedger(dr.code, 'draft-confirmed', { fee: Number(dr.fee || 0), note: 'became a session at ' + String(dr.time).replace('T', ' ') });
   save();
-  if (!silent) toast(`${dr.code} confirmed for ${new Date(dr.time).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })} — now in your client tracker.`);
+  if (!silent) toast(`${dr.code} confirmed for ${fmtWhen(dr.time)} — now in your client tracker.`);
   return true;
 }
 
@@ -2211,7 +2242,7 @@ function renderLedger() {
   });
 
   document.getElementById('lfPendingList').innerHTML = pendingRows.map(c => {
-    const when = isNaN(new Date(c.time).getTime()) ? c.time : new Date(c.time).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+    const when = isNaN(new Date(c.time).getTime()) ? c.time : fmtWhen(c.time);
     const late = new Date(c.time).getTime() < now;
     return `<div class="inbox-item">
       <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap;">
@@ -2238,7 +2269,7 @@ function renderLedger() {
     'draft-discarded': 'Proposal discarded'
   };
   document.getElementById('ledgerTableBody').innerHTML = state.ledger.slice(0, 25).map(e => {
-    const when = new Date(e.at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+    const when = fmtWhen(e.at);
     const money = e.fee ? '₹' + e.fee : (e.fee === 0 ? '₹0' : '—');
     const detail = e.note ? ' <span class="muted">(' + esc(e.note) + ')</span>' : '';
     return `<tr>
@@ -2336,7 +2367,7 @@ function moveSession(id) {
   logLedger(c.code, 'moved', { note: 'from ' + String(from).replace('T', ' ') + ' to ' + stamp.replace('T', ' ') });
   if (input) input.value = '';
   save();
-  toast(`${c.code} moved to ${new Date(stamp).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}. Same code, same consents — a reschedule is not a new client.`);
+  toast(`${c.code} moved to ${fmtWhen(stamp)}. Same code, same consents — a reschedule is not a new client.`);
 }
 
 function archiveSession(id) {
@@ -2409,7 +2440,7 @@ async function fetchPracticeAlerts() {
       <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
         <strong>${esc(i.title)}</strong><span class="pill pill-warn">Read me</span>
       </div>
-      <div class="muted" style="margin:4px 0 8px;">Raised ${esc(new Date(i.created_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }))}</div>
+      <div class="muted" style="margin:4px 0 8px;">Raised ${esc(fmtWhen(i.created_at))}</div>
       <a class="btn btn-sm btn-outline" target="_blank" rel="noopener" href="${esc(i.html_url)}">Open alert ↗</a>
     </div>`).join('');
   } catch (err) {
@@ -2509,7 +2540,7 @@ function openReschedule(id) {
   document.getElementById('rsCode').textContent = c.code;
   document.getElementById('rsCurrent').textContent = isNaN(base.getTime())
     ? `Currently: ${c.time}`
-    : `Currently: ${new Date(c.time).toLocaleString('en-IN', { dateStyle: 'full', timeStyle: 'short' })} · fee status unchanged · consents unchanged`;
+    : `Currently: ${fmtFull(c.time)} · fee status unchanged · consents unchanged`;
   document.getElementById('rsTime').value = fallback.toISOString().slice(0, 16);
   document.getElementById('rsResult').innerHTML = '';
   panel.classList.remove('hidden');
@@ -2547,7 +2578,7 @@ function saveReschedule() {
   logLedger(c.code, 'moved', { note: 'from ' + String(from).replace('T', ' ') + ' to ' + value.replace('T', ' ') });
   save();
 
-  const pretty = new Date(value).toLocaleString('en-IN', { dateStyle: 'full', timeStyle: 'short' });
+  const pretty = fmtFull(value);
   const canWa = Boolean(cleanPhone(c.phone)) && c.consentPolicy && c.consentRemind;
   const msg = `Hi ${c.name || 'there'}, I need to move our session. The new time is ${pretty} (IST). Sorry for the change — does that still work for you? (Logistics message only; for 24/7 crisis support in India, call Tele-MANAS at 14416.)`;
   const waLink = canWa
@@ -2582,7 +2613,7 @@ function dayEvents(dayIso) {
   (state.clients || []).forEach(c => {
     if (c.time && String(c.time).slice(0, 10) === dayIso) {
       const d = new Date(c.time);
-      const hhmm = isNaN(d.getTime()) ? '' : d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false });
+      const hhmm = isNaN(d.getTime()) ? '' : fmtTime12(d);
       out.push({
         kind: 'session',
         label: `${c.code} · ${hhmm}`,
@@ -2996,7 +3027,7 @@ function renderSafety() {
   const body = document.getElementById('disclosureTableBody');
   if (!body) return;
   body.innerHTML = (state.disclosures || []).map(d => `<tr>
-    <td>${esc(new Date(d.at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }))}</td>
+    <td>${esc(fmtWhen(d.at))}</td>
     <td>${esc(d.platform)}</td>
     <td>${esc(d.age)}</td>
     <td>${esc(d.category)}</td>
@@ -3268,7 +3299,7 @@ async function sendTelosTopic() {
       })
     });
     if (res.status === 204 || res.ok) {
-      state.dispatches.unshift({ ts: new Date().toLocaleString('en-IN'), topic, status: 'Placed (Agent working)', url: `https://github.com/${repo}/actions` });
+      state.dispatches.unshift({ ts: fmtWhen(), topic, status: 'Placed (Agent working)', url: `https://github.com/${repo}/actions` });
       state.dispatches = state.dispatches.slice(0, 8);
       save();
       status.innerHTML = '<div class="banner">✅ <strong>Placed.</strong> The Agent is running now (~2 min). Pack lands in 🧠 HQ &amp; Inbox. It is not "scheduled" or "published" — you still review and post it.</div>';
@@ -3290,7 +3321,7 @@ function markReminderSent(id) {
   c.lastRemindSentAt = new Date().toISOString();
   c.status = c.status === 'Paid' ? c.status : 'Invoice Sent';
   save();
-  setTimeout(() => toast(`Marked "sent manually" for ${c.code} at ${new Date().toLocaleTimeString('en-IN')}. This app cannot see inside WhatsApp — only you know if you pressed send. Tap the badge to undo.`), 400);
+  setTimeout(() => toast(`Marked "sent manually" for ${c.code} at ${fmtTime12(new Date())}. This app cannot see inside WhatsApp — only you know if you pressed send. Tap the badge to undo.`), 400);
 }
 
 function clearReminderMark(id) {
@@ -3604,7 +3635,7 @@ async function runDoctor() {
   const failCount = rows.filter(r => r.level === 'fail').length;
   const warnCount = rows.filter(r => r.level === 'warn').length;
   document.getElementById('doctorSummary').innerHTML =
-    `<strong>${okCount}/${rows.length} checks passed.</strong> ${failCount} not working · ${warnCount} need attention.<br/><span class="muted">Run at ${new Date().toLocaleString('en-IN')} · nothing in this report leaves your device unless you tap Save Report.</span>`;
+    `<strong>${okCount}/${rows.length} checks passed.</strong> ${failCount} not working · ${warnCount} need attention.<br/><span class="muted">Run at ${fmtWhen()} · nothing in this report leaves your device unless you tap Save Report.</span>`;
   document.getElementById('doctorRows').innerHTML = rows.map(r => doctorRow(r.name, r.level, r.detail, r.fix)).join('');
 }
 
@@ -3724,7 +3755,7 @@ function render() {
 
     const cancelHours = Number(state.settings.cancelWindowHours ?? 24);
     const greetingName = c.name ? c.name : 'there';
-    const timeFormatted = isNaN(new Date(c.time).getTime()) ? c.time : new Date(c.time).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+    const timeFormatted = isNaN(new Date(c.time).getTime()) ? c.time : fmtWhen(c.time);
     const phoneDigits = cleanPhone(c.phone);
 
     const waRemind = `https://wa.me/${phoneDigits}?text=${encodeURIComponent(
