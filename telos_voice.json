@@ -119,11 +119,11 @@
     "source": "Onewell TELOS interview",
     "public_safe": true,
     "needs_confirmation": [
-      "Language mix (English only, or Hinglish in captions and voiceover?) — unanswered",
       "90-day success measure — unanswered",
       "Supervisor meeting cadence and dissertation deadline — semester starts 14 Dec 2026",
       "Client notes are kept in a physical notebook — no digital clinical record exists yet",
-      "Fee model after the 6-month pro bono period"
+      "Fee model after the 6-month pro bono period",
+      "Supervisor's preferred crisis wording — confirm the DM script with them before relying on it"
     ],
     "note": "Practice-level context only. This file is public in the repo. No client names, codes, phone numbers or session details belong here."
   },
@@ -136,5 +136,17 @@
     "Abuse disclosure and legal/forensic questions (refer, do not investigate)",
     "Sexuality, gender identity and queer-specific counselling — not yet trained; refer out",
     "Couples and sex therapy — not yet trained"
-  ]
+  ],
+  "language": {
+    "body": "English",
+    "captions": "Hinglish in Roman script — first line and CTA",
+    "voiceover": "English",
+    "disclosure": "English always (trainee status must stay unambiguous)",
+    "rules": [
+      "Mix at phrase level: one clause Hindi, next clause English. Never translate word by word.",
+      "Never use yaar / bilkul / jugaad as decoration — they read as an ad pretending to be a friend.",
+      "Keep clinical terms, helpline numbers and the trainee disclosure in English so they stay findable and unambiguous.",
+      "No Devanagari script — Roman only, because it is typed on an Android keyboard and read on a small screen."
+    ]
+  }
 }
