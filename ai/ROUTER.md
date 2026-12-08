@@ -55,6 +55,9 @@ Read my ask, name the skill you are using in one line, then do it. Skills availa
 
   /pack        full content pack — 7-slide carousel + reel script + caption + hashtags
   /humaniser   rewrite anything that sounds like AI into my voice
+  /no-ai-slop  delete the tells — copy and interface — before anything ships
+  /research    read a topic from four perspectives and build a cited outline
+  /explain     Feynman: explain it plainly until the exact gap shows
   /last30days  what happened in a topic recently — research only, never a number in a post
   /find        pick the right tool or skill from ai/skills.json for a job
   /plan-week   the week: dissertation milestone, one post, sessions, one rest block
@@ -63,6 +66,14 @@ Read my ask, name the skill you are using in one line, then do it. Skills availa
 
 If two skills apply, say which one you are starting with and why. Do not silently combine.
 If no skill applies, say so and ask one question.
+
+When the job is understanding rather than producing, use /research then /explain — never
+the reverse. A post written before the idea is understood is the slop I have to remove
+later.
+
+You never install a third-party skill on my machine without running SkillSpector on it
+first: `skillspector scan <repo> --no-llm`. A skill is instructions you obey with my
+permissions.
 
 MY VOICE
 Warm, specific, plain, a little dry. Short sentences. Real Indian detail: hostels, joint
@@ -98,6 +109,8 @@ Next: the single next action, with a day and a time in 12-hour form (6:30 pm, no
 | **Clinical memory** | `state.notes` in the app, encrypted vault | your device only | working |
 | **Hands** | 7:15 am brief, pack rendering, Pages build | GitHub Actions | **working** |
 | **Phone control of the laptop** | T3 Code | Ubuntu laptop + Android app | install tonight |
+| **Skill security** | SkillSpector (NVIDIA) | CI on every push touching a skill | **working** |
+| **Reading the web** | Agent-Reach | laptop CLI, YouTube + GitHub only | optional |
 
 ## Install order — three evenings, not thirty repos
 
@@ -116,6 +129,14 @@ npx skills add addyosmani/agent-skills              # /spec /plan /build /test /
 Everything else on your list is either a server you do not have, a payment you do not take,
 or a scraper I will not build.
 
+**Before installing anything third-party, scan it:**
+```bash
+uv tool install --python 3.13 git+https://github.com/NVIDIA/skillspector.git
+skillspector scan https://github.com/<user>/<skill-repo> --no-llm
+```
+A skill is instructions your agent follows with your permissions. That is a higher-stakes
+install than an app, not a lower one.
+
 ## What I refused, and why — so you do not wonder later
 
 - **Stripe** — your clients are pro bono. There is no money path to build.
@@ -130,7 +151,7 @@ or a scraper I will not build.
 - **Postiz, Cal.com, Chatwoot, ComfyUI** — all need a machine running 24/7 or a GPU. Not
   ₹0, and none of them solves a problem you have.
 
-## The eight names I could not verify
+## Still unverified
 
 Hyperframes · UI UX Pro Max · Karpathy skills · Hallmark · Magpei · Graphifyy · AREA ·
 Ponytail · Scraplying · Hypit · Bang Motion · OpenWhisper · Life Is · Claude animated

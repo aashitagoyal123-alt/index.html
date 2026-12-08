@@ -24,7 +24,14 @@ if [ -d "${HOME}/.claude" ]; then install_to "$CLAUDE"; fi
 
 cat <<'TXT'
 
-Your skills are installed. Now the three optional packs, in order of usefulness:
+Your skills are installed. Before any third-party skill goes near your laptop:
+
+  uv tool install --python 3.13 git+https://github.com/NVIDIA/skillspector.git
+  skillspector scan <skill-repo-or-folder> --no-llm
+
+A skill is instructions your agent obeys with your permissions. Scan it like you would
+read the code of anything that asks for your keys.
+ Now the three optional packs, in order of usefulness:
 
   npx skills add addyosmani/agent-skills     # /spec /plan /build /test /review — use this to build with me
   npx skills add mattpocock/skills           # only if you are writing code

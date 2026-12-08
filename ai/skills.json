@@ -7,31 +7,253 @@
     "hands": "GitHub Actions: cron, renders, briefs. Runs while your phone is off."
   },
   "items": [
-    { "name": "Hermes Agent", "layer": "brain", "status": "free-now", "what": "NousResearch agent that loads skills from ~/.hermes/skills and exposes each as a slash command.", "install": "already wired: ai/skills + hermes/psychtales-content", "verdict": "Your writer. Keep." },
-    { "name": "Agent Skills (Addy Osmani)", "layer": "skills", "status": "free-now", "what": "26 engineering skills with verification gates: /spec, /plan, /build, /test, /review, /ship.", "install": "npx skills add addyosmani/agent-skills", "verdict": "Use it to build things with me instead of asking me to guess. Install." },
-    { "name": "Matt Pocock skills", "layer": "skills", "status": "free-now", "what": "TypeScript/teaching-flavoured agent skills.", "install": "npx skills add mattpocock/skills", "verdict": "Only useful if you write code. Low priority." },
-    { "name": "Expo official skills", "layer": "skills", "status": "free-now", "what": "React Native / Expo app-building skills.", "install": "npx skills add expo/skills", "verdict": "Only if the phone app becomes a real native app. Skip for now." },
-    { "name": "Supabase skill", "layer": "skills", "status": "needs-key", "what": "Skill for Supabase (Postgres + auth + storage).", "install": "npx skills add supabase/agent-skills", "verdict": "Tempting for sync, but a database in the cloud means clinical data on someone else's server. No." },
-    { "name": "Stripe skill", "layer": "skills", "status": "declined", "what": "Payments integration skill.", "install": "n/a", "verdict": "Your 8 clients are pro bono and you take no money. There is nothing to charge for. Not wiring payments." },
-    { "name": "Playwright CLI", "layer": "hands", "status": "local", "what": "Browser automation — drives a real browser, can screenshot and click.", "install": "npm i -D playwright && npx playwright install chromium", "verdict": "Useful to check your own Pages build looks right. Never to scrape or auto-DM." },
-    { "name": "OpenClaude", "layer": "brain", "status": "local", "what": "CLI that points Claude Code at other providers (OpenAI-compatible, Gemini, local models).", "install": "npm install -g @twigpine/openclaude", "verdict": "Good if you want one terminal agent for any provider. Local only; no clinical data through it." },
-    { "name": "T3 Code", "layer": "hands", "status": "local", "what": "A window in front of coding agents (Claude Code, Codex, OpenCode) that you can drive from your phone. Resells nothing.", "install": "npm i -g t3@latest  (or the .deb on Ubuntu)", "verdict": "The closest thing on your list to 'my AI that works while I am away' — it lets your phone approve work happening on your laptop. Install on the laptop, not the phone." },
-    { "name": "OpenCode", "layer": "brain", "status": "free-now", "what": "MIT terminal agent, 75+ providers, works with free models via OpenRouter or a local model.", "install": "curl -fsSL https://opencode.ai/install | bash", "verdict": "The realistic free coding agent. Use with a free model, not with clinical text." },
-    { "name": "Postiz", "layer": "hands", "status": "needs-server", "what": "Social scheduling across platforms.", "install": "self-host: docker on a VPS", "verdict": "You already decided against it, and it needs a server. Meta Business Suite's planner is free and official. Skip." },
-    { "name": "Cal.com", "layer": "hands", "status": "needs-server", "what": "Open-source scheduling; self-host or paid cloud.", "install": "n/a free", "verdict": "Booking links for a pro bono practice with 8 fixed clients is solving a problem you do not have. Skip." },
-    { "name": "Chatwoot", "layer": "hands", "status": "needs-server", "what": "Support-inbox software.", "install": "self-host: docker", "verdict": "This is a business inbox, and you do not do therapy in DMs. Skip." },
-    { "name": "AppFlowy", "layer": "memory", "status": "local", "what": "Open-source Notion alternative, local-first.", "install": "AppImage / snap", "verdict": "Legitimate place for dissertation notes. But it is a notes app, not an AI, and it is not encrypted for clinical use." },
-    { "name": "ComfyUI", "layer": "hands", "status": "needs-server", "what": "Node-based image generation.", "install": "local, needs a decent GPU", "verdict": "Your laptop will crawl and you do not need AI images for a face-and-voice account. Skip." },
-    { "name": "Google Maps scraper", "layer": "hands", "status": "declined", "what": "Scrapes business listings for leads.", "install": "n/a", "verdict": "Against Google's terms, and cold-outreach scraping is how a trainee gets a reputation. Not building it." },
-    { "name": "Instagram agent / scrapers", "layer": "hands", "status": "declined", "what": "Automates DM replies, follows, or scraping.", "install": "n/a", "verdict": "Against Instagram's terms and against your own rule: no auto-replies, no therapy in DMs. The app drafts a reply, you press send." },
-    { "name": "YouTube Automation Agent", "layer": "hands", "status": "needs-key", "what": "Bulk video generation and upload pipelines.", "install": "usually needs a cloud key", "verdict": "Faceless automation would delete the one thing that makes your account work: your face and voice. Refuse the automation, keep the scheduler." },
-    { "name": "OpenSEO", "layer": "skills", "status": "free-now", "what": "SEO audit tooling.", "install": "npx / self-host", "verdict": "You are not running a website funnel. Skip until there is one." },
-    { "name": "Hyperframes", "layer": "unknown-verify", "status": "unverified", "what": "Could not confirm which repo you mean.", "install": "send link", "verdict": "Send the GitHub link and I will classify it in a minute." },
-    { "name": "Humaniser (/humaniser)", "layer": "skills", "status": "free-now", "what": "Strips AI-sounding prose.", "install": "built into this repo: ai/skills/humaniser", "verdict": "Wired. Your banned-phrase list plus a rewrite pass, written to your voice." },
-    { "name": "last30days", "layer": "hands", "status": "free-now", "what": "Pulls what happened in a topic in the last month.", "install": "built in: /last30days in this repo's router", "verdict": "Wired as a research step, with a hard rule: nothing from it may become a statistic in a post." },
-    { "name": "find-skills", "layer": "skills", "status": "free-now", "what": "Searches installed skill packs for the right one.", "install": "built in: /find in the router", "verdict": "Wired — the router does this over ai/skills.json." },
-    { "name": "UI UX Pro Max", "layer": "skills", "status": "unverified", "what": "Design-review skill pack.", "install": "send link", "verdict": "Send the repo. Likely harmless and mildly useful." },
-    { "name": "Karpathy skills", "layer": "skills", "status": "unverified", "what": "Community pack attributed to Karpathy-style teaching.", "install": "send link", "verdict": "Send the repo; I will check the licence before it goes in." },
-    { "name": "Hallmark / Magpei / Graphifyy / AREA / Ponytail / Scraplying / Hypit / Bang Motion / OpenWhisper / Life Is / Claude animated shorts / Claude security", "layer": "unknown-verify", "status": "unverified", "what": "These names do not resolve to a single repo I can confirm. Several look like duplicates of the same idea, or marketing names rather than repos.", "install": "send links", "verdict": "I will not pretend to know them. Paste the links and I will sort them into the four layers honestly — including the ones I tell you to skip." }
+    {
+      "name": "Hermes Agent",
+      "layer": "brain",
+      "status": "free-now",
+      "what": "NousResearch agent that loads skills from ~/.hermes/skills and exposes each as a slash command.",
+      "install": "already wired: ai/skills + hermes/psychtales-content",
+      "verdict": "Your writer. Keep."
+    },
+    {
+      "name": "Agent Skills (Addy Osmani)",
+      "layer": "skills",
+      "status": "free-now",
+      "what": "26 engineering skills with verification gates: /spec, /plan, /build, /test, /review, /ship.",
+      "install": "npx skills add addyosmani/agent-skills",
+      "verdict": "Use it to build things with me instead of asking me to guess. Install."
+    },
+    {
+      "name": "Matt Pocock skills",
+      "layer": "skills",
+      "status": "free-now",
+      "what": "TypeScript/teaching-flavoured agent skills.",
+      "install": "npx skills add mattpocock/skills",
+      "verdict": "Only useful if you write code. Low priority."
+    },
+    {
+      "name": "Expo official skills",
+      "layer": "skills",
+      "status": "free-now",
+      "what": "React Native / Expo app-building skills.",
+      "install": "npx skills add expo/skills",
+      "verdict": "Only if the phone app becomes a real native app. Skip for now."
+    },
+    {
+      "name": "Supabase skill",
+      "layer": "skills",
+      "status": "needs-key",
+      "what": "Skill for Supabase (Postgres + auth + storage).",
+      "install": "npx skills add supabase/agent-skills",
+      "verdict": "Tempting for sync, but a database in the cloud means clinical data on someone else's server. No."
+    },
+    {
+      "name": "Stripe skill",
+      "layer": "skills",
+      "status": "declined",
+      "what": "Payments integration skill.",
+      "install": "n/a",
+      "verdict": "Your 8 clients are pro bono and you take no money. There is nothing to charge for. Not wiring payments."
+    },
+    {
+      "name": "Playwright CLI",
+      "layer": "hands",
+      "status": "local",
+      "what": "Browser automation — drives a real browser, can screenshot and click.",
+      "install": "npm i -D playwright && npx playwright install chromium",
+      "verdict": "Useful to check your own Pages build looks right. Never to scrape or auto-DM."
+    },
+    {
+      "name": "OpenClaude",
+      "layer": "brain",
+      "status": "local",
+      "what": "CLI that points Claude Code at other providers (OpenAI-compatible, Gemini, local models).",
+      "install": "npm install -g @twigpine/openclaude",
+      "verdict": "Good if you want one terminal agent for any provider. Local only; no clinical data through it."
+    },
+    {
+      "name": "T3 Code",
+      "layer": "hands",
+      "status": "local",
+      "what": "A window in front of coding agents (Claude Code, Codex, OpenCode) that you can drive from your phone. Resells nothing.",
+      "install": "npm i -g t3@latest  (or the .deb on Ubuntu)",
+      "verdict": "The closest thing on your list to 'my AI that works while I am away' — it lets your phone approve work happening on your laptop. Install on the laptop, not the phone."
+    },
+    {
+      "name": "OpenCode",
+      "layer": "brain",
+      "status": "free-now",
+      "what": "MIT terminal agent, 75+ providers, works with free models via OpenRouter or a local model.",
+      "install": "curl -fsSL https://opencode.ai/install | bash",
+      "verdict": "The realistic free coding agent. Use with a free model, not with clinical text."
+    },
+    {
+      "name": "Postiz",
+      "layer": "hands",
+      "status": "needs-server",
+      "what": "Social scheduling across platforms.",
+      "install": "self-host: docker on a VPS",
+      "verdict": "You already decided against it, and it needs a server. Meta Business Suite's planner is free and official. Skip."
+    },
+    {
+      "name": "Cal.com",
+      "layer": "hands",
+      "status": "needs-server",
+      "what": "Open-source scheduling; self-host or paid cloud.",
+      "install": "n/a free",
+      "verdict": "Booking links for a pro bono practice with 8 fixed clients is solving a problem you do not have. Skip."
+    },
+    {
+      "name": "Chatwoot",
+      "layer": "hands",
+      "status": "needs-server",
+      "what": "Support-inbox software.",
+      "install": "self-host: docker",
+      "verdict": "This is a business inbox, and you do not do therapy in DMs. Skip."
+    },
+    {
+      "name": "AppFlowy",
+      "layer": "memory",
+      "status": "local",
+      "what": "Open-source Notion alternative, local-first.",
+      "install": "AppImage / snap",
+      "verdict": "Legitimate place for dissertation notes. But it is a notes app, not an AI, and it is not encrypted for clinical use."
+    },
+    {
+      "name": "ComfyUI",
+      "layer": "hands",
+      "status": "needs-server",
+      "what": "Node-based image generation.",
+      "install": "local, needs a decent GPU",
+      "verdict": "Your laptop will crawl and you do not need AI images for a face-and-voice account. Skip."
+    },
+    {
+      "name": "Google Maps scraper",
+      "layer": "hands",
+      "status": "declined",
+      "what": "Scrapes business listings for leads.",
+      "install": "n/a",
+      "verdict": "Against Google's terms, and cold-outreach scraping is how a trainee gets a reputation. Not building it."
+    },
+    {
+      "name": "Instagram agent / scrapers",
+      "layer": "hands",
+      "status": "declined",
+      "what": "Automates DM replies, follows, or scraping.",
+      "install": "n/a",
+      "verdict": "Against Instagram's terms and against your own rule: no auto-replies, no therapy in DMs. The app drafts a reply, you press send."
+    },
+    {
+      "name": "YouTube Automation Agent",
+      "layer": "hands",
+      "status": "needs-key",
+      "what": "Bulk video generation and upload pipelines.",
+      "install": "usually needs a cloud key",
+      "verdict": "Faceless automation would delete the one thing that makes your account work: your face and voice. Refuse the automation, keep the scheduler."
+    },
+    {
+      "name": "OpenSEO",
+      "layer": "skills",
+      "status": "free-now",
+      "what": "SEO audit tooling.",
+      "install": "npx / self-host",
+      "verdict": "You are not running a website funnel. Skip until there is one."
+    },
+    {
+      "name": "Hyperframes",
+      "layer": "unknown-verify",
+      "status": "unverified",
+      "what": "Could not confirm which repo you mean.",
+      "install": "send link",
+      "verdict": "Send the GitHub link and I will classify it in a minute."
+    },
+    {
+      "name": "Humaniser (/humaniser)",
+      "layer": "skills",
+      "status": "free-now",
+      "what": "Strips AI-sounding prose.",
+      "install": "built into this repo: ai/skills/humaniser",
+      "verdict": "Wired. Your banned-phrase list plus a rewrite pass, written to your voice."
+    },
+    {
+      "name": "last30days",
+      "layer": "hands",
+      "status": "free-now",
+      "what": "Pulls what happened in a topic in the last month.",
+      "install": "built in: /last30days in this repo's router",
+      "verdict": "Wired as a research step, with a hard rule: nothing from it may become a statistic in a post."
+    },
+    {
+      "name": "find-skills",
+      "layer": "skills",
+      "status": "free-now",
+      "what": "Searches installed skill packs for the right one.",
+      "install": "built in: /find in the router",
+      "verdict": "Wired — the router does this over ai/skills.json."
+    },
+    {
+      "name": "UI UX Pro Max",
+      "layer": "skills",
+      "status": "unverified",
+      "what": "Design-review skill pack.",
+      "install": "send link",
+      "verdict": "Send the repo. Likely harmless and mildly useful."
+    },
+    {
+      "name": "Karpathy skills",
+      "layer": "skills",
+      "status": "unverified",
+      "what": "Community pack attributed to Karpathy-style teaching.",
+      "install": "send link",
+      "verdict": "Send the repo; I will check the licence before it goes in."
+    },
+    {
+      "name": "Agent-Reach",
+      "layer": "hands",
+      "status": "local",
+      "what": "MIT CLI + agent skill that reads Twitter/X, Reddit, YouTube transcripts, GitHub, Bilibili, XiaoHongShu, V2EX with one command and JSON output, no API keys.",
+      "install": "uv tool install https://github.com/Panniantong/Agent-Reach/releases/latest/download/agent-reach.zip && agent-reach setup",
+      "verdict": "Useful for one thing: YouTube transcripts and GitHub search for research. Do NOT enable the X/Instagram/Facebook channels — they are experimental, they rely on a browser binary that is proprietary and paid for its latest major version, and scraping those platforms is a ToS and account risk. Also: the PyPI package called agent-reach is a different project. Never install from PyPI."
+    },
+    {
+      "name": "no-ai-slop (TovaIsME)",
+      "layer": "skills",
+      "status": "free-now",
+      "what": "Skill plus slop_scan.py that removes AI design and copy tells from pages and prose.",
+      "install": "built in: ai/skills/no-ai-slop (adapted); upstream: git clone https://github.com/TovaIsME/no-ai-slop ~/.claude/skills/no-ai-slop",
+      "verdict": "Adapted into this repo as copy + interface tells. Run it before any public page ships."
+    },
+    {
+      "name": "SkillSpector (NVIDIA)",
+      "layer": "skills",
+      "status": "free-now",
+      "what": "Apache-2.0 security scanner for agent skills: prompt injection, data exfiltration, supply chain, excessive agency, 71 patterns.",
+      "install": "uv tool install --python 3.13 git+https://github.com/NVIDIA/skillspector.git",
+      "verdict": "This is the gate you were missing. Every third-party skill in your list gets scanned before it goes near your laptop — a skill runs with your permissions. Wired into CI in .github/workflows/scan-skills.yml."
+    },
+    {
+      "name": "STORM (Stanford)",
+      "layer": "skills",
+      "status": "needs-key",
+      "what": "Research agent that discovers perspectives, asks questions from each, and builds a cited outline. Needs an LLM key and dspy.",
+      "install": "git clone https://github.com/stanford-oval/storm (needs an API key to run)",
+      "verdict": "The idea is better than the install. /research implements its perspective-guided question asking on your free brain, with the citation discipline a dissertation needs. Use the original if you ever want a long cited draft and are willing to pay tokens."
+    },
+    {
+      "name": "Feynman technique (/explain)",
+      "layer": "skills",
+      "status": "free-now",
+      "what": "Not a repo — a study method: explain plainly until the exact sentence where you break shows.",
+      "install": "built in: ai/skills/explain",
+      "verdict": "Wired. This is the one that will get you through supervision: it produces the sentence you cannot yet say."
+    },
+    {
+      "name": "Hallmark / Magpei / Graphifyy / AREA / Ponytail / Scraplying / Hypit / Bang Motion / OpenWhisper / Life Is / Claude animated shorts / Claude security / Hyperframes / UI UX Pro Max / Karpathy skills",
+      "layer": "unknown-verify",
+      "status": "unverified",
+      "what": "These names do not resolve to a single repo I can confirm. Some are likely duplicates of the same idea under different marketing names; some may not be repos at all.",
+      "install": "send links",
+      "verdict": "I will not describe code I have not read. Paste the links and each one gets classified like the rest — including the ones I tell you to skip."
+    }
   ]
 }
