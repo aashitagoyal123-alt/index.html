@@ -43,7 +43,15 @@ def main() -> None:
         )
         try:
             with urllib.request.urlopen(req, timeout=45) as res:
-                body = json.loads(res.read())
+                raw = res.read()
+                try:
+                    body = json.loads(raw)
+                except json.JSONDecodeError:
+                    print(
+                        f"AI brain: EMPTY/BAD BODY {url.split('/')[2]} · HTTP {res.status} · "
+                        f"{len(raw)} bytes · {raw[:200]!r}"
+                    )
+                    continue
                 text = body["choices"][0]["message"]["content"].strip()
                 print(f"AI brain: OK via {url.split('/')[2]} · model {model} · replied {text!r}")
                 return
