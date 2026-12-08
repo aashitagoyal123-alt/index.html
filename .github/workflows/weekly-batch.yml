@@ -39,6 +39,11 @@ jobs:
           python -m pip install --upgrade pip
           pip install pillow edge-tts
 
+      - name: Probe the AI brain (silent fallbacks are not allowed)
+        env:
+          MODELS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python .github/scripts/probe_models.py | tee /tmp/probe.txt
+
       - name: Build the week (carousel + reel per day)
         env:
           BATCH_MODE: week
@@ -69,6 +74,8 @@ jobs:
             echo "👉 [Download **Week-Batch-${GITHUB_RUN_NUMBER}**.zip](https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}) — one folder per day, ${DOWNS} in total."
             echo ""
             echo "Nothing here publishes itself. You still schedule it, but you do it in one sitting instead of seven mornings."
+            echo ""
+            echo "**AI brain check:** \`$(cat /tmp/probe.txt)\`"
             echo ""
             echo "---"
             cat output_week/POSTING_CHECKLIST.md
