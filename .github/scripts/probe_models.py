@@ -17,12 +17,33 @@ ENDPOINTS = [
 ]
 
 
+def check_gemini() -> None:
+    """Is the Gemini endpoint even reachable? A dummy key returning 400 means yes."""
+    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    body = json.dumps({"contents": [{"parts": [{"text": "hi"}]}]}).encode()
+    url = (
+        "https://generativelanguage.googleapis.com/v1beta/models/"
+        f"gemini-1.5-flash:generateContent?key={key or 'DUMMY_KEY_PROBE'}"
+    )
+    req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as res:
+            print(f"Gemini: HTTP {res.status} · key is real and working")
+    except urllib.error.HTTPError as exc:
+        state = "real key, request rejected" if key else "no key set yet"
+        print(f"Gemini: reachable · HTTP {exc.code} ({state})")
+    except Exception as exc:  # noqa: BLE001
+        print(f"Gemini: NOT reachable from this runner · {type(exc).__name__}: {exc}")
+
+
 def main() -> None:
     token = os.environ.get("MODELS_TOKEN", "").strip()
     if not token:
         print("AI brain: NOT CONFIGURED — no token reached the job. Packs will be template placeholders.")
+        check_gemini()
         return
 
+    check_gemini()
     for url, model in ENDPOINTS:
         payload = json.dumps(
             {
@@ -62,6 +83,10 @@ def main() -> None:
             print(f"AI brain: FAILED {url.split('/')[2]} · {type(exc).__name__}: {exc}")
 
     print("AI brain: every endpoint failed — this run will produce template placeholders.")
+    print(
+        "AI brain: note — a free Gemini key (aistudio.google.com) set as the repo secret "
+        "GEMINI_API_KEY gives the factory a working model. The key is never seen by the app."
+    )
 
 
 if __name__ == "__main__":
