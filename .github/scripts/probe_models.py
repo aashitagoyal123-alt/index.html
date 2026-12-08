@@ -17,6 +17,27 @@ ENDPOINTS = [
 ]
 
 
+def list_gemini_models(key: str) -> None:
+    """Ask Google which model ids this key is actually allowed to use."""
+    if not key:
+        return
+    url = f"https://generativelanguage.googleapis.com/v1beta/models?key={key}&pageSize=50"
+    req = urllib.request.Request(url, headers={"x-goog-api-key": key})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as res:
+            data = json.loads(res.read())
+        usable = [
+            m.get("name", "").replace("models/", "")
+            for m in data.get("models", [])
+            if "generateContent" in (m.get("supportedGenerationMethods") or [])
+        ]
+        print(f"Gemini: {len(usable)} model(s) available to this key · {' '.join(usable[:12])}")
+    except urllib.error.HTTPError as exc:
+        print(f"Gemini: model list HTTP {exc.code} · {exc.read()[:160]!r}")
+    except Exception as exc:  # noqa: BLE001
+        print(f"Gemini: model list failed · {type(exc).__name__}: {exc}")
+
+
 def check_gemini() -> None:
     """Try each model id until one answers. Google retires ids without notice."""
     key = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -29,6 +50,7 @@ def check_gemini() -> None:
     ]
     body = json.dumps({"contents": [{"parts": [{"text": "Reply with the single word: ready"}]}]}).encode()
     seen = []
+    list_gemini_models(key)
     for model in models:
         url = (
             "https://generativelanguage.googleapis.com/v1beta/models/"
@@ -36,7 +58,7 @@ def check_gemini() -> None:
         )
         req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
         try:
-            with urllib.request.urlopen(req, timeout=30) as res:
+            with urllib.request.urlopen(req, timeout=60) as res:
                 res.read()
                 print(f"Gemini: OK · {model} · HTTP {res.status} · key is real and working")
                 return
@@ -47,8 +69,9 @@ def check_gemini() -> None:
                 print(f"Gemini: key works but is rate-limited right now (429) on {model}. Retry later.")
                 return
         except Exception as exc:  # noqa: BLE001
-            print(f"Gemini: NOT reachable from this runner · {type(exc).__name__}: {exc}")
-            return
+            seen.append(f"{model}={type(exc).__name__}")
+            print(f"Gemini: {model} did not answer · {type(exc).__name__}: {exc}")
+            continue
     state = "key set, every model id rejected" if key else "no key set yet"
     print(f"Gemini: {state} · {' '.join(seen)}")
 
