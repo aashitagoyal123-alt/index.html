@@ -220,6 +220,7 @@
       <button type="button" data-tab="studio" onclick="showTab('studio', this)">🎬 AI Agent</button>
       <button type="button" data-tab="telos" onclick="showTab('telos', this)">🧭 My TELOS</button>
       <button type="button" data-tab="safety" onclick="showTab('safety', this)">🛟 Safety</button>
+      <button type="button" data-tab="calendar" onclick="showTab('calendar', this)">📅 Calendar</button>
       <button type="button" data-tab="dissertation" onclick="showTab('dissertation', this)">🎓 Dissertation</button>
       <button type="button" data-tab="doctor" onclick="showTab('doctor', this)">🩺 Doctor</button>
       <button type="button" data-tab="install" onclick="showTab('install', this)">📲 Install & Sync</button>
@@ -526,6 +527,22 @@
           </table>
         </div>
       </div>
+      <div class="card">
+        <h3 style="margin-top:0;">📝 Clinical notes: Therapybytes (and the two catches)</h3>
+        <p class="muted" style="margin-top:0;">
+          <a href="https://github.com/CaptainTeach123/Therapybytes" target="_blank" rel="noopener"><strong>Therapybytes</strong></a> is a free, single-file clinical note writer: guided prompts → SOAP, DAP, BIRP, GIRP or narrative, with a completeness check that flags undocumented risk, vague interventions and possible identifiers. It runs entirely in the browser — no backend, no analytics, no network requests, drafts in that browser's localStorage only.
+        </p>
+        <div class="warn-box" style="margin:10px 0;">
+          <strong>Catch 1 — it is built for US billing.</strong> Its CPT time codes, insurance and medical-necessity language do not apply in India. Use its <em>structure</em> (risk documented, intervention named, client response recorded, plan); ignore the codes.
+        </div>
+        <div class="warn-box" style="margin:10px 0;">
+          <strong>Catch 2 — it never sees your paper notebook.</strong> Whatever you type lives in that browser's storage on that device. So use it as a drafting scratchpad, print the finished note, and file it in the notebook — exactly the workflow you already have. Never type a client's name; use the code.
+        </div>
+        <p class="muted" style="margin:0;">
+          It is a documentation aid, not a diagnostic tool — its symptom prompts are paraphrased, not DSM criteria, and your judgement plus supervision govern what goes in a record. If you want, I can copy the useful half of it — the completeness checks — straight into this app so nothing leaves your device at all.
+        </p>
+      </div>
+
     </section>
 
     <!-- TAB 3: CONTENTOS 6-AGENT STUDIO -->
@@ -546,6 +563,24 @@
         <p class="muted" style="margin:8px 0 0;font-size:0.82rem;">
           The week batch runs itself every <strong>Wednesday and Saturday at 15:30 IST</strong> — half an hour before your window opens, so the ZIP is waiting. Seven carousels, seven reels, one captions file, one scheduling sitting. Sunday stays empty.
         </p>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+          <h3 style="margin:0 0 6px;">🚀 Real auto-publishing: Postiz, and what it actually costs</h3>
+          <p class="muted" style="margin-top:0;">
+            You were right that <a href="https://github.com/gitroomhq/postiz-app" target="_blank" rel="noopener"><strong>Postiz</strong></a> can publish and schedule to Instagram, YouTube and 30+ channels. It is genuine open source (AGPL-3.0) and it is the correct tool for that job. It also cannot live inside this page — here is the honest arithmetic.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Route</th><th>Cost</th><th>What you have to do</th></tr></thead>
+              <tbody>
+                <tr><td>Postiz self-hosted</td><td>Software free; a small VPS is roughly ₹400–900/month</td><td>Run Postgres + Redis (Temporal too, from v2.12), then create your own Meta and Google developer apps and pass their review — that approval can take weeks</td></tr>
+                <tr><td>Postiz Cloud</td><td>$29/month</td><td>Sign up, connect channels in minutes — their apps are already approved</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="muted" style="margin:8px 0 0;">
+            So: <strong>not ₹0</strong> either way, and not something this static page can absorb. What I did instead — every week batch now also writes <code>publish-plan.json</code>: date, language, caption, hashtags and the exact files for each day. If you ever stand up Postiz, that file is the input, and I will finish the bridge against your live instance. Until then the app schedules nothing and pretends to schedule nothing.
+          </p>
 
           <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
           <strong style="font-size:0.84rem;">Recent Topics Sent from This Device:</strong>
@@ -779,6 +814,35 @@
           </table>
         </div>
         <p class="muted" style="margin-bottom:0;"><strong>Honest limit:</strong> this log lives only on this device. If you lose the device or Brave clears site data, it's gone — export a vault if you need it for supervision.</p>
+      </div>
+    </section>
+
+    <!-- TAB: CALENDAR — sessions, milestones and content windows on one grid -->
+    <section id="tab-calendar" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h3 style="margin:0;" id="calTitle">Calendar</h3>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="shiftMonth(-1)">◀</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="shiftMonth(0)">Today</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="shiftMonth(1)">▶</button>
+          </div>
+        </div>
+        <p class="muted" style="margin:6px 0 10px;">
+          Everything that has a date: sessions with your 8 pro bono clients, dissertation milestones, task deadlines, and your Wed/Sat 16–20 content windows. Sunday stays empty.
+        </p>
+        <div id="calendarGrid"></div>
+        <div class="muted" style="margin-top:10px;font-size:0.8rem;">
+          <span class="pill">CL-001 · 10:00</span> session ·
+          <span class="pill pill-warn">🎓 milestone</span> dissertation ·
+          <span class="pill pill-ok">🎬 window</span> your Wed/Sat block ·
+          <span class="pill">📌 task</span> due
+        </div>
+      </div>
+
+      <div class="card" id="dayPanel">
+        <h3 style="margin-top:0;" id="dayPanelTitle">Pick a day</h3>
+        <div id="dayPanelBody" class="muted">Tap any date to see what is on it, and act on it without leaving this page.</div>
       </div>
     </section>
 
@@ -1237,7 +1301,7 @@ function save() {
 }
 
 function showTab(id, btnEl) {
-  ['hq', 'practice', 'studio', 'telos', 'safety', 'dissertation', 'doctor', 'install', 'settings'].forEach(t => {
+  ['hq', 'practice', 'calendar', 'studio', 'telos', 'safety', 'dissertation', 'doctor', 'install', 'settings'].forEach(t => {
     const el = document.getElementById('tab-' + t);
     if (el) el.classList.toggle('hidden', t !== id);
   });
@@ -1246,6 +1310,7 @@ function showTab(id, btnEl) {
   });
   if (id === 'doctor') runDoctor();
   if (id === 'safety') renderSafety();
+  if (id === 'calendar') renderCalendar();
   if (id === 'dissertation') renderDissertation();
   if (id === 'telos') renderTelos();
 }
@@ -2494,6 +2559,149 @@ function saveReschedule() {
 }
 
 /* ============================================================
+   CALENDAR
+   One grid for the three kinds of date she actually has: a session, a
+   dissertation milestone, a content window. Local only — nothing is sent.
+   ============================================================ */
+let calOffset = 0;         // months from the current month
+let calSelected = null;    // 'YYYY-MM-DD'
+
+function isoDay(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function shiftMonth(delta) {
+  if (delta === 0) { calOffset = 0; calSelected = todayISTDateStr(); }
+  else calOffset += delta;
+  renderCalendar();
+}
+
+// Everything that lands on a given day, from all three sources.
+function dayEvents(dayIso) {
+  const out = [];
+  (state.clients || []).forEach(c => {
+    if (c.time && String(c.time).slice(0, 10) === dayIso) {
+      const d = new Date(c.time);
+      const hhmm = isNaN(d.getTime()) ? '' : d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false });
+      out.push({
+        kind: 'session',
+        label: `${c.code} · ${hhmm}`,
+        detail: `${c.code} — ${c.outcome || 'scheduled'}${c.archived ? ' (archived)' : ''}`,
+        id: c.id
+      });
+    }
+  });
+  dissState().milestones.forEach(m => {
+    if (m.due === dayIso) {
+      out.push({ kind: 'milestone', label: `🎓 ${m.title}`, detail: m.title, done: m.done, id: m.id });
+    }
+  });
+  (state.tasks || []).forEach(t => {
+    if (t.due === dayIso && !t.done) out.push({ kind: 'task', label: `📌 ${t.title}`, detail: t.title, id: t.id });
+  });
+  const dow = new Date(dayIso + 'T12:00:00').getDay();
+  if (dow === 3 || dow === 6) {
+    out.push({ kind: 'window', label: '🎬 16–20 content window', detail: dow === 3 ? 'Wednesday batch window' : 'Saturday batch window — record the face reel and long-form here' });
+  }
+  return out;
+}
+
+function renderCalendar() {
+  const base = new Date();
+  const month = new Date(base.getFullYear(), base.getMonth() + calOffset, 1);
+  const monthName = month.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+  document.getElementById('calTitle').textContent = `📅 ${monthName}`;
+
+  const firstDow = (month.getDay() + 6) % 7;          // Monday-first grid
+  const daysInMonth = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+  const todayIso = todayISTDateStr();
+
+  const cells = [];
+  for (let i = 0; i < firstDow; i++) cells.push(null);
+  for (let d = 1; d <= daysInMonth; d++) {
+    cells.push(isoDay(new Date(month.getFullYear(), month.getMonth(), d)));
+  }
+  while (cells.length % 7 !== 0) cells.push(null);
+
+  let html = '<div class="table-wrap"><table><thead><tr>';
+  ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].forEach(d => { html += `<th style="text-align:center;font-size:0.78rem;">${d}</th>`; });
+  html += '</tr></thead><tbody>';
+
+  for (let i = 0; i < cells.length; i += 7) {
+    html += '<tr>';
+    for (let j = 0; j < 7; j++) {
+      const day = cells[i + j];
+      if (!day) { html += '<td style="background:transparent;"></td>'; continue; }
+      const evts = dayEvents(day);
+      const dnum = Number(day.slice(8, 10));
+      const isSunday = j === 6;
+      const isToday = day === todayIso;
+      const bg = isToday ? 'background:#eef4f0;' : isSunday ? 'background:#faf9f6;' : '';
+      const chips = evts.slice(0, 3).map(e => {
+        const cls = e.kind === 'session' ? 'pill'
+          : e.kind === 'milestone' ? 'pill pill-warn'
+          : e.kind === 'window' ? 'pill pill-ok'
+          : e.kind === 'task' ? 'pill' : 'pill';
+        const text = e.kind === 'session' ? e.label : e.kind === 'milestone' ? '🎓 milestone' : e.kind === 'window' ? '🎬 window' : '📌 task';
+        return `<span class="${cls}" style="font-size:0.66rem;display:block;margin:1px 0;">${esc(text)}</span>`;
+      }).join('');
+      const more = evts.length > 3 ? `<span class="muted" style="font-size:0.62rem;">+${evts.length - 3}</span>` : '';
+      html += `<td onclick="selectDay('${day}')" style="cursor:pointer;vertical-align:top;${bg}border:1px solid var(--border);padding:4px;min-width:78px;">
+        <div style="font-weight:${isToday ? '700' : '500'};font-size:0.8rem;">${dnum}${isToday ? ' · today' : ''}</div>
+        ${isSunday ? '<div class="muted" style="font-size:0.62rem;">off</div>' : chips}
+        ${more}
+      </td>`;
+    }
+    html += '</tr>';
+  }
+  html += '</tbody></table></div>';
+  document.getElementById('calendarGrid').innerHTML = html;
+
+  if (calSelected) selectDay(calSelected, true);
+}
+
+function selectDay(dayIso, silent) {
+  calSelected = dayIso;
+  const d = new Date(dayIso + 'T12:00:00');
+  const pretty = d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  document.getElementById('dayPanelTitle').textContent = pretty;
+
+  const evts = dayEvents(dayIso);
+  const body = document.getElementById('dayPanelBody');
+  if (!evts.length) {
+    body.innerHTML = `<p class="muted" style="margin:0;">Nothing on this day.${d.getDay() === 0 ? ' It is a Sunday — that is the point.' : ''}</p>`;
+    return;
+  }
+
+  body.innerHTML = evts.map(e => {
+    if (e.kind === 'session') {
+      const c = state.clients.find(x => x.id === e.id) || {};
+      const consent = c.consentPolicy && c.consentRemind;
+      const wa = consent && cleanPhone(c.phone)
+        ? `<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/${cleanPhone(c.phone)}?text=${encodeURIComponent(`Hi ${c.name || 'there'}, confirming our session on ${pretty} (IST). (Logistics only — for 24/7 support in India, Tele-MANAS 14416.)`)}" onclick="markReminderSent(${Number(c.id)})">📲 Remind</a>`
+        : '<span class="pill pill-warn">WhatsApp needs consent</span>';
+      return `<div class="inbox-item" style="font-size:0.87rem;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span><strong>${esc(c.code)}</strong> — session at ${esc(e.label.split('· ')[1] || '')} · ${esc(c.outcome || 'scheduled')}</span>
+        <span>${wa}<button type="button" class="btn btn-outline btn-sm" onclick="openReschedule(${Number(c.id)})">📅 Reschedule</button></span>
+      </div>`;
+    }
+    if (e.kind === 'milestone') {
+      return `<div class="inbox-item" style="font-size:0.87rem;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span>🎓 <strong>${esc(e.detail)}</strong> ${e.done ? '<span class="pill pill-ok">done</span>' : ''}</span>
+        <span><button type="button" class="btn btn-outline btn-sm" onclick="toggleMilestone('${esc(e.id)}')">${e.done ? 'Untick' : '✓ Tick'}</button></span>
+      </div>`;
+    }
+    if (e.kind === 'task') {
+      return `<div class="inbox-item" style="font-size:0.87rem;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span>📌 ${esc(e.detail)}</span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="completeTask(${Number(e.id)})">✓ Done</button>
+      </div>`;
+    }
+    return `<div class="inbox-item" style="font-size:0.87rem;">🎬 <strong>${esc(e.detail)}</strong> — the batch runs at 15:30 IST, half an hour before this window.</div>`;
+  }).join('');
+}
+
+/* ============================================================
    DISSERTATION BOARD
    The only deadline here with real consequences. It is allowed to win.
    ============================================================ */
@@ -3504,6 +3712,7 @@ function render() {
   applyBillingMode();
   if (document.getElementById('tab-safety') && !document.getElementById('tab-safety').classList.contains('hidden')) renderSafety();
   if (document.getElementById('tab-dissertation') && !document.getElementById('tab-dissertation').classList.contains('hidden')) renderDissertation();
+  if (document.getElementById('tab-calendar') && !document.getElementById('tab-calendar').classList.contains('hidden')) renderCalendar();
   renderLedger();
   renderSlots();
 

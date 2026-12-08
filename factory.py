@@ -1206,6 +1206,40 @@ def batch_main() -> None:
         "- Sunday is left empty on purpose — you said you don't want to work Sundays.",
         "- If the week collapses, post the carousels and skip the reels. Carousels survive a bad week; a missed reel costs nothing.",
     ]
+    # A portable hand-off file. Nothing here posts anything: it exists so that a
+    # real scheduler (Postiz, Buffer, whatever she chooses later) can be fed
+    # without her retyping captions.
+    plan = []
+    start_day = dt.date.today() + dt.timedelta(days=1)
+    for item in built:
+        publish_at = dt.datetime.combine(
+            start_day + dt.timedelta(days=item["n"] - 1), dt.time(11, 0)
+        )
+        plan.append(
+            {
+                "day": item["n"],
+                "publish_at_ist": publish_at.strftime("%Y-%m-%dT%H:%M:00+05:30"),
+                "language": item["lang"],
+                "topic": item["topic"],
+                "caption": item["pack"].get("caption", ""),
+                "hashtags": item["pack"].get("hashtags", []),
+                "files": {
+                    "carousel": sorted(p.name for p in (root / f"day-{item['n']:02d}").glob("slide_*.png")),
+                    "reel": "reel_ready.mp4",
+                    "folder": f"day-{item['n']:02d}/",
+                },
+                "channels": ["instagram", "youtube"],
+                "status": "needs_review",
+                "disclosure": DISCLOSURE,
+                "placeholder": bool(item["pack"].get("is_template")),
+            }
+        )
+    (root / "publish-plan.json").write_text(
+        json.dumps({"generated_at": dt.datetime.now(dt.timezone.utc).isoformat(), "posts": plan},
+                   indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
     (root / "POSTING_CHECKLIST.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     (root / "captions.txt").write_text("\n".join(cap_lines), encoding="utf-8")
     print(f"Wrote {root/'POSTING_CHECKLIST.md'} and {root/'captions.txt'}")
