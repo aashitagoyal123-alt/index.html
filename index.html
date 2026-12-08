@@ -189,8 +189,9 @@
       <strong>Who is writing this:</strong> Aashita Goyal, <strong>Trainee Counselling Psychologist</strong> in a supervised Masters programme in India. Trainee status is stated on every post. Content here is educational — it is not therapy, not assessment, and not a diagnosis.
     </p>
     <a id="pubIntakeBtn" class="btn btn-wa" style="width:100%;text-align:center;margin-bottom:10px;" target="_blank" rel="noopener" href="#">
-      💬 Request a Consultation on WhatsApp
+      💬 Ask about a session on WhatsApp
     </a>
+    <p id="pubIntakeNote" class="muted" style="margin:-4px 0 10px;"></p>
     <a id="pubResourceBtn" class="btn btn-outline" style="width:100%;text-align:center;" target="_blank" rel="noopener" href="#">
       📥 Free Psychoeducational Reflection Sheets
     </a>
@@ -2606,13 +2607,28 @@ function render() {
     document.getElementById('therapistAppView').classList.add('hidden');
     document.getElementById('clientPortalView').classList.remove('hidden');
 
-    const waNumber = cleanPhone(params.get('wa') || state.settings.phone || '919876543210');
+    // No placeholder numbers on a public page: if no number is saved, the
+    // button must say so instead of linking a stranger's WhatsApp.
+    const waNumber = cleanPhone(params.get('wa') || state.settings.phone || '');
     const practiceTitle = params.get('title') || state.settings.practiceName || DEFAULT_STATE.settings.practiceName;
     const resUrl = params.get('res') || state.settings.resourceUrl || '';
 
     document.getElementById('pubPracticeName').textContent = practiceTitle;
-    document.getElementById('pubIntakeBtn').href =
-      `https://wa.me/${waNumber}?text=${encodeURIComponent('Hi, I would like to inquire about 1:1 therapy availability. (I understand this WhatsApp is for scheduling only and is not a 24/7 crisis line; emergency support in India is Tele-MANAS 14416).')}`;
+    const intakeBtn = document.getElementById('pubIntakeBtn');
+    if (waNumber) {
+      intakeBtn.href = `https://wa.me/${waNumber}?text=${encodeURIComponent('Hi, I would like to ask about a session. (I understand this WhatsApp is for scheduling only and is not a 24/7 crisis line; emergency support in India is Tele-MANAS 14416).')}`;
+      intakeBtn.classList.remove('hidden');
+      intakeBtn.textContent = '💬 Ask about a session on WhatsApp';
+    } else {
+      intakeBtn.removeAttribute('href');
+      intakeBtn.classList.add('hidden');
+    }
+    const intakeNote = document.getElementById('pubIntakeNote');
+    if (intakeNote) {
+      intakeNote.textContent = waNumber
+        ? ''
+        : 'WhatsApp link is off until a number is saved in the app’s Settings — this page will never show a placeholder number.';
+    }
 
     const social = state.settings.social || {};
     const socialDefs = [
