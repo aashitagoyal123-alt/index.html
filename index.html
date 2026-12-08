@@ -435,6 +435,47 @@
       </div>
 
       <div class="card">
+        <h3>🔁 Recurring Slot → Drafts (confirm-first)</h3>
+        <p class="muted" style="margin-top:0;">
+          Pick a client you already have and a weekly slot. The app proposes the next few dates as <strong>drafts</strong> — they are <em>not</em> appointments, not in your client tracker, and not visible to anyone until you confirm each one. Recurring sessions are a pattern, not a promise, and a therapist should never have their calendar quietly filled with claims they didn't make.
+        </p>
+
+        <div class="task-form-grid" style="grid-template-columns:1.4fr 1fr 1fr 0.8fr auto;">
+          <div>
+            <label class="field-label" for="slotSource">Client (inherits code, phone, fee &amp; consents)</label>
+            <select id="slotSource" onchange="renderSlots()"></select>
+          </div>
+          <div>
+            <label class="field-label" for="slotDow">Weekday</label>
+            <select id="slotDow">
+              <option value="1">Monday</option>
+              <option value="2">Tuesday</option>
+              <option value="3" selected>Wednesday</option>
+              <option value="4">Thursday</option>
+              <option value="5">Friday</option>
+              <option value="6">Saturday</option>
+              <option value="0">Sunday</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="slotTime">Time (IST, as you keep it)</label>
+            <input id="slotTime" type="time" value="18:00" />
+          </div>
+          <div>
+            <label class="field-label" for="slotCount">How many</label>
+            <input id="slotCount" type="number" min="1" max="12" value="4" />
+          </div>
+          <div>
+            <label class="field-label">&nbsp;</label>
+            <button type="button" class="btn" onclick="generateSlotDrafts()">＋ Draft them</button>
+          </div>
+        </div>
+
+        <div id="slotSummary" class="muted" style="margin:10px 0;"></div>
+        <div id="draftList"></div>
+      </div>
+
+      <div class="card">
         <h3>🕰️ Waitlist &amp; Slot-Offer (uses Consent #4 you already collect)</h3>
         <p class="muted" style="margin-top:0;">
           People who asked to be told when a slot opens. Adding someone here does <strong>not</strong> give you permission to message them — the 1-tap link only appears after Consent #4 is ticked. Nothing is auto-sent.
@@ -797,6 +838,7 @@ const DEFAULT_STATE = {
   dispatches: [],
   waitlist: [],
   ledger: [],
+  drafts: [],
   telos: {
     mission: '',
     season: '',
@@ -861,6 +903,7 @@ function loadState() {
       dispatches: Array.isArray(parsed.dispatches) ? parsed.dispatches : [],
       waitlist: Array.isArray(parsed.waitlist) ? parsed.waitlist : [],
       ledger: Array.isArray(parsed.ledger) ? parsed.ledger : [],
+      drafts: Array.isArray(parsed.drafts) ? parsed.drafts : [],
       telos: { ...DEFAULT_STATE.telos, ...(parsed.telos || {}) },
       reviews: Array.isArray(parsed.reviews) ? parsed.reviews : [],
       meta: { ...DEFAULT_STATE.meta, ...(parsed.meta || {}) },
@@ -1277,6 +1320,7 @@ async function importEncryptedVault(ev) {
       dispatches: Array.isArray(restored.dispatches) ? restored.dispatches : [],
       waitlist: Array.isArray(restored.waitlist) ? restored.waitlist : [],
       ledger: Array.isArray(restored.ledger) ? restored.ledger : [],
+      drafts: Array.isArray(restored.drafts) ? restored.drafts : [],
       telos: { ...DEFAULT_STATE.telos, ...(restored.telos || {}) },
       reviews: Array.isArray(restored.reviews) ? restored.reviews : [],
       meta: { ...DEFAULT_STATE.meta, ...(restored.meta || {}) },
@@ -1309,6 +1353,10 @@ function exportAllToAnytype() {
   state.tasks.filter(t => !t.done).forEach(t => {
     md += `- [ ] [P${t.priority}] ${t.title} (${t.dept}) — Due: ${t.due}\n`;
   });
+  if (draftCount()) {
+    md += `\n## 🔁 Wait — ${draftCount()} recurring proposal(s) are NOT booked\n`;
+    state.drafts.slice(0, 12).forEach(d => { md += `- ${d.code} · ${String(d.time).replace('T', ' ')} · proposal only\n`; });
+  }
   md += `\n## 📒 Month Ledger (what actually happened)\n`;
   const lmonth = currentIstMonth();
   const lrows = state.clients.filter(c => String(c.time || '').slice(0, 7) === lmonth);
@@ -1337,6 +1385,206 @@ function exportBackupJson() {
   a.download = `onewell-backup-${todayISTDateStr()}.json`;
   a.click();
   state.meta.lastBackupAt = new Date().toISOString();
+  save();
+}
+
+/* ============================================================
+   RECURRING SLOTS -> CONFIRM-FIRST DRAFTS
+   Drafts are proposals in their own list. They never enter the client
+   tracker until a human confirms that specific date.
+   ============================================================ */
+function toLocalInput(dt) {
+  const d = new Date(dt.getTime() - dt.getTimezoneOffset() * 60000);
+  return d.toISOString().slice(0, 16);
+}
+
+function nextOccurrences(dow, hhmm, count, fromDate) {
+  const parts = String(hhmm || '18:00').split(':').map(Number);
+  const hh = isNaN(parts[0]) ? 18 : parts[0];
+  const mm = isNaN(parts[1]) ? 0 : parts[1];
+  const dowNum = Number(dow);
+  const out = [];
+  let d = new Date(fromDate || Date.now());
+  d.setHours(hh, mm, 0, 0);
+  if (d.getTime() <= Date.now()) d = new Date(d.getTime() + 86400000);
+  let guard = 0;
+  while (out.length < count && guard < 400) {
+    if (d.getDay() === dowNum) {
+      out.push(new Date(d.getTime()));
+      d = new Date(d.getTime() + 7 * 86400000);
+    } else {
+      d = new Date(d.getTime() + 86400000);
+    }
+    guard++;
+  }
+  return out;
+}
+
+function draftCount() {
+  return (state.drafts || []).length;
+}
+
+function renderSlots() {
+  const sel = document.getElementById('slotSource');
+  if (!sel) return;
+  const live = state.clients.filter(c => !c.archived);
+  const keep = sel.value;
+  sel.innerHTML = live.length
+    ? live.map(c => `<option value="${Number(c.id)}">${esc(c.code)}${c.name ? ' · ' + esc(c.name) : ''}${c.consentPolicy ? '' : ' (no signed policy consent)'}</option>`).join('')
+    : '<option value="">— add a client record first —</option>';
+  if (keep && live.some(c => String(c.id) === String(keep))) sel.value = keep;
+
+  document.getElementById('slotSummary').innerHTML = draftCount()
+    ? `📝 <strong>${draftCount()}</strong> proposal(s) waiting. None of them is an appointment yet.`
+    : 'No proposals waiting. Drafts appear here only when you press “Draft them”.';
+
+  const wrap = document.getElementById('draftList');
+  if (!draftCount()) {
+    wrap.innerHTML = '';
+    return;
+  }
+
+  const sorted = [...state.drafts].sort((a, b) => String(a.time).localeCompare(String(b.time)));
+  wrap.innerHTML = `
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px;">
+      <button type="button" class="btn btn-outline btn-sm" onclick="confirmAllDrafts()">✅ Confirm all (${sorted.length})</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="discardAllDrafts()">🗑️ Discard all</button>
+    </div>` + sorted.map(dr => {
+    const src = state.clients.find(c => String(c.id) === String(dr.sourceId));
+    const consentNow = src ? Boolean(src.consentPolicy) : Boolean(dr.consentPolicy);
+    const waNow = src ? Boolean(src.consentPolicy && src.consentRemind) : Boolean(dr.consentRemind);
+    const when = isNaN(new Date(dr.time).getTime()) ? dr.time : new Date(dr.time).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const clash = state.clients.some(c => !c.archived && c.code === dr.code && c.time === dr.time);
+    return `<div class="inbox-item">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap;">
+        <strong>${esc(dr.code)} · ${esc(when)}</strong>
+        <span class="pill pill-warn">Proposal</span>
+      </div>
+      <div class="muted" style="margin:4px 0 8px;">
+        ₹${esc(Number(dr.fee || 0))} ·
+        ${consentNow ? 'policy consent on file' : 'NO signed policy consent'} ·
+        ${waNow ? 'WhatsApp opt-in on file' : 'WhatsApp will be locked'}
+        ${clash ? ' · <strong style="color:var(--urgent)">already a session at this exact time</strong>' : ''}
+        ${src ? '' : ' · source client was deleted (uses the consents it had)'}
+      </div>
+      <input type="datetime-local" id="draftTime-${esc(dr.id)}" value="${esc(String(dr.time).slice(0, 16))}" style="max-width:230px;display:inline-block;" />
+      <button type="button" class="btn btn-outline btn-sm" onclick="editDraftTime('${esc(dr.id)}')">🕒 Use that time</button>
+      <button type="button" class="btn btn-sm" onclick="confirmDraft('${esc(dr.id)}')">✅ Confirm this date</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="discardDraft('${esc(dr.id)}')">✕ Discard</button>
+    </div>`;
+  }).join('');
+}
+
+function generateSlotDrafts() {
+  const sel = document.getElementById('slotSource');
+  const sourceId = sel ? sel.value : '';
+  const src = state.clients.find(c => String(c.id) === String(sourceId));
+  if (!src) return alert('Add a client record first — drafts copy a real client’s code, phone, fee and consents, so nothing is invented.');
+
+  const dow = Number(document.getElementById('slotDow').value);
+  const time = document.getElementById('slotTime').value || '18:00';
+  const count = Math.max(1, Math.min(12, Number(document.getElementById('slotCount').value || 4)));
+
+  const times = nextOccurrences(dow, time, count);
+  let added = 0;
+  let skipped = 0;
+  times.forEach(dt => {
+    const local = toLocalInput(dt);
+    const clashClient = state.clients.some(c => !c.archived && c.code === src.code && c.time === local);
+    const clashDraft = state.drafts.some(d => d.code === src.code && d.time === local);
+    if (clashClient || clashDraft) { skipped++; return; }
+    state.drafts.push({
+      id: 'DR-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+      sourceId: src.id,
+      code: src.code,
+      name: src.name || '',
+      phone: src.phone || '',
+      fee: Number(src.fee || 0),
+      time: local,
+      consentPolicy: Boolean(src.consentPolicy),
+      consentRemind: Boolean(src.consentRemind),
+      consentAi: Boolean(src.consentAi),
+      consentWaitlist: Boolean(src.consentWaitlist),
+      createdAt: new Date().toISOString()
+    });
+    added++;
+  });
+
+  logLedger(src.code, 'draft-generated', { note: added + ' proposal(s) for ' + ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][dow] + ' ' + time });
+  save();
+  toast(added
+    ? `${added} proposal(s) drafted${skipped ? ', ' + skipped + ' skipped as duplicates' : ''}. Nothing is booked — confirm each date you actually agreed to.`
+    : 'Nothing new to draft — those dates already exist as sessions or proposals.', 6500);
+}
+
+function editDraftTime(id) {
+  const dr = state.drafts.find(d => String(d.id) === String(id));
+  if (!dr) return;
+  const el = document.getElementById('draftTime-' + id);
+  if (!el || !el.value) return;
+  dr.time = el.value.slice(0, 16);
+  save();
+  toast('Proposal time updated. Still just a proposal.');
+}
+
+function confirmDraft(id, silent) {
+  const idx = state.drafts.findIndex(d => String(d.id) === String(id));
+  if (idx < 0) return false;
+  const dr = state.drafts[idx];
+  const src = state.clients.find(c => String(c.id) === String(dr.sourceId));
+
+  if (state.clients.some(c => !c.archived && c.code === dr.code && c.time === dr.time)) {
+    if (!silent) alert('There is already a session for this client at this exact time. Nothing was added.');
+    return false;
+  }
+
+  state.clients.push({
+    id: Date.now() + Math.floor(Math.random() * 900),
+    code: dr.code,
+    name: src ? src.name : dr.name,
+    phone: src ? src.phone : dr.phone,
+    time: dr.time,
+    fee: Number(dr.fee || 0),
+    feeCharged: Number(dr.fee || 0),
+    status: 'Draft',
+    outcome: 'scheduled',
+    consentPolicy: src ? Boolean(src.consentPolicy) : Boolean(dr.consentPolicy),
+    consentRemind: src ? Boolean(src.consentRemind) : Boolean(dr.consentRemind),
+    consentAi: src ? Boolean(src.consentAi) : Boolean(dr.consentAi),
+    consentWaitlist: src ? Boolean(src.consentWaitlist) : Boolean(dr.consentWaitlist),
+    fromDraft: true
+  });
+  state.drafts.splice(idx, 1);
+  logLedger(dr.code, 'draft-confirmed', { fee: Number(dr.fee || 0), note: 'became a session at ' + String(dr.time).replace('T', ' ') });
+  save();
+  if (!silent) toast(`${dr.code} confirmed for ${new Date(dr.time).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })} — now in your client tracker.`);
+  return true;
+}
+
+function discardDraft(id) {
+  const dr = state.drafts.find(d => String(d.id) === String(id));
+  if (!dr) return;
+  state.drafts = state.drafts.filter(d => String(d.id) !== String(id));
+  logLedger(dr.code, 'draft-discarded', { note: 'proposal for ' + String(dr.time).replace('T', ' ') });
+  save();
+}
+
+function confirmAllDrafts() {
+  const n = draftCount();
+  if (!n) return;
+  if (!confirm(`Confirm all ${n} proposals as real sessions?\n\nOnly do this if you actually agreed to every one of these dates with the client. Confirming is you making an appointment — the app has not asked anyone.`)) return;
+  const ids = state.drafts.map(d => d.id);
+  let ok = 0;
+  ids.forEach(id => { if (confirmDraft(id, true)) ok++; });
+  save();
+  toast(`${ok} session(s) confirmed. The rest were skipped because that exact date already existed.`);
+}
+
+function discardAllDrafts() {
+  const n = draftCount();
+  if (!n) return;
+  if (!confirm(`Discard all ${n} proposals? This only removes the proposals, not any real session.`)) return;
+  state.drafts.slice().forEach(d => discardDraft(d.id));
   save();
 }
 
@@ -1463,7 +1711,9 @@ function renderLedger() {
     'cancelled-late': 'Cancelled late', 'cancelled-in-time': 'Cancelled in time',
     'moved': 'Moved to new time', 'paid': 'Marked paid', 'invoiced': 'Invoice sent',
     'status-reset': 'Status reset to draft', 'archived': 'Archived', 'deleted': 'Deleted from tracker',
-    'restored': 'Restored', 'policy': 'Policy changed', 'fee-adjusted': 'Fee adjusted'
+    'restored': 'Restored', 'policy': 'Policy changed', 'fee-adjusted': 'Fee adjusted',
+    'draft-generated': 'Proposals drafted (not booked)', 'draft-confirmed': 'Proposal confirmed as session',
+    'draft-discarded': 'Proposal discarded'
   };
   document.getElementById('ledgerTableBody').innerHTML = state.ledger.slice(0, 25).map(e => {
     const when = new Date(e.at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
@@ -2165,7 +2415,15 @@ async function runDoctor() {
       : 'Nothing is sitting unpaid past 30 days.',
     stale.length ? 'This is a nudge, not an instruction — some clients pay late for good reasons. Only you decide whether to chase it.' : '');
 
-  // 20. Crisis boundary on the public page
+  // 20. Waiting recurring proposals
+  const pendingDrafts = draftCount();
+  push('Recurring proposals waiting', pendingDrafts ? 'warn' : 'ok',
+    pendingDrafts
+      ? `${pendingDrafts} drafted date(s) not yet confirmed. They are proposals, not appointments, so they are absent from your tracker and your money.`
+      : 'No unconfirmed proposals — nothing is sitting half-agreed.',
+    pendingDrafts ? '🛋️ Practice → Recurring Slot → confirm only the dates you actually agreed with the client, or discard the rest.' : '');
+
+  // 21. Crisis boundary on the public page
   push('Tele-MANAS 14416 on public page', 'ok', 'Shown on the client bio view (?mode=client) and inside WhatsApp reminder drafts.',
     '');
 
@@ -2252,6 +2510,7 @@ function render() {
   let todayHtml = '';
 
   renderLedger();
+  renderSlots();
 
   const visibleClients = state.clients.filter(c => !c.archived);
   document.getElementById('clientTableBody').innerHTML = visibleClients.map(c => {
