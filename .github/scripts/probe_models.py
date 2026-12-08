@@ -18,22 +18,39 @@ ENDPOINTS = [
 
 
 def check_gemini() -> None:
-    """Is the Gemini endpoint even reachable? A dummy key returning 400 means yes."""
+    """Try each model id until one answers. Google retires ids without notice."""
     key = os.environ.get("GEMINI_API_KEY", "").strip()
-    body = json.dumps({"contents": [{"parts": [{"text": "hi"}]}]}).encode()
-    url = (
-        "https://generativelanguage.googleapis.com/v1beta/models/"
-        f"gemini-1.5-flash:generateContent?key={key or 'DUMMY_KEY_PROBE'}"
-    )
-    req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=30) as res:
-            print(f"Gemini: HTTP {res.status} · key is real and working")
-    except urllib.error.HTTPError as exc:
-        state = "real key, request rejected" if key else "no key set yet"
-        print(f"Gemini: reachable · HTTP {exc.code} ({state})")
-    except Exception as exc:  # noqa: BLE001
-        print(f"Gemini: NOT reachable from this runner · {type(exc).__name__}: {exc}")
+    models = [
+        m.strip()
+        for m in os.environ.get(
+            "GEMINI_MODELS", "gemini-2.5-flash,gemini-2.0-flash,gemini-flash-latest,gemini-1.5-flash"
+        ).split(",")
+        if m.strip()
+    ]
+    body = json.dumps({"contents": [{"parts": [{"text": "Reply with the single word: ready"}]}]}).encode()
+    seen = []
+    for model in models:
+        url = (
+            "https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{model}:generateContent?key={key or 'DUMMY_KEY_PROBE'}"
+        )
+        req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as res:
+                res.read()
+                print(f"Gemini: OK · {model} · HTTP {res.status} · key is real and working")
+                return
+        except urllib.error.HTTPError as exc:
+            detail = exc.read()[:160].decode("utf-8", "replace").replace("\n", " ")
+            seen.append(f"{model}=HTTP{exc.code}")
+            if exc.code == 429:
+                print(f"Gemini: key works but is rate-limited right now (429) on {model}. Retry later.")
+                return
+        except Exception as exc:  # noqa: BLE001
+            print(f"Gemini: NOT reachable from this runner · {type(exc).__name__}: {exc}")
+            return
+    state = "key set, every model id rejected" if key else "no key set yet"
+    print(f"Gemini: {state} · {' '.join(seen)}")
 
 
 def main() -> None:

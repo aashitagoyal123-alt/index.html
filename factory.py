@@ -488,11 +488,17 @@ def call_github_models(topic: str, token: str, lang: Optional[str] = None) -> Di
     raise RuntimeError(f"GitHub Models unavailable: {last_err}")
 
 
+# Google retires Gemini model ids without warning. Try a ladder instead of one.
+GEMINI_MODELS = [
+    m.strip()
+    for m in os.environ.get(
+        "GEMINI_MODELS", "gemini-2.5-flash,gemini-2.0-flash,gemini-flash-latest,gemini-1.5-flash"
+    ).split(",")
+    if m.strip()
+]
+
+
 def call_gemini_fallback(topic: str, api_key: str, lang: Optional[str] = None) -> Dict[str, Any]:
-    url = (
-        "https://generativelanguage.googleapis.com/v1beta/models/"
-        f"gemini-2.0-flash:generateContent?key={api_key}"
-    )
     payload = {
         "contents": [
             {
@@ -505,11 +511,22 @@ def call_gemini_fallback(topic: str, api_key: str, lang: Optional[str] = None) -
         ],
         "generationConfig": {"temperature": 0.6, "responseMimeType": "application/json"},
     }
-    res = _http_post_json(url, payload, headers={})
-    raw_content = res["candidates"][0]["content"]["parts"][0]["text"]
-    parsed = parse_json_safely(raw_content)
-    parsed["generation_mode"] = "gemini_free_fallback"
-    return parsed
+    last_err: Optional[Exception] = None
+    for model in GEMINI_MODELS:
+        url = (
+            "https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{model}:generateContent?key={api_key}"
+        )
+        try:
+            res = _http_post_json(url, payload, headers={})
+            raw_content = res["candidates"][0]["content"]["parts"][0]["text"]
+            parsed = parse_json_safely(raw_content)
+            parsed["generation_mode"] = f"gemini ({model})"
+            return parsed
+        except Exception as exc:  # noqa: BLE001
+            last_err = exc
+            print(f"  ! Gemini {model} failed: {exc}")
+    raise RuntimeError(f"Gemini unavailable: {last_err}")
 
 
 def generate_content_pack(topic: str, lang: Optional[str] = None) -> Dict[str, Any]:
