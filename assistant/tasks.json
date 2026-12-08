@@ -1,0 +1,20 @@
+{
+  "_note": "Public-safe assistant state. Tasks, deadlines and reminders only. NEVER client names, codes, phone numbers or clinical notes — this file is public in the repo.",
+  "tasks": [
+    {
+      "id": "t1",
+      "text": "Set a vault password and export the encrypted vault once",
+      "due": "2026-12-09",
+      "done": false,
+      "created": "2026-12-08T16:00:00Z"
+    },
+    {
+      "id": "t2",
+      "text": "Replace the dissertation dates with my department's real ones",
+      "due": "2026-12-12",
+      "done": false,
+      "created": "2026-12-08T16:00:00Z"
+    }
+  ],
+  "inbox": []
+}
