@@ -3,8 +3,9 @@
 Short answer to "instead of building my own AI, can I just do this?" — **yes.** Most of
 what I built is convenience. Three things are not, and all three fit in your phone:
 
-1. **The rules in front of whatever AI you use.** `brief.md`. Paste it once per
-   conversation. That single block is the entire difference between generic advice and
+1. **The rules in front of whatever AI you use.** `brief.md` is the content-only version;
+   `ai/ROUTER.md` is the full one (content + admin + dissertation + build). Paste one
+   once per conversation. That single block is the entire difference between generic advice and
    content that sounds like you and survives a supervisor's reading.
 2. **The crisis card.** `safety-card.md`. Print it. That is the part that cannot wait for
    a workflow to run.
