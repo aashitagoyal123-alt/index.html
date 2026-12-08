@@ -1220,6 +1220,8 @@ def batch_main() -> None:
         "# This week's batch",
         "",
         f"Built {dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')} · {len(built)} day(s) · handle {HANDLE}",
+        f"AI mode: **{', '.join(sorted({str(i['pack'].get('generation_mode', '?')) for i in built}))}**",
+        "",
         f"Disclosure carried on every asset: **{DISCLOSURE}**",
         "",
     ]
@@ -1302,8 +1304,51 @@ def batch_main() -> None:
     print(f"Wrote {root/'POSTING_CHECKLIST.md'} and {root/'captions.txt'}")
 
 
+def render_from_pack(pack_path: Path) -> None:
+    """Render a pack that was written elsewhere (e.g. by Hermes on her laptop).
+
+    The text is the author's; this only draws the slides and encodes the reel.
+    The pack still passes through enforce_ethics_and_schema, so a hand-written
+    pack cannot skip the disclosure or the crisis line.
+    """
+    raw = json.loads(pack_path.read_text(encoding="utf-8"))
+    topic = str(raw.get("topic", "")).strip() or "Untitled pack"
+    safe_topic = assert_public_topic_only(topic)
+    pack = enforce_ethics_and_schema(raw, safe_topic)
+    # A hand-written pack is not a template, even if the ethics pass rewrote a
+    # field. Say so, so the "do not post" banner does not fire on real work.
+    prior = str(pack.get("generation_mode") or "")
+    pack["generation_mode"] = "hand-written (from-pack)" + (f" · {prior}" if prior else "")
+    pack.pop("is_template", None)
+
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    print(f"[from-pack] {safe_topic}")
+    slide_paths = render_carousel_slides(pack, OUT_DIR, HANDLE)
+    bg_path = render_reel_background(pack, OUT_DIR, HANDLE)
+    mp3_path, srt_path, vtt_path, audio_mode = generate_voiceover_and_captions(pack, OUT_DIR)
+    mp4_path = render_reel_mp4(bg_path, mp3_path, srt_path, OUT_DIR)
+    pack["audio_mode"] = audio_mode
+    pack["artifacts"] = {
+        "slides": [p.name for p in slide_paths],
+        "reel_background": bg_path.name,
+        "voiceover": mp3_path.name,
+        "captions_vtt": vtt_path.name,
+        "captions_srt": srt_path.name,
+        "reel_video": mp4_path.name if mp4_path else None,
+    }
+    (OUT_DIR / "content.json").write_text(
+        json.dumps(pack, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    write_post_copy(pack, OUT_DIR, HANDLE, audio_mode)
+    print(f"Rendered {len(slide_paths)} slides into {OUT_DIR.resolve()}")
+
+
 if __name__ == "__main__":
-    if os.environ.get("BATCH_MODE", "").lower() in ("week", "1", "true") or "--week" in sys.argv:
+    if "--from-pack" in sys.argv:
+        idx = sys.argv.index("--from-pack")
+        payload_path = Path(sys.argv[idx + 1]) if len(sys.argv) > idx + 1 else Path("pack.json")
+        render_from_pack(payload_path)
+    elif os.environ.get("BATCH_MODE", "").lower() in ("week", "1", "true") or "--week" in sys.argv:
         batch_main()
     else:
         main()

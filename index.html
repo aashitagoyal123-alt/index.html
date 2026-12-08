@@ -972,6 +972,25 @@
 
     <!-- TAB 6: INSTALL ON PHONE & LAPTOP + ENCRYPTED SYNC -->
     <section id="tab-install" class="hidden">
+      <div class="card" style="border:2px solid var(--accent);">
+        <h3 style="margin-top:0;">🔁 Syncthing — the sync you actually asked for</h3>
+        <p class="muted" style="margin-top:0;">
+          Free, peer-to-peer, no account, no cloud: your laptop and phone talk directly. Nothing about your clients passes through anyone else's server. This replaces the "carry a file by WhatsApp" habit.
+        </p>
+        <ol class="muted" style="margin:8px 0;padding-left:20px;line-height:1.7;">
+          <li><strong>Laptop (Linux):</strong> install <code>syncthing</code>, open <code>http://127.0.0.1:8384</code>.</li>
+          <li><strong>Phone:</strong> install <strong>Syncthing</strong> from F-Droid or Play Store.</li>
+          <li><strong>Pair:</strong> on the phone, add a device by scanning the laptop's device ID QR from its web UI.</li>
+          <li><strong>Share one folder only</strong> — <code>~/PsychTales/</code> — nothing else, and never the repo.</li>
+          <li><strong>Set directions:</strong> laptop = <em>Send Only</em>, phone = <em>Receive Only</em>. An accidental edit on the phone can then never corrupt the source.</li>
+        </ol>
+        <div class="warn-box">
+          <strong>What goes in that folder:</strong> the encrypted <code>.onewell</code> vault and rendered packs (<code>slide_*.png</code>, MP4). <strong>Never</strong> a plain-text client list, and never a note with a name in it — Syncthing shares files, it does not encrypt them.
+        </div>
+        <p class="muted" style="margin:0;" id="syncAge">—</p>
+        <button type="button" class="btn btn-outline btn-sm" onclick="markVaultExported()">✅ I just put a fresh vault in the folder</button>
+      </div>
+
       <div class="banner">
         <strong>Honest Truth About "Installing an AI Agent on Phone &amp; Laptop":</strong><br/>
         Phones (Android/iOS) kill heavy background apps to save battery, and phones cannot run video rendering + big AI models 24/7 without draining dead. So the smartest ₹0 setup has <strong>2 parts working together</strong>:<br/>
@@ -1239,7 +1258,8 @@ const DEFAULT_STATE = {
     lastBackupAt: '',
     lastReviewAt: '',
     lastInboxFetch: '',
-    lastDoctorRun: ''
+    lastDoctorRun: '',
+    lastVaultExport: ''
   },
   dissertation: {
     title: '',
@@ -1341,6 +1361,7 @@ function showTab(id, btnEl) {
   });
   if (id === 'doctor') runDoctor();
   if (id === 'safety') renderSafety();
+  if (id === 'install') renderSyncAge();
   if (id === 'calendar') renderCalendar();
   if (id === 'dissertation') renderDissertation();
   if (id === 'telos') renderTelos();
@@ -1722,6 +1743,26 @@ function b64ToBuf(b64) {
   return bytes;
 }
 
+function markVaultExported() {
+  state.lastVaultExport = new Date().toISOString();
+  save();
+  renderSyncAge();
+  toast('Noted. That file is the thing to put in the Syncthing folder — not a plain export.');
+}
+
+function renderSyncAge() {
+  const el = document.getElementById('syncAge');
+  if (!el) return;
+  if (!state.lastVaultExport) {
+    el.innerHTML = '<strong>No vault export recorded yet.</strong> Until there is one, losing the phone loses the data.';
+    return;
+  }
+  const days = Math.floor((Date.now() - new Date(state.lastVaultExport).getTime()) / 86400000);
+  el.innerHTML = days <= 3
+    ? `✅ Last vault export: ${esc(fmtWhen(state.lastVaultExport))} (${days === 0 ? 'today' : days + ' day(s) ago'}).`
+    : `⚠️ Last vault export: ${esc(fmtWhen(state.lastVaultExport))} — <strong>${days} days ago</strong>. That is too long to be the only copy.`;
+}
+
 async function exportEncryptedVault() {
   const pass = document.getElementById('syncPass').value;
   const status = document.getElementById('vaultStatus');
@@ -1744,9 +1785,11 @@ async function exportEncryptedVault() {
     a.href = URL.createObjectURL(blob);
     a.download = `onewell-vault-${todayISTDateStr()}.onewell`;
     a.click();
-    status.textContent = '✅ Encrypted .onewell file downloaded! Send it to your other device (WhatsApp-to-self / Anytype) and unlock there.';
+    status.textContent = '✅ Encrypted vault downloaded. Drop it in the Syncthing folder (~/PsychTales/vault) and it lands on the other device by itself.';
     state.meta.lastBackupAt = new Date().toISOString();
+    state.lastVaultExport = new Date().toISOString();
     save();
+    renderSyncAge();
   } catch (err) {
     alert('Encryption failed: ' + err.message +
       '\n\nMost common reason: this page is not running in a secure context (https://). Open the GitHub Pages address or the installed app instead of a local file.');
