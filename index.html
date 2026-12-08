@@ -242,6 +242,31 @@
 
     <!-- TAB 1: LIFE ORGANISER HQ + LIVE AGENT INBOX -->
     <section id="tab-hq">
+      <div class="card">
+        <h3 style="margin-top:0;">🧠 The one AI — four parts, not thirty repos</h3>
+        <p class="muted" style="margin-top:0;">
+          A model is rented, never built. What makes it <em>yours</em> is the middle two rows, and they are already here.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Part</th><th>What it is</th><th>Runs</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Brain</strong></td><td>Arena here · Hermes · OpenCode / T3 Code</td><td>wherever you talk to it</td></tr>
+              <tr><td><strong>Skills</strong></td><td><code>/pack</code> <code>/humaniser</code> <code>/last30days</code> <code>/find</code> <code>/plan-week</code> — in <code>ai/skills/</code></td><td>this repo</td></tr>
+              <tr><td><strong>Memory</strong></td><td>Tasks, milestones, ideas — public-safe. Clinical notes stay in the vault</td><td>this repo + your device</td></tr>
+              <tr><td><strong>Hands</strong></td><td>7:15 am brief, pack rendering, this Pages build</td><td>GitHub Actions, phone off or on</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="aiActions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+          <a class="btn" id="aiRouterBtn" target="_blank" rel="noopener">📄 Open the router prompt</a>
+          <a class="btn btn-outline" id="aiRegistryBtn" target="_blank" rel="noopener">🗂️ What runs at ₹0</a>
+        </div>
+        <p class="muted" style="margin:10px 0 0;">
+          Paste <code>ai/ROUTER.md</code> once into any assistant and it routes itself. The registry says plainly what each repo on your list needs — and which ones I refused to wire, with the reason.
+        </p>
+      </div>
+
       <div class="card" style="border:2px solid var(--accent);">
         <h3 style="margin-top:0;">🗣️ Your assistant — talk to it, it keeps working</h3>
         <p class="muted" style="margin-top:0;">
@@ -4235,6 +4260,11 @@ function render() {
   const ghRepo = (state.settings.repo || 'aashitagoyal123-alt/index.html').trim();
   const newBtn = document.getElementById('assistantNewBtn');
   if (newBtn) newBtn.href = `https://github.com/${ghRepo}/issues/new?template=assistant.md&labels=assistant`;
+  const routerBtn = document.getElementById('aiRouterBtn');
+  if (routerBtn) routerBtn.href = `https://github.com/${ghRepo}/blob/main/ai/ROUTER.md`;
+  const registryBtn = document.getElementById('aiRegistryBtn');
+  if (registryBtn) registryBtn.href = `https://github.com/${ghRepo}/blob/main/ai/skills.json`;
+
   const briefBtn = document.getElementById('assistantBriefBtn');
   if (briefBtn) briefBtn.href = `https://github.com/${ghRepo}/issues?q=is%3Aissue+label%3Aassistant`;
 
