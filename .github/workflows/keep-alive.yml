@@ -1,0 +1,27 @@
+name: Onewell Cron Keep-Alive (Prevents 60-Day Schedule Pause)
+
+on:
+  # Runs every Sunday at 03:15 UTC (08:45 AM IST) to keep scheduled workflows active
+  schedule:
+    - cron: '15 3 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  keep-alive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+
+      - name: Update Heartbeat Timestamp
+        run: |
+          mkdir -p .github
+          date -u +"Last keep-alive heartbeat: %Y-%m-%dT%H:%M:%SZ" > .github/.keepalive
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/.keepalive
+          git diff --staged --quiet || git commit -m "chore: weekly cron keep-alive heartbeat"
+          git push

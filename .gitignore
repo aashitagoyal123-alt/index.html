@@ -1,0 +1,5 @@
+# Ignore local virtualenvs, caches, and generated media packs
+.venv/
+__pycache__/
+*.pyc
+output_pack/

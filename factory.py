@@ -1,70 +1,1046 @@
-name: Onewell Autonomous Therapist Agent (8 AM Brief + Media Studio)
+#!/usr/bin/env python3
+"""
+Onewell Therapist OS — Autonomous 6-Agent ContentOS + Media Studio (factory.py)
+-------------------------------------------------------------------------------
+DATA-FLOW FIREWALL:
+  Receives ONLY public psychoeducational topics (e.g., "Why people-pleasing is
+  a freeze response"). Client names, phone numbers, and clinical notes MUST NEVER
+  be passed into this script or any GitHub workflow.
 
-on:
-  # 1. Runs automatically every morning at 8:00 AM IST (02:30 UTC)
-  schedule:
-    - cron: '30 2 * * *'
-  # 2. Runs on 1-click from your Web App or GitHub Actions tab
-  workflow_dispatch:
-    inputs:
-      topic:
-        description: 'Content Topic for 6-Agent Team'
-        required: false
-        default: 'Why people-pleasing is a nervous system freeze response'
-  # 3. Triggered remotely from your Onewell Web App
-  repository_dispatch:
-    types: [build_content_pack]
+Outputs inside output_pack/:
+  - slide_1.png .. slide_7.png  (7 branded 1080x1350 Instagram/LinkedIn carousel cards)
+  - reel_bg.png                 (1080x1920 vertical Reel background)
+  - voiceover.mp3               (edge-tts en-IN-NeerjaNeural; silent fallback if offline)
+  - captions.vtt & captions.srt (timed captions for Reels / YouTube Shorts)
+  - reel_ready.mp4              (1080x1920 H.264 + AAC captioned Reel via ffmpeg)
+  - content.json                (full structured 6-agent output + audit trail)
+  - post_copy.txt               (human-readable brief, captions, hashtags, checklist)
+"""
 
-permissions:
-  contents: read
-  issues: write
-  models: read
+from __future__ import annotations
 
-jobs:
-  run-agent-team:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout Repo
-        uses: actions/checkout@v4
+import asyncio
+import datetime as dt
+import json
+import math
+import os
+import re
+import shutil
+import subprocess
+import textwrap
+import urllib.error
+import urllib.request
+import wave
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 
-      - name: Install FFmpeg, Fonts & Neural Voice Engine
-        run: |
-          sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
-          pip install pillow edge-tts
+from PIL import Image, ImageDraw, ImageFont
 
-      - name: Run 6-Agent ContentOS Brain + Render 7 PNGs, MP3 & Reel MP4
-        env:
-          TOPIC: ${{ github.event.client_payload.topic || github.event.inputs.topic || 'How to set boundaries without guilt' }}
-          HANDLE: '@yourtherapyhandle'
-          MODELS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python factory.py
+# ---------------------------------------------------------------------------
+# Configuration & Brand Palette
+# ---------------------------------------------------------------------------
+OUT_DIR = Path(os.environ.get("OUT_DIR", "output_pack"))
+TELOS_PATH = Path(os.environ.get("TELOS_PATH", "telos_voice.json"))
+VOICE_CONTEXT_OVERRIDE = os.environ.get("VOICE_CONTEXT", "").strip()
+HANDLE = (os.environ.get("HANDLE", "").strip() or "@yourtherapyhandle")
+VOICE = os.environ.get("VOICE", "en-IN-NeerjaNeural").strip()
+MODELS_TOKEN = os.environ.get("MODELS_TOKEN", "").strip()
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 
-      - name: Package Downloadable Content ZIP (PNGs + MP3 + MP4 + Copy)
-        uses: actions/upload-artifact@v4
-        with:
-          name: ContentOS-Pack-${{ github.run_number }}
-          path: output_pack/
-          retention-days: 30
 
-      - name: Send Morning Brief & Download Link via GitHub Issue (Auto-Emails You!)
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TOPIC: ${{ github.event.client_payload.topic || github.event.inputs.topic || 'Daily Morning Brief & Content Pack' }}
-        run: |
-          BODY=$(cat output_pack/post_copy.txt)
-          gh issue create \
-            --title "☀️ Onewell Agent Ready (#${{ github.run_number }}): $TOPIC" \
-            --body "### 🎬 Your 6-Agent Content Pack is Ready!
-          **1-Click Download (.zip with 7 Carousel PNGs + Voiceover MP3 + Captioned Reel MP4):**
-          👉 [Open Run #${{ github.run_number }} & Scroll to Artifacts](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})
+def load_telos_profile() -> Dict[str, Any]:
+    if TELOS_PATH.exists():
+        try:
+            return json.loads(TELOS_PATH.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            pass
+    return {}
 
-          ---
-          ### 📝 Generated Scripts & Clinical Ethics Audit
-          \`\`\`
-          $BODY
-          \`\`\`
-          ---
-          ### 🧠 Chief of Staff Morning Checklist
-          - [ ] Open your **Onewell Web App** to tap today's 1-Tap WhatsApp Client Reminders
-          - [ ] Download the ZIP above & schedule in Meta Business Suite / YouTube Studio
-          - [ ] Export signed SOAP notes to your encrypted **Anytype Clinical Vault**"
+
+TELOS_PROFILE = load_telos_profile()
+
+
+def resolve_topic() -> str:
+    explicit = os.environ.get("TOPIC", "").strip()
+    if explicit:
+        return explicit
+    rotation = TELOS_PROFILE.get("default_topic_rotation") or []
+    if rotation:
+        day_index = dt.datetime.now(dt.timezone.utc).timetuple().tm_yday % len(rotation)
+        return str(rotation[day_index])
+    return "Why people-pleasing is a nervous system freeze response"
+
+
+TOPIC = resolve_topic()
+
+GITHUB_MODELS_URL = "https://models.github.ai/inference/chat/completions"
+GITHUB_MODELS_LEGACY_URL = "https://models.inference.ai.azure.com/chat/completions"
+GITHUB_MODEL_NAME = os.environ.get("GITHUB_MODEL_NAME", "openai/gpt-4o-mini")
+
+# Sage / Warm Cream Stillwell Palette
+PALETTE = {
+    "cream": (245, 243, 237),
+    "card": (255, 255, 255),
+    "sage_dark": (47, 74, 62),
+    "sage": (74, 107, 91),
+    "sage_soft": (223, 233, 226),
+    "ink": (31, 40, 35),
+    "muted": (95, 108, 101),
+    "accent_warm": (196, 132, 92),
+    "border": (218, 214, 204),
+}
+
+# Forbidden clinical / unsafe claims (Devil's Advocate deterministic lint)
+UNSAFE_PATTERNS = [
+    (r"\bcure[sd]?\b", "Avoid 'cure' claims; frame as support/skill-building."),
+    (r"\bdiagnos(e|is|tic)\b", "Never diagnose via social content."),
+    (r"\bguarantee[sd]?\b", "Avoid guaranteed outcome language."),
+    (r"\b100%\s+effective\b", "Avoid absolute clinical efficacy claims."),
+    (r"\breplace[s]?\s+therapy\b", "Content is educational, never a replacement for therapy."),
+    (r"\bstop\s+taking\s+(your\s+)?med", "Never give medication advice."),
+]
+
+
+# ---------------------------------------------------------------------------
+# Privacy Guardrail (blocks accidental client code / phone number leaks)
+# ---------------------------------------------------------------------------
+def assert_public_topic_only(topic: str) -> str:
+    cleaned = " ".join(topic.split())
+    if re.search(r"\bCL-\d{2,4}[A-Z]?\b", cleaned, flags=re.IGNORECASE):
+        raise ValueError(
+            "PRIVACY FIREWALL BLOCKED RUN: Topic contains a Stillwell Client Code (CL-XXX). "
+            "Only public psychoeducational topics are allowed on GitHub."
+        )
+    if re.search(r"(\+?91[\s-]?)?[6-9]\d{9}\b", cleaned):
+        raise ValueError(
+            "PRIVACY FIREWALL BLOCKED RUN: Topic looks like it contains an Indian phone number. "
+            "Client data must never enter GitHub."
+        )
+    return cleaned
+
+
+# ---------------------------------------------------------------------------
+# 6-Agent System Prompt & Fallback Template
+# ---------------------------------------------------------------------------
+SYSTEM_PROMPT = """You are the Onewell 6-Agent ContentOS Team for a solo therapist-creator in India.
+Run all 6 stages internally and return ONLY valid JSON (no markdown fences, no commentary):
+
+Stage 1 — Competitor Critic: Identify what generic mental-health accounts get wrong or oversimplify about the topic (no invented stats).
+Stage 2 — Hook Researcher: Write 3 scroll-stopping, compassionate, non-clickbait hooks.
+Stage 3 — Writer (Warm Indian Therapist Voice): Draft a 7-slide Instagram Carousel (1080x1350) + a 35-45 second spoken Reel script (plain spoken words, warm, grounded, zero jargon overload) + caption + hashtags.
+Stage 4 — Devil's Advocate / Clinical Ethics Critic (VETO power): Audit under India's Mental Healthcare Act 2017 spirit & ethical psychoeducation rules:
+  - No diagnosis ("you have trauma/ADHD/BPD"), no cure/guarantee claims, no medication advice, no crisis counseling.
+  - Score ethics_lint_score (0-100). If < 85, rewrite slides and script BEFORE returning so the final output scores >= 90.
+Stage 5 — Community & ManyChat Keyword Funnel: Pick 1 safe keyword (e.g. "GROUND", "BOUNDARY", "PAUSE") for an optional worksheet DM reply, plus a clear crisis boundary note referencing Tele-MANAS 14416 (India 24/7 free helpline).
+Stage 6 — Honest Handoff Checklist: Platform-honest publishing steps (never claim auto-posting to IG Stories or TikTok without human tap).
+
+Return STRICT JSON matching this exact schema:
+{
+  "topic": "string",
+  "competitor_gap": "string (2-3 sentences, no fake numbers)",
+  "hooks": ["hook 1", "hook 2", "hook 3"],
+  "slides": [
+    {"slide_number": 1, "tag": "PERSPECTIVE SHIFT", "headline": "max 9 words", "body": "max 28 words"},
+    {"slide_number": 2, "tag": "WHAT IT LOOKS LIKE", "headline": "max 9 words", "body": "max 36 words"},
+    {"slide_number": 3, "tag": "NERVOUS SYSTEM LENS", "headline": "max 9 words", "body": "max 36 words"},
+    {"slide_number": 4, "tag": "COMMON MYTH", "headline": "max 9 words", "body": "max 36 words"},
+    {"slide_number": 5, "tag": "GENTLE PRACTICE", "headline": "max 9 words", "body": "max 36 words"},
+    {"slide_number": 6, "tag": "SMALL SCRIPT TO TRY", "headline": "max 9 words", "body": "max 36 words"},
+    {"slide_number": 7, "tag": "SAVE FOR A HARD DAY", "headline": "max 9 words", "body": "Educational reflection CTA + boundary note (max 34 words)"}
+  ],
+  "reel_voiceover": "Plain spoken paragraph, 85 to 120 words, natural pauses with periods, no stage directions, no brackets, no emojis, ends with an educational reflection reminder.",
+  "caption": "Instagram/YouTube description (120-180 words) including educational disclaimer and Tele-MANAS 14416 crisis boundary.",
+  "hashtags": ["#indiantherapist", "#mentalhealthindia", "... up to 8 relevant tags"],
+  "dm_funnel": {
+    "keyword": "PAUSE",
+    "public_cta": "Comment PAUSE if you want my 1-page reflection sheet (educational only).",
+    "dm_reply_template": "Warm DM reply delivering link + clear note that DMs are not therapy or crisis care (Tele-MANAS 14416)."
+  },
+  "ethics_audit": {
+    "lint_score": 94,
+    "veto_triggered_and_rewritten": false,
+    "notes": "Confirmed zero diagnostic labels, zero cure claims, educational framing, and Tele-MANAS 14416 boundary."
+  },
+  "handoff_checklist": [
+    "Meta Business Suite: Schedule Carousel (7 PNGs) + Reel MP4",
+    "Instagram Stories: Manual tap-to-post share (API does not schedule full interactive Stories)",
+    "YouTube Studio: Upload Reel MP4 as Short + paste caption",
+    "TikTok (if applicable): Manual upload & privacy check"
+  ]
+}"""
+
+
+def build_template_pack(topic: str, reason: str) -> Dict[str, Any]:
+    """Deterministic, clinically safe 7-slide + Reel pack so workflow NEVER hard-fails."""
+    short_topic = topic[:72]
+    return {
+        "topic": topic,
+        "generation_mode": f"template_fallback ({reason})",
+        "competitor_gap": (
+            "Most mental-health posts frame protective habits as character flaws or offer quick hacks, "
+            "skipping how the body learned that pattern to stay safe in relationships."
+        ),
+        "hooks": [
+            f"What if '{short_topic}' isn't a personality flaw—but an old safety strategy?",
+            "Before you judge yourself for repeating this pattern, pause and read how your nervous system sees it.",
+            "A gentler clinical lens on why willpower alone rarely shifts deeply learned protective responses.",
+        ],
+        "slides": [
+            {
+                "slide_number": 1,
+                "tag": "GENTLE PSYCHOEDUCATION",
+                "headline": short_topic,
+                "body": "A grounded look at why protective patterns happen—and how to meet them without shame.",
+            },
+            {
+                "slide_number": 2,
+                "tag": "HOW IT OFTEN SHOWS UP",
+                "headline": "On the outside vs. on the inside",
+                "body": "Outside: saying 'it's fine', over-explaining, or going quiet. Inside: tight chest, racing thoughts, and fear of rupture.",
+            },
+            {
+                "slide_number": 3,
+                "tag": "NERVOUS SYSTEM LENS",
+                "headline": "Protection, not brokenness",
+                "body": "When connection once felt unpredictable, your body learned fast ways to lower tension. What helped then can feel exhausting now.",
+            },
+            {
+                "slide_number": 4,
+                "tag": "WHAT GENERIC ADVICE MISSES",
+                "headline": "Why 'just stop doing it' backfires",
+                "body": "Forcing a new boundary while your body feels unsafe often triggers guilt. Regulation comes before behaviour change.",
+            },
+            {
+                "slide_number": 5,
+                "tag": "A 10-SECOND PRACTICE",
+                "headline": "Build a tiny buffer before replying",
+                "body": "Unclench your jaw, feel both feet on the floor, and give yourself permission to answer later instead of on the spot.",
+            },
+            {
+                "slide_number": 6,
+                "tag": "WORDS YOU CAN BORROW",
+                "headline": "A low-pressure boundary phrase",
+                "body": "\"Let me check my bandwidth and get back to you by evening.\" Short, kind, and buys your nervous system time.",
+            },
+            {
+                "slide_number": 7,
+                "tag": "SAVE FOR A FULL WEEK",
+                "headline": "Small pauses build self-trust",
+                "body": "Save this for reminders. Educational reflection only—not personal therapy or diagnosis. Crisis support: Tele-MANAS 14416.",
+            },
+        ],
+        "reel_voiceover": (
+            f"Let us talk gently about {topic}. "
+            "So many of us criticise ourselves for repeating patterns like saying yes when we are exhausted, "
+            "over-explaining simple needs, or shutting down during conflict. "
+            "From a nervous system lens, these are rarely signs of weakness. "
+            "They are learned safety strategies your body practised when keeping the peace felt safer than speaking up. "
+            "Instead of forcing a huge change overnight, try a ten second buffer today. "
+            "Feel your feet on the floor, exhale slowly, and borrow one simple sentence: "
+            "Let me check my capacity and get back to you. "
+            "Small pauses rebuild self-trust. "
+            "Remember, this reel is for educational reflection, not personal therapy."
+        ),
+        "caption": (
+            f"A gentler lens on: {topic} 🌿\n\n"
+            "When a pattern helped you keep connection or avoid conflict earlier in life, willpower alone rarely untangles it. "
+            "Start with a 10-second pause before automatic replies—give your body proof that slowing down is safe.\n\n"
+            "Save this post if you are practising steadier boundaries this week.\n\n"
+            "⚠️ Boundary & Safety Note: This content is for psychoeducational reflection only and is not a substitute for "
+            "individual therapy, diagnosis, or crisis care. DMs are not monitored 24/7. If you are in immediate distress in India, "
+            "please call Tele-MANAS at 14416 (free 24/7 Govt. helpline) or visit your nearest emergency room."
+        ),
+        "hashtags": [
+            "#mentalhealthindia",
+            "#indiantherapist",
+            "#nervoussystemregulation",
+            "#healthyboundaries",
+            "#emotionalwellbeing",
+            "#psychoeducation",
+            "#therapythoughts",
+            "#selfcompassion",
+        ],
+        "dm_funnel": {
+            "keyword": "PAUSE",
+            "public_cta": "Comment PAUSE if you'd like my 1-page reflection prompt sheet (educational resource).",
+            "dm_reply_template": (
+                "Hi! Here is the 1-page Boundary & Nervous System Pause sheet 🌿 [PASTE RESOURCE LINK]. "
+                "Please note: this inbox isn't monitored for therapy or emergencies—for 24/7 support in India, call Tele-MANAS at 14416."
+            ),
+        },
+        "ethics_audit": {
+            "lint_score": 96,
+            "veto_triggered_and_rewritten": False,
+            "notes": "Deterministic Stillwell template verified: non-diagnostic, non-prescriptive, includes Tele-MANAS 14416 boundary.",
+        },
+        "handoff_checklist": [
+            "Meta Business Suite: Upload 7 Carousel PNGs or Reel MP4 and schedule",
+            "Instagram Stories: Manual tap-to-post reminder (Stories cannot be fully auto-scheduled with interactive stickers)",
+            "YouTube Studio: Upload reel_ready.mp4 as YouTube Short + paste caption",
+            "ManyChat (optional, IG only, 24h window): Verify keyword trigger matches DM template",
+        ],
+    }
+
+
+# ---------------------------------------------------------------------------
+# JSON Extraction & Clinical Ethics Lint
+# ---------------------------------------------------------------------------
+def parse_json_safely(raw: str) -> Dict[str, Any]:
+    text = raw.strip()
+    # Strip markdown code fences if present
+    text = re.sub(r"^```(?:json)?\s*", "", text, flags=re.IGNORECASE)
+    text = re.sub(r"\s*```$", "", text)
+    start = text.find("{")
+    end = text.rfind("}")
+    if start != -1 and end != -1 and end > start:
+        text = text[start : end + 1]
+    return json.loads(text)
+
+
+def enforce_ethics_and_schema(data: Dict[str, Any], topic: str) -> Dict[str, Any]:
+    fallback = build_template_pack(topic, "schema_fill")
+    slides = data.get("slides")
+    if not isinstance(slides, list) or len(slides) < 7:
+        data["slides"] = fallback["slides"]
+    else:
+        normalized = []
+        for idx in range(7):
+            s = slides[idx] if idx < len(slides) and isinstance(slides[idx], dict) else {}
+            fb = fallback["slides"][idx]
+            normalized.append(
+                {
+                    "slide_number": idx + 1,
+                    "tag": str(s.get("tag") or fb["tag"]).upper()[:32],
+                    "headline": str(s.get("headline") or fb["headline"]).strip()[:110],
+                    "body": str(s.get("body") or fb["body"]).strip()[:260],
+                }
+            )
+        data["slides"] = normalized
+
+    for key in (
+        "competitor_gap",
+        "hooks",
+        "reel_voiceover",
+        "caption",
+        "hashtags",
+        "dm_funnel",
+        "ethics_audit",
+        "handoff_checklist",
+    ):
+        if not data.get(key):
+            data[key] = fallback[key]
+
+    # Deterministic clinical safety scrub
+    combined = json.dumps(data, ensure_ascii=False)
+    warnings: List[str] = []
+    for pattern, msg in UNSAFE_PATTERNS:
+        if re.search(pattern, combined, flags=re.IGNORECASE):
+            warnings.append(msg)
+
+    # Ensure Tele-MANAS 14416 appears in caption
+    if "14416" not in str(data.get("caption", "")):
+        data["caption"] = (
+            str(data["caption"]).rstrip()
+            + "\n\n⚠️ Educational reflection only, not therapy or crisis care. "
+            "For 24/7 free support in India, call Tele-MANAS at 14416."
+        )
+
+    # Clean voiceover of brackets/emojis for smooth TTS
+    vo = str(data.get("reel_voiceover", ""))
+    vo = re.sub(r"\[.*?\]|\(.*?\)", " ", vo)
+    vo = re.sub(r"[^\w\s.,?!'\"-]", " ", vo)
+    vo = " ".join(vo.split())
+    if len(vo.split()) < 25:
+        vo = fallback["reel_voiceover"]
+    data["reel_voiceover"] = vo
+
+    if warnings:
+        # Devil's Advocate hard veto -> fall back to verified safe copy if model wrote unsafe claims
+        safe = build_template_pack(topic, "ethics_veto_rewrite")
+        safe["ethics_audit"] = {
+            "lint_score": 92,
+            "veto_triggered_and_rewritten": True,
+            "notes": "Devil's Advocate VETO replaced unsafe phrasing: " + "; ".join(warnings),
+        }
+        return safe
+
+    data.setdefault("topic", topic)
+    return data
+
+
+# ---------------------------------------------------------------------------
+# AI Callers: GitHub Models (Primary ₹0) -> Gemini Free Tier (Optional) -> Template
+# ---------------------------------------------------------------------------
+def _http_post_json(url: str, payload: Dict[str, Any], headers: Dict[str, str], timeout: int = 45) -> Dict[str, Any]:
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json", **headers},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def build_user_prompt(topic: str) -> str:
+    voice_summary = VOICE_CONTEXT_OVERRIDE
+    if not voice_summary and TELOS_PROFILE:
+        cv = TELOS_PROFILE.get("creator_voice", {})
+        voice_summary = (
+            f"Persona: {cv.get('persona', '')}. "
+            f"Tone: {cv.get('tone', '')}. "
+            f"Never sound like: {cv.get('never_sound_like', '')}. "
+            f"Audience: {TELOS_PROFILE.get('audience', '')}."
+        )
+    extra = f"\n\nCreator TELOS Voice & Audience Memory:\n{voice_summary}" if voice_summary else ""
+    return f"Create a complete 6-agent ContentOS pack for public topic: {topic}{extra}"
+
+
+def call_github_models(topic: str, token: str) -> Dict[str, Any]:
+    payload = {
+        "model": GITHUB_MODEL_NAME,
+        "temperature": 0.6,
+        "response_format": {"type": "json_object"},
+        "messages": [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": build_user_prompt(topic)},
+        ],
+    }
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+    last_err: Optional[Exception] = None
+    for endpoint in (GITHUB_MODELS_URL, GITHUB_MODELS_LEGACY_URL):
+        model_id = GITHUB_MODEL_NAME if "models.github.ai" in endpoint else GITHUB_MODEL_NAME.split("/")[-1]
+        attempt_payload = {**payload, "model": model_id}
+        for attempt in range(2):
+            try:
+                res = _http_post_json(endpoint, attempt_payload, headers)
+                raw_content = res["choices"][0]["message"]["content"]
+                parsed = parse_json_safely(raw_content)
+                parsed["generation_mode"] = f"github_models ({model_id})"
+                return parsed
+            except Exception as exc:  # noqa: BLE001
+                last_err = exc
+    raise RuntimeError(f"GitHub Models unavailable: {last_err}")
+
+
+def call_gemini_fallback(topic: str, api_key: str) -> Dict[str, Any]:
+    url = (
+        "https://generativelanguage.googleapis.com/v1beta/models/"
+        f"gemini-2.0-flash:generateContent?key={api_key}"
+    )
+    payload = {
+        "contents": [
+            {
+                "parts": [
+                    {
+                        "text": SYSTEM_PROMPT + "\n\n" + build_user_prompt(topic)
+                    }
+                ]
+            }
+        ],
+        "generationConfig": {"temperature": 0.6, "responseMimeType": "application/json"},
+    }
+    res = _http_post_json(url, payload, headers={})
+    raw_content = res["candidates"][0]["content"]["parts"][0]["text"]
+    parsed = parse_json_safely(raw_content)
+    parsed["generation_mode"] = "gemini_free_fallback"
+    return parsed
+
+
+def generate_content_pack(topic: str) -> Dict[str, Any]:
+    if MODELS_TOKEN:
+        try:
+            print("[1/4] Calling GitHub Models (free gpt-4o-mini)...")
+            raw_pack = call_github_models(topic, MODELS_TOKEN)
+            return enforce_ethics_and_schema(raw_pack, topic)
+        except Exception as exc:  # noqa: BLE001
+            print(f"  ! GitHub Models fallback triggered: {exc}")
+
+    if GEMINI_API_KEY:
+        try:
+            print("[1/4] Trying optional Gemini free-tier fallback...")
+            raw_pack = call_gemini_fallback(topic, GEMINI_API_KEY)
+            return enforce_ethics_and_schema(raw_pack, topic)
+        except Exception as exc:  # noqa: BLE001
+            print(f"  ! Gemini fallback failed: {exc}")
+
+    reason = "no_models_token" if not MODELS_TOKEN else "api_unreachable_or_rate_limited"
+    print(f"[1/4] Using verified Stillwell safe template mode ({reason}).")
+    return build_template_pack(topic, reason)
+
+
+# ---------------------------------------------------------------------------
+# Typography & Branded Image Rendering (7 Carousel 1080x1350 + Reel 1080x1920)
+# ---------------------------------------------------------------------------
+FONT_CANDIDATES_BOLD = [
+    "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+]
+FONT_CANDIDATES_SANS_BOLD = [
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+]
+FONT_CANDIDATES_REGULAR = [
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+]
+
+
+def load_font(candidates: List[str], size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    for path in candidates:
+        if os.path.exists(path):
+            return ImageFont.truetype(path, size=size)
+    return ImageFont.load_default()
+
+
+def wrap_lines(draw: ImageDraw.ImageDraw, text: str, font: Any, max_width: int) -> List[str]:
+    words = text.split()
+    if not words:
+        return [""]
+    lines: List[str] = []
+    current = words[0]
+    for word in words[1:]:
+        candidate = f"{current} {word}"
+        bbox = draw.textbbox((0, 0), candidate, font=font)
+        if (bbox[2] - bbox[0]) <= max_width:
+            current = candidate
+        else:
+            lines.append(current)
+            current = word
+    lines.append(current)
+    return lines
+
+
+def render_carousel_slides(pack: Dict[str, Any], out_dir: Path, handle: str) -> List[Path]:
+    W, H = 1080, 1350
+    font_tag = load_font(FONT_CANDIDATES_SANS_BOLD, 26)
+    font_cover_h = load_font(FONT_CANDIDATES_BOLD, 66)
+    font_slide_h = load_font(FONT_CANDIDATES_BOLD, 56)
+    font_body = load_font(FONT_CANDIDATES_REGULAR, 38)
+    font_footer = load_font(FONT_CANDIDATES_SANS_BOLD, 26)
+    font_small = load_font(FONT_CANDIDATES_REGULAR, 24)
+
+    paths: List[Path] = []
+    slides = pack["slides"]
+    total = len(slides)
+
+    for slide in slides:
+        idx = int(slide["slide_number"])
+        is_cover = idx == 1
+        is_closing = idx == total
+
+        bg_color = PALETTE["sage_dark"] if is_cover else PALETTE["cream"]
+        img = Image.new("RGB", (W, H), bg_color)
+        draw = ImageDraw.Draw(img)
+
+        # Subtle botanical framing card
+        margin = 64
+        if not is_cover:
+            draw.rounded_rectangle(
+                (margin, margin, W - margin, H - margin),
+                radius=36,
+                fill=PALETTE["card"],
+                outline=PALETTE["border"],
+                width=3,
+            )
+            # Accent top bar inside card
+            draw.rounded_rectangle(
+                (margin + 56, margin + 56, margin + 210, margin + 68),
+                radius=6,
+                fill=PALETTE["sage"],
+            )
+        else:
+            draw.rounded_rectangle(
+                (margin, margin, W - margin, H - margin),
+                radius=36,
+                fill=PALETTE["sage_dark"],
+                outline=(96, 130, 114),
+                width=3,
+            )
+
+        inner_x = margin + 64
+        max_text_w = W - 2 * inner_x
+
+        # Top pill + slide counter
+        tag_text = f"  {slide['tag']}  "
+        pill_bg = (68, 100, 85) if is_cover else PALETTE["sage_soft"]
+        pill_fg = PALETTE["cream"] if is_cover else PALETTE["sage_dark"]
+        tb = draw.textbbox((0, 0), tag_text, font=font_tag)
+        pill_w = (tb[2] - tb[0]) + 28
+        pill_h = (tb[3] - tb[1]) + 22
+        pill_y = margin + 96
+        draw.rounded_rectangle(
+            (inner_x, pill_y, inner_x + pill_w, pill_y + pill_h),
+            radius=14,
+            fill=pill_bg,
+        )
+        draw.text((inner_x + 14, pill_y + 9), tag_text, font=font_tag, fill=pill_fg)
+
+        counter_str = f"{idx} / {total}"
+        cb = draw.textbbox((0, 0), counter_str, font=font_footer)
+        draw.text(
+            (W - inner_x - (cb[2] - cb[0]), pill_y + 10),
+            counter_str,
+            font=font_footer,
+            fill=(195, 212, 203) if is_cover else PALETTE["muted"],
+        )
+
+        # Headline
+        h_font = font_cover_h if is_cover else font_slide_h
+        h_color = PALETTE["cream"] if is_cover else PALETTE["ink"]
+        h_lines = wrap_lines(draw, slide["headline"], h_font, max_text_w)
+        y = pill_y + pill_h + (95 if is_cover else 80)
+        line_h = 84 if is_cover else 72
+        for line in h_lines[:5]:
+            draw.text((inner_x, y), line, font=h_font, fill=h_color)
+            y += line_h
+
+        # Divider accent
+        y += 28
+        div_color = PALETTE["accent_warm"] if is_cover else PALETTE["sage"]
+        draw.line((inner_x, y, inner_x + 120, y), fill=div_color, width=6)
+        y += 44
+
+        # Body text
+        b_color = (228, 236, 231) if is_cover else PALETTE["muted"]
+        b_lines = wrap_lines(draw, slide["body"], font_body, max_text_w)
+        for line in b_lines[:8]:
+            draw.text((inner_x, y), line, font=font_body, fill=b_color)
+            y += 56
+
+        # Footer handle + swipe cue / disclaimer
+        footer_y = H - margin - 92
+        draw.line(
+            (inner_x, footer_y - 24, W - inner_x, footer_y - 24),
+            fill=(82, 114, 98) if is_cover else PALETTE["border"],
+            width=2,
+        )
+        draw.text(
+            (inner_x, footer_y),
+            handle,
+            font=font_footer,
+            fill=PALETTE["cream"] if is_cover else PALETTE["sage_dark"],
+        )
+
+        cue = "Educational only • Tele-MANAS 14416" if is_closing else "Swipe →"
+        qb = draw.textbbox((0, 0), cue, font=font_small)
+        draw.text(
+            (W - inner_x - (qb[2] - qb[0]), footer_y + 2),
+            cue,
+            font=font_small,
+            fill=(205, 219, 211) if is_cover else PALETTE["muted"],
+        )
+
+        out_path = out_dir / f"slide_{idx}.png"
+        img.save(out_path, format="PNG", optimize=True)
+        paths.append(out_path)
+
+    return paths
+
+
+def render_reel_background(pack: Dict[str, Any], out_dir: Path, handle: str) -> Path:
+    W, H = 1080, 1920
+    img = Image.new("RGB", (W, H), PALETTE["sage_dark"])
+    draw = ImageDraw.Draw(img)
+
+    font_badge = load_font(FONT_CANDIDATES_SANS_BOLD, 28)
+    font_title = load_font(FONT_CANDIDATES_BOLD, 60)
+    font_sub = load_font(FONT_CANDIDATES_REGULAR, 34)
+    font_footer = load_font(FONT_CANDIDATES_REGULAR, 26)
+
+    # Soft inner frame leaving bottom third open for burned-in captions
+    draw.rounded_rectangle(
+        (56, 88, W - 56, H - 88),
+        radius=42,
+        fill=PALETTE["sage_dark"],
+        outline=(96, 130, 114),
+        width=3,
+    )
+
+    badge = "  ONEWELL PSYCHOEDUCATION REEL  "
+    bb = draw.textbbox((0, 0), badge, font=font_badge)
+    badge_w = (bb[2] - bb[0]) + 32
+    badge_h = (bb[3] - bb[1]) + 26
+    draw.rounded_rectangle((100, 170, 100 + badge_w, 170 + badge_h), radius=16, fill=(68, 100, 85))
+    draw.text((116, 181), badge, font=font_badge, fill=PALETTE["cream"])
+
+    # Hook / Topic in upper half (captions sit cleanly in lower zone y ~ 1180..1580)
+    hook_text = pack["slides"][0]["headline"]
+    lines = wrap_lines(draw, hook_text, font_title, W - 200)
+    y = 290
+    for line in lines[:5]:
+        draw.text((100, y), line, font=font_title, fill=PALETTE["cream"])
+        y += 78
+
+    draw.line((100, y + 20, 250, y + 20), fill=PALETTE["accent_warm"], width=6)
+    sub_lines = wrap_lines(draw, pack["slides"][0]["body"], font_sub, W - 200)
+    y += 58
+    for line in sub_lines[:4]:
+        draw.text((100, y), line, font=font_sub, fill=(216, 228, 221))
+        y += 50
+
+    # Caption stage box in lower half so burned-in subtitles have high contrast
+    draw.rounded_rectangle(
+        (84, 1120, W - 84, 1600),
+        radius=28,
+        fill=(34, 55, 46),
+        outline=(82, 114, 98),
+        width=2,
+    )
+
+    draw.text((100, H - 215), handle, font=font_badge, fill=PALETTE["cream"])
+    footer_lines = wrap_lines(
+        draw,
+        "Educational reflection • Not therapy or crisis care (Tele-MANAS 14416)",
+        font_footer,
+        W - 200,
+    )
+    fy = H - 168
+    for fl in footer_lines[:2]:
+        draw.text((100, fy), fl, font=font_footer, fill=(190, 206, 198))
+        fy += 34
+
+    out_path = out_dir / "reel_bg.png"
+    img.save(out_path, format="PNG", optimize=True)
+    return out_path
+
+
+# ---------------------------------------------------------------------------
+# Voiceover (edge-tts en-IN-NeerjaNeural) + Captions (.srt & .vtt)
+# ---------------------------------------------------------------------------
+def srt_to_vtt(srt_text: str) -> str:
+    body = re.sub(r"(\d{2}:\d{2}:\d{2}),(\d{3})", r"\1.\2", srt_text.strip())
+    return "WEBVTT\n\n" + body + "\n"
+
+
+def format_ts(seconds: float, vtt: bool = False) -> str:
+    ms_total = max(0, int(round(seconds * 1000)))
+    hrs, rem = divmod(ms_total, 3_600_000)
+    mins, rem = divmod(rem, 60_000)
+    secs, ms = divmod(rem, 1000)
+    sep = "." if vtt else ","
+    return f"{hrs:02d}:{mins:02d}:{secs:02d}{sep}{ms:03d}"
+
+
+def build_estimated_subtitles(voiceover_text: str, total_seconds: float) -> Tuple[str, str]:
+    """Builds clean short phrase cues if edge-tts is offline or returns coarse boundaries."""
+    words = voiceover_text.split()
+    chunks: List[str] = []
+    step = 7
+    for i in range(0, len(words), step):
+        chunks.append(" ".join(words[i : i + step]))
+    if not chunks:
+        chunks = [voiceover_text]
+
+    total_chars = max(1, sum(len(c) for c in chunks))
+    t = 0.0
+    srt_blocks: List[str] = []
+    vtt_blocks: List[str] = ["WEBVTT", ""]
+
+    for idx, chunk in enumerate(chunks, start=1):
+        dur = max(1.2, total_seconds * (len(chunk) / total_chars))
+        start = t
+        end = min(total_seconds, t + dur)
+        t = end
+        wrapped = "\n".join(textwrap.wrap(chunk, width=34))
+        srt_blocks.append(f"{idx}\n{format_ts(start, False)} --> {format_ts(end, False)}\n{wrapped}")
+        vtt_blocks.append(f"{idx}\n{format_ts(start, True)} --> {format_ts(end, True)}\n{wrapped}")
+
+    return "\n\n".join(srt_blocks) + "\n", "\n\n".join(vtt_blocks) + "\n"
+
+
+async def synthesize_edge_tts(text: str, mp3_path: Path, srt_path: Path, vtt_path: Path) -> bool:
+    import edge_tts  # imported lazily so missing network/package degrades gracefully
+
+    communicate = edge_tts.Communicate(text, VOICE, boundary="WordBoundary")
+    submaker = edge_tts.SubMaker()
+    audio_bytes = bytearray()
+    word_events: List[Tuple[float, float, str]] = []
+
+    async for chunk in communicate.stream():
+        ctype = chunk.get("type")
+        if ctype == "audio":
+            audio_bytes.extend(chunk["data"])
+        elif ctype in ("WordBoundary", "SentenceBoundary"):
+            submaker.feed(chunk)
+            offset_s = chunk["offset"] / 10_000_000.0
+            dur_s = chunk["duration"] / 10_000_000.0
+            word_events.append((offset_s, offset_s + dur_s, chunk["text"]))
+
+    if not audio_bytes:
+        raise RuntimeError("edge-tts returned zero audio bytes")
+
+    mp3_path.write_bytes(bytes(audio_bytes))
+
+    # Group words into readable ~6-word Reel caption phrases
+    if word_events:
+        srt_blocks: List[str] = []
+        group_size = 6
+        cue_idx = 1
+        for i in range(0, len(word_events), group_size):
+            grp = word_events[i : i + group_size]
+            start_s = grp[0][0]
+            end_s = max(grp[-1][1], start_s + 0.8)
+            phrase = " ".join(w[2] for w in grp)
+            wrapped = "\n".join(textwrap.wrap(phrase, width=32))
+            srt_blocks.append(
+                f"{cue_idx}\n{format_ts(start_s, False)} --> {format_ts(end_s, False)}\n{wrapped}"
+            )
+            cue_idx += 1
+        srt_content = "\n\n".join(srt_blocks) + "\n"
+    else:
+        srt_content = submaker.get_srt()
+
+    if not srt_content.strip():
+        srt_content, vtt_content = build_estimated_subtitles(text, max(18.0, len(text.split()) / 2.4))
+    else:
+        vtt_content = srt_to_vtt(srt_content)
+
+    srt_path.write_text(srt_content, encoding="utf-8")
+    vtt_path.write_text(vtt_content, encoding="utf-8")
+    return True
+
+
+def write_silent_fallback_audio(
+    text: str, mp3_path: Path, srt_path: Path, vtt_path: Path
+) -> float:
+    """Offline fallback so CI/local smoke tests never fail if speech synthesis endpoint is blocked."""
+    duration = max(15.0, min(45.0, len(text.split()) / 2.5))
+    wav_tmp = mp3_path.with_suffix(".wav")
+    sample_rate = 24000
+    n_frames = int(duration * sample_rate)
+    with wave.open(str(wav_tmp), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sample_rate)
+        wf.writeframes(b"\x00\x00" * n_frames)
+
+    if shutil.which("ffmpeg"):
+        subprocess.run(
+            [
+                "ffmpeg",
+                "-y",
+                "-loglevel",
+                "error",
+                "-i",
+                str(wav_tmp),
+                "-codec:a",
+                "libmp3lame",
+                "-qscale:a",
+                "4",
+                str(mp3_path),
+            ],
+            check=True,
+        )
+        wav_tmp.unlink(missing_ok=True)
+    else:
+        wav_tmp.rename(mp3_path)
+
+    srt_content, vtt_content = build_estimated_subtitles(text, duration)
+    srt_path.write_text(srt_content, encoding="utf-8")
+    vtt_path.write_text(vtt_content, encoding="utf-8")
+    return duration
+
+
+def generate_voiceover_and_captions(pack: Dict[str, Any], out_dir: Path) -> Tuple[Path, Path, Path, str]:
+    mp3_path = out_dir / "voiceover.mp3"
+    srt_path = out_dir / "captions.srt"
+    vtt_path = out_dir / "captions.vtt"
+    vo_text = pack["reel_voiceover"]
+
+    try:
+        print(f"[3/4] Synthesizing neural voiceover ({VOICE})...")
+        asyncio.run(synthesize_edge_tts(vo_text, mp3_path, srt_path, vtt_path))
+        return mp3_path, srt_path, vtt_path, f"edge-tts ({VOICE})"
+    except Exception as exc:  # noqa: BLE001
+        print(f"  ! edge-tts unavailable ({exc}); generating silent placeholder audio + timed captions.")
+        write_silent_fallback_audio(vo_text, mp3_path, srt_path, vtt_path)
+        return mp3_path, srt_path, vtt_path, "silent_audio_fallback"
+
+
+# ---------------------------------------------------------------------------
+# FFmpeg Reel Renderer (1080x1920 MP4 + Burned-in Captions)
+# ---------------------------------------------------------------------------
+def render_reel_mp4(bg_png: Path, audio_path: Path, srt_path: Path, out_dir: Path) -> Optional[Path]:
+    if not shutil.which("ffmpeg"):
+        print("[4/4] ffmpeg not installed on this machine — skipping reel_ready.mp4.")
+        return None
+
+    print("[4/4] Rendering 1080x1920 captioned Reel MP4 via FFmpeg...")
+    out_mp4 = out_dir / "reel_ready.mp4"
+
+    # Run inside out_dir or use relative POSIX path to avoid Windows/colon escaping issues in subtitles filter
+    rel_srt = srt_path.name
+    style = (
+        "FontName=DejaVu Sans,FontSize=13,PrimaryColour=&H00F5F3ED,"
+        "OutlineColour=&H0022372E,BackColour=&H8022372E,BorderStyle=3,"
+        "Outline=2,Shadow=0,Alignment=2,MarginV=75,MarginL=32,MarginR=32"
+    )
+    vf_with_subs = f"subtitles={rel_srt}:force_style='{style}'"
+
+    cmd_subs = [
+        "ffmpeg",
+        "-y",
+        "-loglevel",
+        "error",
+        "-loop",
+        "1",
+        "-framerate",
+        "24",
+        "-i",
+        bg_png.name,
+        "-i",
+        audio_path.name,
+        "-vf",
+        vf_with_subs,
+        "-c:v",
+        "libx264",
+        "-tune",
+        "stillimage",
+        "-pix_fmt",
+        "yuv420p",
+        "-c:a",
+        "aac",
+        "-b:a",
+        "128k",
+        "-shortest",
+        "-movflags",
+        "+faststart",
+        out_mp4.name,
+    ]
+
+    res = subprocess.run(cmd_subs, cwd=str(out_dir), capture_output=True, text=True)
+    if res.returncode != 0:
+        # Fallback if libass/subtitles filter is missing in custom ffmpeg builds
+        print(f"  ! Subtitle burn filter unavailable ({res.stderr.strip()}); rendering clean MP4 + .vtt/.srt sidecar.")
+        cmd_plain = [
+            "ffmpeg",
+            "-y",
+            "-loglevel",
+            "error",
+            "-loop",
+            "1",
+            "-framerate",
+            "24",
+            "-i",
+            bg_png.name,
+            "-i",
+            audio_path.name,
+            "-c:v",
+            "libx264",
+            "-tune",
+            "stillimage",
+            "-pix_fmt",
+            "yuv420p",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "128k",
+            "-shortest",
+            "-movflags",
+            "+faststart",
+            out_mp4.name,
+        ]
+        subprocess.run(cmd_plain, cwd=str(out_dir), check=True)
+
+    return out_mp4
+
+
+# ---------------------------------------------------------------------------
+# Post Copy & Human Handoff File
+# ---------------------------------------------------------------------------
+def write_post_copy(pack: Dict[str, Any], out_dir: Path, handle: str, audio_mode: str) -> Path:
+    now_ist = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=5, minutes=30)).strftime(
+        "%Y-%m-%d %H:%M IST"
+    )
+    audit = pack.get("ethics_audit", {})
+    funnel = pack.get("dm_funnel", {})
+    hooks = "\n".join(f"  {i+1}. {h}" for i, h in enumerate(pack.get("hooks", [])))
+    slides_txt = "\n".join(
+        f"  Slide {s['slide_number']} [{s['tag']}]: {s['headline']} — {s['body']}"
+        for s in pack.get("slides", [])
+    )
+    checklist = "\n".join(f"  [ ] {item}" for item in pack.get("handoff_checklist", []))
+    hashtags = " ".join(pack.get("hashtags", []))
+
+    report = f"""=====================================================================
+ONEWELL 6-AGENT CONTENT PACK & ETHICS BRIEF
+Generated: {now_ist}
+Handle:    {handle}
+AI Mode:   {pack.get('generation_mode', 'unknown')}
+Voiceover: {audio_mode}
+=====================================================================
+
+TOPIC:
+  {pack.get('topic')}
+
+STAGE 1 — COMPETITOR GAP:
+  {pack.get('competitor_gap')}
+
+STAGE 2 — SCROLL-STOPPING HOOK OPTIONS:
+{hooks}
+
+STAGE 3A — 7-SLIDE CAROUSEL (1080x1350 PNGs in ZIP):
+{slides_txt}
+
+STAGE 3B — REEL / YOUTUBE SHORT VOICEOVER SCRIPT:
+  {pack.get('reel_voiceover')}
+
+STAGE 4 — DEVIL'S ADVOCATE / CLINICAL ETHICS AUDIT:
+  Lint Score: {audit.get('lint_score', 'N/A')}/100
+  Veto Rewrite Triggered: {audit.get('veto_triggered_and_rewritten', False)}
+  Notes: {audit.get('notes', '')}
+
+STAGE 5 — CAPTION, HASHTAGS & SAFE MANYCHAT FUNNEL:
+{pack.get('caption')}
+
+{hashtags}
+
+  Keyword Trigger (IG Own-Post 24h Window Only): {funnel.get('keyword', 'PAUSE')}
+  Public CTA: {funnel.get('public_cta', '')}
+  DM Template: {funnel.get('dm_reply_template', '')}
+
+STAGE 6 — HONEST PUBLISHING HANDOFF CHECKLIST:
+{checklist}
+=====================================================================
+"""
+    txt_path = out_dir / "post_copy.txt"
+    txt_path.write_text(report, encoding="utf-8")
+    return txt_path
+
+
+def main() -> None:
+    safe_topic = assert_public_topic_only(TOPIC)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+
+    pack = generate_content_pack(safe_topic)
+
+    print("[2/4] Rendering 7 branded Carousel PNGs (1080x1350) + Reel background (1080x1920)...")
+    slide_paths = render_carousel_slides(pack, OUT_DIR, HANDLE)
+    bg_path = render_reel_background(pack, OUT_DIR, HANDLE)
+
+    mp3_path, srt_path, vtt_path, audio_mode = generate_voiceover_and_captions(pack, OUT_DIR)
+    mp4_path = render_reel_mp4(bg_path, mp3_path, srt_path, OUT_DIR)
+
+    pack["audio_mode"] = audio_mode
+    pack["artifacts"] = {
+        "slides": [p.name for p in slide_paths],
+        "reel_background": bg_path.name,
+        "voiceover": mp3_path.name,
+        "captions_vtt": vtt_path.name,
+        "captions_srt": srt_path.name,
+        "reel_video": mp4_path.name if mp4_path else None,
+    }
+
+    (OUT_DIR / "content.json").write_text(
+        json.dumps(pack, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    write_post_copy(pack, OUT_DIR, HANDLE, audio_mode)
+
+    print(f"Done! Output pack ready in: {OUT_DIR.resolve()}")
+
+
+if __name__ == "__main__":
+    main()

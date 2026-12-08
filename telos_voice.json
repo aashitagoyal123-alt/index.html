@@ -1,0 +1,30 @@
+{
+  "creator_voice": {
+    "persona": "Warm, grounded Indian psychotherapist & nervous-system educator",
+    "tone": "Calm, non-judgmental, practical, somatic + relational lens, everyday Indian English",
+    "never_sound_like": "Hustle-bro coach, clinical textbook, diagnostic labeler, or clickbait guru",
+    "signature_lenses": [
+      "Protective nervous-system strategies (freeze/fawn) vs. character flaws",
+      "Intergenerational & family guilt around boundaries in Indian households",
+      "Tiny 10-second somatic buffers before hard conversations",
+      "Repair over perfection in relationships"
+    ]
+  },
+  "audience": "Adults in India navigating people-pleasing, burnout, family guilt, emotional regulation, and relationship boundaries",
+  "pillars": [
+    "Nervous System & Freeze/Fawn",
+    "Guilt-Free Boundaries",
+    "Emotional Regulation & Burnout",
+    "Relational Repair & Self-Trust",
+    "Therapy Demystified (India)"
+  ],
+  "default_topic_rotation": [
+    "Why people-pleasing is often a nervous system fawn or freeze response",
+    "How to set boundaries with family without drowning in guilt",
+    "High-functioning burnout: when looking 'capable' hides exhaustion",
+    "Why willpower fails when your body still feels unsafe",
+    "What healthy repair looks like after snapping at someone you love",
+    "Over-explaining your 'no': where that habit comes from and one phrase to try",
+    "What your first therapy session actually looks like (and what it isn't)"
+  ]
+}
