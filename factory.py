@@ -595,6 +595,8 @@ def call_gemini_fallback(topic: str, api_key: str, lang: Optional[str] = None) -
 
 
 def generate_content_pack(topic: str, lang: Optional[str] = None) -> Dict[str, Any]:
+    failures: List[str] = []
+
     if MODELS_TOKEN:
         try:
             print("[1/4] Calling GitHub Models (free gpt-4o-mini)...")
@@ -602,17 +604,21 @@ def generate_content_pack(topic: str, lang: Optional[str] = None) -> Dict[str, A
             return enforce_ethics_and_schema(raw_pack, topic)
         except Exception as exc:  # noqa: BLE001
             print(f"  ! GitHub Models fallback triggered: {exc}")
+            failures.append(f"github-models: {str(exc)[:120]}")
 
     if GEMINI_API_KEY:
         try:
-            print("[1/4] Trying optional Gemini free-tier fallback...")
+            print("[1/4] Trying Gemini free tier...")
             raw_pack = call_gemini_fallback(topic, GEMINI_API_KEY, lang)
             return enforce_ethics_and_schema(raw_pack, topic)
         except Exception as exc:  # noqa: BLE001
             print(f"  ! Gemini fallback failed: {exc}")
+            failures.append(f"gemini: {str(exc)[:200]}")
 
-    reason = "no_models_token" if not MODELS_TOKEN else "api_unreachable_or_rate_limited"
-    print(f"[1/4] Using verified Stillwell safe template mode ({reason}).")
+    # Carry the real reason into the pack, so the issue says why instead of
+    # "api_unreachable_or_rate_limited" for every possible cause.
+    reason = " | ".join(failures) or ("no_models_token" if not MODELS_TOKEN else "no provider configured")
+    print(f"[1/4] Using template mode — {reason}")
     return build_template_pack(topic, reason)
 
 
