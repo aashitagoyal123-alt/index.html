@@ -1,0 +1,95 @@
+name: Onewell Autonomous Therapist Agent (8 AM Brief + Media Studio)
+
+on:
+  # 1. Runs automatically every morning at 8:00 AM IST (02:30 UTC)
+  schedule:
+    - cron: '30 2 * * *'
+  # 2. Runs on 1-click from your GitHub Actions tab
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: 'Public Content Topic for 6-Agent Team (NO client data)'
+        required: false
+        default: 'Why people-pleasing is a nervous system freeze response'
+      handle:
+        description: 'Instagram / Creator Handle on slides'
+        required: false
+        default: '@yourtherapyhandle'
+  # 3. Triggered remotely from your Onewell Web App
+  repository_dispatch:
+    types: [build_content_pack]
+
+permissions:
+  contents: read
+  issues: write
+  models: read
+
+jobs:
+  run-agent-team:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install FFmpeg, Fonts & Neural Voice Engine
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+          python -m pip install --upgrade pip
+          pip install pillow edge-tts
+
+      - name: Run 6-Agent ContentOS Brain + Render 7 PNGs, MP3 & Reel MP4
+        env:
+          TOPIC: ${{ github.event.client_payload.topic || github.event.inputs.topic || 'How to set boundaries without guilt' }}
+          HANDLE: ${{ github.event.client_payload.handle || github.event.inputs.handle || '@yourtherapyhandle' }}
+          MODELS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python factory.py
+
+      - name: Package Downloadable Content ZIP (PNGs + MP3 + MP4 + Copy)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Content-Pack-${{ github.run_number }}
+          path: output_pack/
+          retention-days: 30
+
+      - name: Ensure Approval Queue Labels Exist
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh label create needs-tap --color c94a4a --description "Action needed from therapist (human tap required)" --force || true
+          gh label create content --color 4a6b5b --description "ContentOS pack ready for review/scheduling" --force || true
+          gh label create practice-alert --color d99b26 --description "Stillwell practice logistics alert" --force || true
+
+      - name: Send Morning Brief & Download Link via GitHub Issue (Auto-Emails You)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TOPIC: ${{ github.event.client_payload.topic || github.event.inputs.topic || 'How to set boundaries without guilt' }}
+        run: |
+          {
+            echo "### 🎬 Your 6-Agent Content Pack is Ready!"
+            echo "**1-Click Download (\`Content-Pack-${GITHUB_RUN_NUMBER}.zip\` — 7 Carousel PNGs + Voiceover MP3 + Captions \`.vtt\` + Captioned Reel MP4):**"
+            echo "👉 [Open Run #${GITHUB_RUN_NUMBER} & Scroll to Artifacts](https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})"
+            echo ""
+            echo "---"
+            echo "### 📝 Generated Scripts & Clinical Ethics Audit"
+            echo '```text'
+            cat output_pack/post_copy.txt
+            echo '```'
+            echo ""
+            echo "---"
+            echo "### 🧠 Chief of Staff Morning Checklist (Human-in-the-Loop)"
+            echo "- [ ] Open your **Onewell Web App** to review today's patients & tap 1-Tap WhatsApp Client Reminders"
+            echo "- [ ] Download \`Content-Pack-${GITHUB_RUN_NUMBER}.zip\` above & schedule Carousel/Reel in Meta Business Suite / YouTube Studio"
+            echo "- [ ] Share Story manually (IG API does not auto-publish full interactive Stories)"
+            echo "- [ ] Export signed SOAP notes to your encrypted **Anytype Clinical Vault**"
+          } > /tmp/issue_body.md
+
+          gh issue create \
+            --title "☀️ Onewell Pack #${GITHUB_RUN_NUMBER}: ${TOPIC}" \
+            --label "needs-tap,content" \
+            --body-file /tmp/issue_body.md

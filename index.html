@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Onewell — Therapist OS (Life HQ · Stillwell Practice · ContentOS)</title>
+  <style>
+    :root {
+      --bg: #f5f3ed;
+      --card: #ffffff;
+      --text: #1f2823;
+      --muted: #5f6c65;
+      --accent: #4a6b5b;
+      --accent-dark: #2f4a3e;
+      --urgent: #c94a4a;
+      --warn: #b87a14;
+      --border: #e0ddd5;
+      --soft: #eef3ef;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 72px; line-height: 1.45; }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand { font-weight: 700; font-size: 1.12rem; color: var(--accent-dark); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    nav button {
+      background: transparent;
+      border: 1px solid var(--border);
+      padding: 8px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    nav button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .container { max-width: 1080px; margin: 20px auto; padding: 0 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+    h2, h3 { margin-top: 0; color: var(--accent-dark); }
+    label.field-label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-top: 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      margin: 5px 0 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.94rem;
+      background: #fff;
+      color: var(--text);
+    }
+    .check-row { display: flex; align-items: flex-start; gap: 8px; font-size: 0.86rem; margin: 6px 0; }
+    .check-row input[type="checkbox"] { width: auto; margin: 3px 0 0; }
+    .btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      border: 1px solid var(--accent);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 0.88rem;
+      margin-right: 6px;
+      margin-top: 5px;
+    }
+    .btn-wa { background: #1fa855; border-color: #1fa855; color: #fff; }
+    .btn-outline { background: transparent; color: var(--accent-dark); border: 1px solid var(--accent); }
+    .btn-danger { background: var(--urgent); border-color: var(--urgent); color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+    .pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: #e8eee9;
+      color: var(--accent-dark);
+    }
+    .pill-urgent { background: #fdecec; color: var(--urgent); }
+    .pill-warn { background: #fff6e5; color: var(--warn); }
+    .banner {
+      background: var(--soft);
+      border-left: 4px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-size: 0.87rem;
+      margin-bottom: 16px;
+    }
+    .warn-box {
+      background: #fff9ec;
+      border-left: 4px solid var(--warn);
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+    }
+    .crisis-box {
+      background: #fdf2f2;
+      border-left: 4px solid var(--urgent);
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 0.87rem;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    code { background: #ece9e0; padding: 2px 6px; border-radius: 4px; font-size: 0.84rem; word-break: break-all; }
+    .muted { color: var(--muted); font-size: 0.84rem; }
+    .task-form-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+    @media (max-width: 760px) {
+      .task-form-grid { grid-template-columns: 1fr; }
+      header { padding: 12px 14px; }
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<!-- PUBLIC CLIENT BIO & INTAKE VIEW (Shown ONLY when URL has ?mode=client) -->
+<div id="clientPortalView" class="container hidden" style="max-width:520px;margin-top:36px;">
+  <div class="card">
+    <span class="pill" style="margin-bottom:10px;">Confidential 1:1 Therapy · India (Online / IST)</span>
+    <h2 id="pubPracticeName" style="margin-top:6px;">🛋️ 1:1 Therapy & Nervous System Practice</h2>
+    <p style="color:var(--muted);">
+      A calm, non-judgmental space for individual therapy, emotional regulation, boundaries, and grounded self-understanding.
+    </p>
+    <a id="pubIntakeBtn" class="btn btn-wa" style="width:100%;text-align:center;margin-bottom:10px;" target="_blank" rel="noopener" href="#">
+      💬 Request a Consultation on WhatsApp
+    </a>
+    <a id="pubResourceBtn" class="btn btn-outline" style="width:100%;text-align:center;" target="_blank" rel="noopener" href="#">
+      📥 Free Psychoeducational Reflection Sheets
+    </a>
+    <p class="muted" style="margin-top:14px;margin-bottom:0;">
+      <strong>Privacy & Consent Note:</strong> Intake inquiries collect minimal scheduling details only. Informed consent (aligned with India's Mental Healthcare Act 2017 & DPDP Act 2023 principles) is reviewed together before your first session.
+    </p>
+  </div>
+  <div class="crisis-box">
+    <strong>⚠️ Emergency & Response Boundary (Not a 24/7 Crisis Service):</strong><br/>
+    Messages are checked during working hours only. If you or someone near you is in immediate emotional distress, danger, or suicidal crisis, please call <strong>Tele-MANAS at <a href="tel:14416" style="color:var(--urgent);">14416</a></strong> or <strong><a href="tel:18008914416" style="color:var(--urgent);">1800-891-4416</a></strong> (24/7 Free Govt. of India Mental Health Helpline), or visit your nearest hospital emergency room.
+  </div>
+</div>
+
+<!-- THERAPIST OS VIEW -->
+<div id="therapistAppView">
+  <header>
+    <div class="brand">
+      🌿 Onewell Therapist OS
+      <span class="pill">₹0 GitHub Edition</span>
+    </div>
+    <nav id="mainNav">
+      <button type="button" data-tab="hq" class="active" onclick="showTab('hq', this)">🧠 Life HQ</button>
+      <button type="button" data-tab="practice" onclick="showTab('practice', this)">🛋️ Practice</button>
+      <button type="button" data-tab="studio" onclick="showTab('studio', this)">🎬 ContentOS</button>
+      <button type="button" data-tab="settings" onclick="showTab('settings', this)">⚙️ Settings & Vault</button>
+    </nav>
+  </header>
+
+  <div class="container">
+    <!-- TAB 1: LIFE ORGANISER HQ -->
+    <section id="tab-hq">
+      <div class="banner">
+        <strong>🔒 Data-Flow Firewall:</strong> Client codes & schedules stay in this browser's <code>localStorage</code> (never sent to GitHub or cloud AI). Keep detailed clinical records inside your encrypted <strong>Anytype</strong> vault. Note: <code>?mode=client</code> is a URL view switch, not password protection—only use therapist tabs on your own personal devices.
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>🛋️ Today's Scheduled Patients (IST)</h3>
+          <div id="todayPatientsList"></div>
+        </div>
+        <div class="card">
+          <h3>💰 Practice Finance Snapshot</h3>
+          <p><strong>Paid (Recorded):</strong> ₹<span id="statPaid">0</span></p>
+          <p><strong>Outstanding (Invoice Sent):</strong> ₹<span id="statUnpaid">0</span> <span class="muted">(Drafts excluded)</span></p>
+          <p><strong>Open Items Needing Your Tap:</strong> <span id="statNeedsTap">0</span></p>
+          <p class="muted" style="margin-bottom:0;">Payment status is manually ticked ("Draft → Invoice Sent → Paid").</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🔥 Master "Needs You" Queue (Urgent × Important)</h3>
+        <div class="task-form-grid">
+          <input id="taskTitle" placeholder="Capture task, bill, life errand, or content review..." />
+          <select id="taskDept">
+            <option>🧠 Life</option>
+            <option>🛋️ Practice</option>
+            <option>🎬 Content</option>
+          </select>
+          <select id="taskPriority">
+            <option value="1">1 - 🔥 Urgent + Important</option>
+            <option value="2">2 - 🎯 Important, Not Urgent</option>
+            <option value="3">3 - ⚡ Urgent, Quick Tap</option>
+            <option value="4">4 - 🧊 Later</option>
+          </select>
+          <input type="date" id="taskDate" />
+          <button type="button" class="btn" onclick="addTask()">+ Add</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Priority</th><th>Task</th><th>Domain</th><th>Due</th><th>Action</th></tr></thead>
+            <tbody id="taskTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: STILLWELL THERAPY PRACTICE MANAGER -->
+    <section id="tab-practice" class="hidden">
+      <div class="warn-box">
+        <strong>Stillwell Clinical Rule:</strong> Store clients by <strong>Pseudonym Code</strong> (<code>CL-014</code>; for couples use separate codes <code>CL-14A</code> & <code>CL-14B</code>). Every client WhatsApp opens as a 1-tap draft so <em>you</em> review and press send—never auto-transmitted.
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>➕ Log Session & Separate Consents</h3>
+          <label class="field-label" for="clCode">Client Code (Pseudonym Shield)</label>
+          <input id="clCode" placeholder="e.g. CL-014 (or CL-14A / CL-14B for couples)" />
+          <label class="field-label" for="clName">First Name / Alias (Stays on this device only — optional)</label>
+          <input id="clName" placeholder="Optional local alias" />
+          <label class="field-label" for="clPhone">WhatsApp Number with Country Code (digits only)</label>
+          <input id="clPhone" placeholder="e.g. 919876543210" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div>
+              <label class="field-label" for="clTime">Session Date & Time (IST)</label>
+              <input type="datetime-local" id="clTime" />
+            </div>
+            <div>
+              <label class="field-label" for="clFee">Fee (INR ₹)</label>
+              <input type="number" id="clFee" placeholder="1500" value="1500" />
+            </div>
+          </div>
+
+          <div style="margin:6px 0 12px;padding:10px;background:var(--soft);border-radius:8px;">
+            <strong style="font-size:0.83rem;">Separate Consents (Default Off — Tick Only What Client Signed):</strong>
+            <label class="check-row"><input type="checkbox" id="clConsentPolicy" /> <span>1. Therapy Policy & Boundaries Consent Signed</span></label>
+            <label class="check-row"><input type="checkbox" id="clConsentRemind" /> <span>2. WhatsApp Logistics / Session Reminder Opt-In</span></label>
+            <label class="check-row"><input type="checkbox" id="clConsentAi" /> <span>3. Optional Coded-Only Note Structuring (Heidi / Local Jan.ai — never public cloud AI)</span></label>
+            <label class="check-row"><input type="checkbox" id="clConsentWaitlist" /> <span>4. Waitlist / Slot-Opening Notification Opt-In</span></label>
+          </div>
+
+          <button type="button" class="btn" onclick="addClientSession()">Save Coded Session</button>
+        </div>
+
+        <div class="card">
+          <h3>📝 Stillwell SOAP Scribe (Local Template → Anytype)</h3>
+          <p class="muted">Zero cloud calls. Structures coded shorthand locally with <code>[DRAFT — REQUIRES CLINICIAN SIGNATURE]</code> for your encrypted Anytype vault.</p>
+          <label class="field-label" for="noteCode">Client Code Only (Never enter full name)</label>
+          <input id="noteCode" placeholder="e.g. CL-014" />
+          <label class="field-label" for="noteRaw">Coded Shorthand / Themes</label>
+          <textarea id="noteRaw" rows="5" placeholder="Subjective themes, somatic/affect observations, interventions used, plan..."></textarea>
+          <label class="field-label" for="noteHomework">Homework / Reflection Resource</label>
+          <input id="noteHomework" placeholder="e.g. 10-second boundary pause + grounding worksheet" />
+          <button type="button" class="btn" onclick="structureSoapNote()">✨ Format SOAP Draft</button>
+          <button type="button" class="btn btn-outline" onclick="exportNoteToAnytype()">📥 Export .md for Anytype</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📋 Coded Client Tracker, 1-Tap WhatsApp & UPI Invoices</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Client Code</th><th>Session (IST)</th><th>Consents</th><th>Fee & Status</th><th>1-Tap Human-Transmit Actions</th></tr></thead>
+            <tbody id="clientTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CONTENTOS 6-AGENT STUDIO -->
+    <section id="tab-studio" class="hidden">
+      <div class="grid">
+        <div class="card">
+          <h3>🏭 Trigger GitHub 6-Agent Media Factory (₹0)</h3>
+          <p class="muted">
+            Sends a <strong>public psychoeducational topic</strong> to GitHub Actions → runs Competitor Critic, Hook Researcher, Writer, Clinical Ethics Veto, DM Funnel & Checklist → builds <strong>7 Carousel PNGs + Voiceover MP3 + <code>.vtt</code> + Captioned Reel MP4</strong> and emails you a GitHub Issue.
+          </p>
+          <label class="field-label" for="contentTopic">Public Content Topic (Firewall blocks CL-codes & phone numbers)</label>
+          <input id="contentTopic" placeholder="e.g. Why people-pleasing is a nervous system freeze response" />
+          <button type="button" class="btn" onclick="triggerGitHubFactory()">🚀 Dispatch to GitHub Factory</button>
+          <a id="ghActionsLink" class="btn btn-outline" target="_blank" rel="noopener" href="https://github.com/aashitagoyal123-alt/index.html/actions">📦 Open GitHub Actions</a>
+          <a id="ghIssuesLink" class="btn btn-outline" target="_blank" rel="noopener" href="https://github.com/aashitagoyal123-alt/index.html/issues">📬 Approval Issues Queue</a>
+          <div id="factoryStatus" style="margin-top:10px;font-size:0.87rem;"></div>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+          <strong style="font-size:0.84rem;">Recent Dispatches from This Browser:</strong>
+          <div id="factoryHistoryList" class="muted" style="margin-top:6px;"></div>
+        </div>
+
+        <div class="card">
+          <h3>🛡️ Comment & DM Safety Triage</h3>
+          <p class="muted">Flags crisis, medical, medication, diagnosis, abuse, legal, or fee/money messages so they are <strong>never</strong> answered with a generic template.</p>
+          <textarea id="commentInput" rows="4" placeholder="Paste audience comment or Instagram DM here before replying..."></textarea>
+          <button type="button" class="btn" onclick="triageComment()">🔍 Check Safety & Draft</button>
+          <div id="commentOutput" style="margin-top:10px;font-size:0.88rem;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📅 Honest Platform Publishing Handoff</h3>
+        <p class="muted">
+          <strong>Honesty Rules:</strong> Nothing is marked "Published" automatically. IG Carousels & Reels can be batch-scheduled in Meta Business Suite (~15 min/week). <strong>IG Stories</strong> require manual tap-to-post for interactive stickers. <strong>YouTube Shorts</strong> upload via Studio (custom thumbnails/music limits apply). <strong>TikTok</strong> requires human privacy selection. <strong>ManyChat</strong> free keyword DMs apply to own IG posts within the 24h window only.
+        </p>
+        <a class="btn btn-outline" target="_blank" rel="noopener" href="https://business.facebook.com/latest/composer">📱 Meta Business Suite</a>
+        <a class="btn btn-outline" target="_blank" rel="noopener" href="https://studio.youtube.com">▶️ YouTube Studio</a>
+        <a class="btn btn-outline" target="_blank" rel="noopener" href="https://manychat.com">💬 ManyChat (IG 24h Keyword Funnel)</a>
+      </div>
+    </section>
+
+    <!-- TAB 4: SETTINGS, GITHUB & ANYTYPE VAULT -->
+    <section id="tab-settings" class="hidden">
+      <div class="grid">
+        <div class="card">
+          <h3>⚙️ Practice, Bio Page & GitHub Connection</h3>
+          <label class="field-label" for="cfgPracticeName">Public Bio Heading (Shown on <code>?mode=client</code>)</label>
+          <input id="cfgPracticeName" placeholder="🛋️ 1:1 Therapy & Nervous System Practice" />
+          <label class="field-label" for="cfgHandle">Creator Handle (Printed on Carousel PNGs & Reels)</label>
+          <input id="cfgHandle" placeholder="@yourtherapyhandle" />
+          <label class="field-label" for="cfgRepo">GitHub Repo (<code>owner/repo</code>)</label>
+          <input id="cfgRepo" placeholder="aashitagoyal123-alt/index.html" />
+          <label class="field-label" for="cfgToken">GitHub PAT Token (<code>repo</code> + <code>workflow</code> scopes — stored in this browser's localStorage)</label>
+          <input id="cfgToken" type="password" placeholder="ghp_... or github_pat_... (leave blank if triggering from GitHub UI)" />
+          <label class="field-label" for="cfgUpi">UPI ID for Session Invoices</label>
+          <input id="cfgUpi" placeholder="yourname@okaxis" />
+          <label class="field-label" for="cfgPhone">Practice WhatsApp (with 91, digits only)</label>
+          <input id="cfgPhone" placeholder="919876543210" />
+          <label class="field-label" for="cfgResourceUrl">Free Worksheet / Resource URL (for Public Bio Page)</label>
+          <input id="cfgResourceUrl" placeholder="https://..." />
+          <button type="button" class="btn" onclick="saveSettings()">💾 Save Settings Locally</button>
+          <p class="muted" style="margin-top:8px;margin-bottom:0;">
+            Security note: Your PAT token sits in browser <code>localStorage</code> for personal 1-tap dispatch. Only save it on your own locked phone/laptop.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>📦 Anytype Vault, Fossify (.ics) & Backup</h3>
+          <p class="muted">Since localStorage is per-device/per-browser, export backups regularly and keep clinical notes in Anytype.</p>
+          <button type="button" class="btn" onclick="exportAllToAnytype()">📥 Export HQ Snapshot (.md for Anytype)</button>
+          <button type="button" class="btn btn-outline" onclick="exportBackupJson()">💾 Download JSON Backup</button>
+          <label class="btn btn-outline" style="cursor:pointer;">
+            📂 Restore JSON Backup
+            <input type="file" accept=".json,application/json" style="display:none;" onchange="importBackupJson(event)" />
+          </label>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
+          <p style="font-size:0.86rem;margin-bottom:6px;"><strong>🔗 Your Public Client Bio Link (for Instagram / YouTube Bio):</strong></p>
+          <code id="publicBioUrl"></code>
+          <div style="margin-top:8px;">
+            <a id="previewBioBtn" class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="?mode=client">👁️ Preview Client Bio View</a>
+          </div>
+          <p class="muted" style="margin-top:8px;margin-bottom:0;">
+            Note: Public visitors don't read your local browser storage—set default WhatsApp/resource links or pass <code>?mode=client&amp;wa=91...</code> when sharing if needed.
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+const DB_KEY = 'onewell.therapist.os.v1';
+
+function todayISTDateStr() {
+  const ist = new Date(Date.now() + (5.5 * 60 * 60 * 1000));
+  return ist.toISOString().slice(0, 10);
+}
+
+function defaultDateTimeLocal() {
+  const d = new Date();
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0, 16);
+}
+
+function esc(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function cleanPhone(raw) {
+  return String(raw ?? '').replace(/[^\d]/g, '');
+}
+
+const DEFAULT_STATE = {
+  tasks: [
+    {
+      id: 1,
+      title: 'Run & verify first Content-Pack workflow on GitHub Actions',
+      dept: '🎬 Content',
+      priority: '1',
+      due: todayISTDateStr(),
+      done: false
+    }
+  ],
+  clients: [
+    {
+      id: 101,
+      code: 'CL-001',
+      name: 'Sample Client',
+      phone: '919876543210',
+      time: defaultDateTimeLocal(),
+      fee: 1500,
+      status: 'Draft',
+      consentPolicy: true,
+      consentRemind: true,
+      consentAi: false,
+      consentWaitlist: false
+    }
+  ],
+  dispatches: [],
+  settings: {
+    practiceName: '🛋️ 1:1 Therapy & Nervous System Practice',
+    handle: '@yourtherapyhandle',
+    repo: 'aashitagoyal123-alt/index.html',
+    token: '',
+    upi: 'therapist@upi',
+    phone: '919876543210',
+    resourceUrl: ''
+  }
+};
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(DB_KEY);
+    if (!raw) return structuredClone(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    return {
+      tasks: Array.isArray(parsed.tasks) ? parsed.tasks : DEFAULT_STATE.tasks,
+      clients: Array.isArray(parsed.clients) ? parsed.clients.map(c => ({
+        consentPolicy: Boolean(c.consentPolicy ?? c.consent),
+        consentRemind: Boolean(c.consentRemind ?? c.consent),
+        consentAi: Boolean(c.consentAi ?? c.aiConsent),
+        consentWaitlist: Boolean(c.consentWaitlist),
+        ...c
+      })) : DEFAULT_STATE.clients,
+      dispatches: Array.isArray(parsed.dispatches) ? parsed.dispatches : [],
+      settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) }
+    };
+  } catch (_) {
+    return structuredClone(DEFAULT_STATE);
+  }
+}
+
+function save() {
+  localStorage.setItem(DB_KEY, JSON.stringify(state));
+  render();
+}
+
+function showTab(id, btnEl) {
+  ['hq', 'practice', 'studio', 'settings'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('hidden', t !== id);
+  });
+  document.querySelectorAll('#mainNav button').forEach(b => {
+    b.classList.toggle('active', b === btnEl || b.dataset.tab === id);
+  });
+}
+
+function addTask() {
+  const title = document.getElementById('taskTitle').value.trim();
+  if (!title) return;
+  state.tasks.push({
+    id: Date.now(),
+    title,
+    dept: document.getElementById('taskDept').value,
+    priority: document.getElementById('taskPriority').value,
+    due: document.getElementById('taskDate').value || todayISTDateStr(),
+    done: false
+  });
+  document.getElementById('taskTitle').value = '';
+  save();
+}
+
+function completeTask(id) {
+  const t = state.tasks.find(x => x.id === id);
+  if (t) t.done = true;
+  save();
+}
+
+function addClientSession() {
+  const codeInput = document.getElementById('clCode').value.trim().toUpperCase();
+  const code = codeInput || ('CL-' + Math.floor(100 + Math.random() * 900));
+  const name = document.getElementById('clName').value.trim();
+  const phone = cleanPhone(document.getElementById('clPhone').value);
+  const time = document.getElementById('clTime').value || defaultDateTimeLocal();
+  const fee = Math.max(0, Number(document.getElementById('clFee').value || 1500));
+
+  const consentPolicy = document.getElementById('clConsentPolicy').checked;
+  const consentRemind = document.getElementById('clConsentRemind').checked;
+  const consentAi = document.getElementById('clConsentAi').checked;
+  const consentWaitlist = document.getElementById('clConsentWaitlist').checked;
+
+  state.clients.push({
+    id: Date.now(),
+    code,
+    name,
+    phone,
+    time,
+    fee,
+    status: 'Draft',
+    consentPolicy,
+    consentRemind,
+    consentAi,
+    consentWaitlist
+  });
+
+  if (!consentPolicy) {
+    state.tasks.push({
+      id: Date.now() + 1,
+      title: `Collect signed Therapy Policy Consent before session (${code})`,
+      dept: '🛋️ Practice',
+      priority: '1',
+      due: time.slice(0, 10),
+      done: false
+    });
+  }
+
+  document.getElementById('clCode').value = '';
+  document.getElementById('clName').value = '';
+  document.getElementById('clPhone').value = '';
+  document.getElementById('clConsentPolicy').checked = false;
+  document.getElementById('clConsentRemind').checked = false;
+  document.getElementById('clConsentAi').checked = false;
+  document.getElementById('clConsentWaitlist').checked = false;
+  save();
+}
+
+function deleteClientSession(id) {
+  if (!confirm('Remove this session entry from local browser storage?')) return;
+  state.clients = state.clients.filter(c => c.id !== id);
+  save();
+}
+
+function cyclePayStatus(id) {
+  const order = ['Draft', 'Invoice Sent', 'Paid'];
+  const c = state.clients.find(x => x.id === id);
+  if (c) c.status = order[(order.indexOf(c.status) + 1) % order.length];
+  save();
+}
+
+function downloadICS(id) {
+  const c = state.clients.find(x => x.id === id);
+  if (!c) return;
+  const startDate = new Date(c.time);
+  if (isNaN(startDate.getTime())) return alert('Invalid session date/time.');
+  const dt = startDate.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+  const uid = `onewell-${c.id}@local`;
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Onewell Stillwell//Therapist OS//EN',
+    'BEGIN:VEVENT',
+    `UID:${uid}`,
+    `DTSTAMP:${dt}`,
+    `DTSTART:${dt}`,
+    'DURATION:PT50M',
+    `SUMMARY:Therapy Session (${c.code})`,
+    `DESCRIPTION:Coded Stillwell Session ${c.code} (Clinical notes in Anytype only)`,
+    'END:VEVENT',
+    'END:VCALENDAR'
+  ].join('\r\n');
+
+  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `session-${c.code}.ics`;
+  a.click();
+}
+
+function printInvoice(id) {
+  const c = state.clients.find(x => x.id === id);
+  if (!c) return;
+  const upi = (state.settings.upi || 'therapist@upi').trim();
+  const upiUri = `upi://pay?pa=${encodeURIComponent(upi)}&am=${encodeURIComponent(c.fee)}&cu=INR&tn=${encodeURIComponent('Session ' + c.code)}`;
+  const w = window.open('', '_blank');
+  if (!w) return alert('Pop-up blocked — allow pop-ups to print PDF invoice.');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Invoice ${esc(c.code)}</title></head>
+    <body style="font-family:system-ui,sans-serif;padding:36px;max-width:520px;margin:24px auto;border:1px solid #d5d2c8;border-radius:12px;color:#1f2823;">
+      <h2 style="margin-top:0;color:#2f4a3e;">🧾 Therapy Session Receipt / Invoice</h2>
+      <p><strong>Client Reference Code:</strong> ${esc(c.code)}${c.name ? ' (' + esc(c.name) + ')' : ''}</p>
+      <p><strong>Session Date & Time:</strong> ${esc(new Date(c.time).toLocaleString('en-IN'))}</p>
+      <p><strong>Professional Fee:</strong> ₹${esc(c.fee)}</p>
+      <p><strong>Status:</strong> ${esc(c.status)}</p>
+      <p><strong>UPI ID:</strong> <code>${esc(upi)}</code></p>
+      <p><a href="${esc(upiUri)}" style="color:#2f4a3e;font-weight:600;">📲 Open in UPI App (₹${esc(c.fee)})</a></p>
+      <hr style="border:none;border-top:1px solid #e0ddd5;margin:20px 0;"/>
+      <small style="color:#5f6c65;">Confidential Professional Receipt • Generated locally via Onewell Stillwell Practice Manager.<br/>Note: Consult your Chartered Accountant regarding GST/tax applicability for your practice structure.</small>
+      <script>window.print();<\/script>
+    </body></html>`);
+  w.document.close();
+}
+
+function structureSoapNote() {
+  const code = (document.getElementById('noteCode').value.trim() || 'CL-XXX').toUpperCase();
+  const raw = document.getElementById('noteRaw').value.trim();
+  const hw = document.getElementById('noteHomework').value.trim() || '10-second somatic pause & boundary check-in';
+  if (!raw) return alert('Enter coded session shorthand first.');
+  if (raw.startsWith('[DRAFT — REQUIRES CLINICIAN SIGNATURE]')) return;
+
+  document.getElementById('noteRaw').value =
+`[DRAFT — REQUIRES CLINICIAN SIGNATURE]
+CLIENT CODE: ${code} (Pseudonymized — No Identifying PII)
+DATE (IST): ${new Date().toLocaleDateString('en-IN')}
+
+S — SUBJECTIVE & SESSION THEMES:
+- ${raw}
+
+O — OBJECTIVE / CLINICAL OBSERVATIONS:
+- [Clinician to verify affect, regulation, orientation, and engagement]
+
+A — ASSESSMENT / FORMULATION (Non-automated):
+- [Clinician formulation — edit before signing]
+
+P — PLAN & HOMEWORK:
+- Assigned Reflection / Practice: ${hw}
+- Emergency Boundary Included: Not a 24/7 crisis line (Tele-MANAS 14416)
+
+CLINICIAN SIGNATURE & DATE: _______________________`;
+}
+
+function exportNoteToAnytype() {
+  const code = (document.getElementById('noteCode').value.trim() || 'CL-NOTE').toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+  const body = document.getElementById('noteRaw').value.trim();
+  if (!body) return alert('Nothing in SOAP note box to export.');
+  const md = `# Stillwell Clinical Note — ${code}\n\n${body}\n`;
+  const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `Anytype-SOAP-${code}-${todayISTDateStr()}.md`;
+  a.click();
+}
+
+function triageComment() {
+  const txt = document.getElementById('commentInput').value.trim();
+  const out = document.getElementById('commentOutput');
+  if (!txt) return;
+
+  const crisisOrClinicalRegex = /(suicid|kill myself|end my life|want to die|self[- ]?harm|cut myself|overdose|crisis|emergency|hopeless|abuse|violent|hit me|unsafe at home|diagnos|do i have|bpd|adhd|bipolar|ocd|ptsd|medicat|antidepressant|ssri|dosage|pill|stop taking|lawyer|legal|court|police|sue|refund|fee|charge|money|cost of session)/i;
+
+  if (crisisOrClinicalRegex.test(txt)) {
+    out.innerHTML = `<div class="crisis-box">
+      <strong>🛑 ESCALATE TO HUMAN — DO NOT USE TEMPLATE OR AUTO-DM!</strong><br/>
+      Detected crisis, clinical/medication, abuse, legal, or fee/money language. Never send a funnel reply.<br/><br/>
+      <em>If acute distress is expressed publicly/privately, respond manually with care and share:</em><br/>
+      "I hear how heavy this feels. Please know social media DMs/comments aren't monitored 24/7 and cannot provide crisis or medical care—if you're in India and need immediate support right now, please call <strong>Tele-MANAS at 14416</strong> (free, 24/7) or reach your nearest emergency room."
+    </div>`;
+  } else {
+    out.innerHTML = `<div class="banner">
+      <strong>✅ Low-Risk Educational Comment — Draft for Human Paste:</strong><br/>
+      "Thank you for reflecting here 🌿 Glad this perspective resonated. (Gentle reminder: posts here are for educational reflection, not personal therapy!)"
+    </div>`;
+  }
+}
+
+async function triggerGitHubFactory() {
+  const topic = document.getElementById('contentTopic').value.trim();
+  const statusEl = document.getElementById('factoryStatus');
+  if (!topic) return alert('Enter a public content topic first.');
+
+  // Client-side privacy firewall
+  if (/\bCL-\d{2,4}[A-Z]?\b/i.test(topic) || /(\+?91[\s-]?)?[6-9]\d{9}\b/.test(topic)) {
+    statusEl.innerHTML = `<div class="crisis-box"><strong>🛑 Blocked by Data-Flow Firewall:</strong> Topic looks like it contains a Client Code (CL-XXX) or phone number. Only public psychoeducational topics may touch GitHub.</div>`;
+    return;
+  }
+
+  const repo = (state.settings.repo || '').trim();
+  const token = (state.settings.token || '').trim();
+  const handle = (state.settings.handle || '@yourtherapyhandle').trim();
+
+  if (!repo || !token) {
+    statusEl.innerHTML = `<div class="warn-box">⚠️ No PAT token saved in <b>⚙️ Settings & Vault</b>. Either add a token (scopes: <code>repo</code> + <code>workflow</code>) for 1-tap dispatch, OR <a target="_blank" rel="noopener" href="https://github.com/${esc(repo || 'aashitagoyal123-alt/index.html')}/actions">run directly inside GitHub Actions → Run workflow</a> (₹0, no token needed).</div>`;
+    return;
+  }
+
+  statusEl.innerHTML = '⏳ Dispatching public topic to GitHub Actions...';
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repo}/dispatches`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Accept': 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28'
+      },
+      body: JSON.stringify({
+        event_type: 'build_content_pack',
+        client_payload: { topic, handle }
+      })
+    });
+
+    if (res.status === 204 || res.ok) {
+      state.dispatches.unshift({
+        ts: new Date().toLocaleString('en-IN'),
+        topic,
+        status: 'Placed (Running on GitHub)',
+        url: `https://github.com/${repo}/actions`
+      });
+      state.dispatches = state.dispatches.slice(0, 8);
+      save();
+      statusEl.innerHTML = `<div class="banner">✅ <strong>Placed!</strong> GitHub Actions is building your 7 Carousel PNGs, Voiceover MP3, <code>.vtt</code> & Reel MP4 (~2 mins). You'll get a GitHub Issue email when ready. <a target="_blank" rel="noopener" href="https://github.com/${esc(repo)}/actions">Open Actions Run</a></div>`;
+      document.getElementById('contentTopic').value = '';
+    } else {
+      statusEl.innerHTML = `<div class="crisis-box">⚠️ GitHub returned HTTP ${res.status}. Verify Repo (<code>owner/repo</code>), confirm workflow file is on the default <code>main</code> branch, and check PAT scopes (<code>repo</code> + <code>workflow</code>).</div>`;
+    }
+  } catch (e) {
+    statusEl.innerHTML = `<div class="crisis-box">⚠️ Network Error: ${esc(e.message)}</div>`;
+  }
+}
+
+function saveSettings() {
+  state.settings.practiceName = document.getElementById('cfgPracticeName').value.trim() || DEFAULT_STATE.settings.practiceName;
+  state.settings.handle = document.getElementById('cfgHandle').value.trim() || '@yourtherapyhandle';
+  state.settings.repo = document.getElementById('cfgRepo').value.trim() || 'aashitagoyal123-alt/index.html';
+  state.settings.token = document.getElementById('cfgToken').value.trim();
+  state.settings.upi = document.getElementById('cfgUpi').value.trim() || 'therapist@upi';
+  state.settings.phone = cleanPhone(document.getElementById('cfgPhone').value) || '919876543210';
+  state.settings.resourceUrl = document.getElementById('cfgResourceUrl').value.trim();
+  save();
+  alert('Settings saved in this browser!');
+}
+
+function exportAllToAnytype() {
+  let md = `# Onewell Therapist HQ Snapshot (${todayISTDateStr()})\n\n## 🔥 Open Priority Queue\n`;
+  state.tasks.filter(t => !t.done).forEach(t => {
+    md += `- [ ] [P${t.priority}] ${t.title} (${t.dept}) — Due: ${t.due}\n`;
+  });
+  md += `\n## 🛋️ Coded Practice Sessions (Logistics Only)\n`;
+  state.clients.forEach(c => {
+    md += `- **${c.code}** | ${c.time} | ₹${c.fee} | Status: ${c.status} | Policy:${c.consentPolicy ? 'Yes' : 'No'} Remind:${c.consentRemind ? 'Yes' : 'No'}\n`;
+  });
+  const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `Anytype-Onewell-HQ-${todayISTDateStr()}.md`;
+  a.click();
+}
+
+function exportBackupJson() {
+  const copy = { ...state, settings: { ...state.settings, token: '' } };
+  const blob = new Blob([JSON.stringify(copy, null, 2)], { type: 'application/json;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `onewell-backup-${todayISTDateStr()}.json`;
+  a.click();
+}
+
+function importBackupJson(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const imported = JSON.parse(String(reader.result));
+      if (!Array.isArray(imported.tasks) || !Array.isArray(imported.clients)) {
+        throw new Error('Invalid backup structure');
+      }
+      const keepToken = state.settings.token;
+      state = {
+        tasks: imported.tasks,
+        clients: imported.clients,
+        dispatches: Array.isArray(imported.dispatches) ? imported.dispatches : [],
+        settings: { ...DEFAULT_STATE.settings, ...(imported.settings || {}), token: imported.settings?.token || keepToken }
+      };
+      save();
+      alert('Backup restored!');
+    } catch (err) {
+      alert('Could not restore JSON: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+function render() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('mode') === 'client') {
+    document.getElementById('therapistAppView').classList.add('hidden');
+    document.getElementById('clientPortalView').classList.remove('hidden');
+
+    const waNumber = cleanPhone(params.get('wa') || state.settings.phone || '919876543210');
+    const practiceTitle = params.get('title') || state.settings.practiceName || DEFAULT_STATE.settings.practiceName;
+    const resUrl = params.get('res') || state.settings.resourceUrl || '';
+
+    document.getElementById('pubPracticeName').textContent = practiceTitle;
+    document.getElementById('pubIntakeBtn').href =
+      `https://wa.me/${waNumber}?text=${encodeURIComponent('Hi, I would like to inquire about 1:1 therapy availability. (I understand this WhatsApp is for scheduling only and is not a 24/7 crisis line; emergency support in India is Tele-MANAS 14416).')}`;
+
+    const resBtn = document.getElementById('pubResourceBtn');
+    if (resUrl) {
+      resBtn.href = resUrl;
+      resBtn.classList.remove('hidden');
+    } else {
+      resBtn.classList.add('hidden');
+    }
+    return;
+  }
+
+  // Priority Queue
+  const labels = {
+    '1': '1 · 🔥 Urgent+Important',
+    '2': '2 · 🎯 Important',
+    '3': '3 · ⚡ Quick Tap',
+    '4': '4 · 🧊 Later'
+  };
+  const openTasks = [...state.tasks]
+    .filter(t => !t.done)
+    .sort((a, b) => String(a.priority).localeCompare(String(b.priority)) || String(a.due).localeCompare(String(b.due)));
+
+  document.getElementById('statNeedsTap').textContent = openTasks.length;
+  document.getElementById('taskDate').value = document.getElementById('taskDate').value || todayISTDateStr();
+
+  document.getElementById('taskTableBody').innerHTML = openTasks.map(t => `
+    <tr>
+      <td><span class="pill ${t.priority === '1' ? 'pill-urgent' : ''}">${esc(labels[t.priority] || t.priority)}</span></td>
+      <td>${esc(t.title)}</td>
+      <td>${esc(t.dept)}</td>
+      <td>${esc(t.due)}</td>
+      <td><button type="button" class="btn btn-outline btn-sm" onclick="completeTask(${Number(t.id)})">✔️ Done</button></td>
+    </tr>
+  `).join('') || '<tr><td colspan="5" class="muted">Queue clear! 🎉</td></tr>';
+
+  // Practice & Finance
+  let paid = 0;
+  let unpaid = 0;
+  const todayStr = todayISTDateStr();
+  let todayHtml = '';
+
+  document.getElementById('clientTableBody').innerHTML = state.clients.map(c => {
+    const feeNum = Number(c.fee || 0);
+    if (c.status === 'Paid') paid += feeNum;
+    if (c.status === 'Invoice Sent') unpaid += feeNum; // Drafts excluded per Stillwell rule
+
+    const greetingName = c.name ? c.name : 'there';
+    const timeFormatted = isNaN(new Date(c.time).getTime()) ? c.time : new Date(c.time).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+    const phoneDigits = cleanPhone(c.phone);
+
+    const waRemind = `https://wa.me/${phoneDigits}?text=${encodeURIComponent(
+      `Hi ${greetingName}, gentle reminder for our scheduled session on ${timeFormatted} (IST). Please let me know at least 24 hours ahead if we need to reschedule. (Logistics message only — for 24/7 crisis support in India, call Tele-MANAS at 14416.)`
+    )}`;
+    const waHomework = `https://wa.me/${phoneDigits}?text=${encodeURIComponent(
+      `Hi ${greetingName}, thank you for today's session. Sharing your reflection practice & session invoice (Ref ${c.code}: ₹${feeNum} via UPI ${state.settings.upi}). Please note this number is checked during work hours for logistics only; for 24/7 crisis support call Tele-MANAS 14416.`
+    )}`;
+
+    const canWhatsApp = Boolean(phoneDigits) && Boolean(c.consentPolicy) && Boolean(c.consentRemind);
+
+    if (String(c.time || '').slice(0, 10) === todayStr) {
+      todayHtml += `<div style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+        <strong>${esc(c.code)}</strong>${c.name ? ' <span class="muted">(' + esc(c.name) + ')</span>' : ''} — ${esc(timeFormatted)}
+        ${canWhatsApp
+          ? `<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="${esc(waRemind)}">📲 1-Tap Remind</a>`
+          : `<span class="pill pill-warn">Check Consent/Phone</span>`}
+      </div>`;
+    }
+
+    const consentBadges = [
+      c.consentPolicy ? '<span class="pill">Policy ✓</span>' : '<span class="pill pill-urgent">No Policy</span>',
+      c.consentRemind ? '<span class="pill">WA ✓</span>' : '<span class="pill pill-warn">No WA Opt-in</span>',
+      c.consentAi ? '<span class="pill">Coded-AI ✓</span>' : ''
+    ].filter(Boolean).join(' ');
+
+    return `<tr>
+      <td><strong>${esc(c.code)}</strong>${c.name ? '<br/><span class="muted">' + esc(c.name) + '</span>' : ''}</td>
+      <td>${esc(timeFormatted)}</td>
+      <td>${consentBadges}</td>
+      <td>
+        <strong>₹${esc(feeNum)}</strong><br/>
+        <span class="pill ${c.status === 'Invoice Sent' ? 'pill-warn' : ''}" style="cursor:pointer;margin-top:4px;" title="Tap to cycle Draft → Invoice Sent → Paid" onclick="cyclePayStatus(${Number(c.id)})">${esc(c.status)} ↻</span>
+      </td>
+      <td>
+        ${canWhatsApp
+          ? `<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="${esc(waRemind)}">📲 Remind</a>
+             <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="${esc(waHomework)}">📄 HW & UPI</a>`
+          : `<span class="pill pill-urgent" title="Requires Policy + WhatsApp Reminder consents & phone number">WA Locked (Consent)</span>`
+        }
+        <button type="button" class="btn btn-outline btn-sm" onclick="printInvoice(${Number(c.id)})">🧾 PDF</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="downloadICS(${Number(c.id)})">📅 .ics</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="deleteClientSession(${Number(c.id)})" title="Remove entry">✕</button>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="5" class="muted">No coded sessions logged yet.</td></tr>';
+
+  document.getElementById('todayPatientsList').innerHTML =
+    todayHtml || '<p class="muted" style="margin:0;">No sessions scheduled for today (IST).</p>';
+  document.getElementById('statPaid').textContent = paid;
+  document.getElementById('statUnpaid').textContent = unpaid;
+
+  // Studio History & Links
+  const repoSlug = state.settings.repo || 'aashitagoyal123-alt/index.html';
+  document.getElementById('ghActionsLink').href = `https://github.com/${repoSlug}/actions`;
+  document.getElementById('ghIssuesLink').href = `https://github.com/${repoSlug}/issues?q=is%3Aissue+is%3Aopen+label%3Aneeds-tap`;
+
+  document.getElementById('factoryHistoryList').innerHTML = state.dispatches.length
+    ? state.dispatches.map(d => `<div>• <strong>${esc(d.topic)}</strong> — <span>${esc(d.status)}</span> (${esc(d.ts)}) <a target="_blank" rel="noopener" href="${esc(d.url)}">Actions ↗</a></div>`).join('')
+    : 'No dispatches from this browser yet.';
+
+  // Settings Inputs
+  document.getElementById('cfgPracticeName').value = state.settings.practiceName || '';
+  document.getElementById('cfgHandle').value = state.settings.handle || '';
+  document.getElementById('cfgRepo').value = repoSlug;
+  document.getElementById('cfgToken').value = state.settings.token || '';
+  document.getElementById('cfgUpi').value = state.settings.upi || '';
+  document.getElementById('cfgPhone').value = state.settings.phone || '';
+  document.getElementById('cfgResourceUrl').value = state.settings.resourceUrl || '';
+
+  const baseUrl = window.location.origin + window.location.pathname;
+  const bioQuery = `?mode=client&wa=${encodeURIComponent(cleanPhone(state.settings.phone || ''))}`;
+  document.getElementById('publicBioUrl').textContent = baseUrl + bioQuery;
+  document.getElementById('previewBioBtn').href = bioQuery;
+}
+
+render();
+</script>
+</body>
+</html>
