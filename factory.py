@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Onewell Therapist OS — Autonomous 6-Agent ContentOS + Media Studio (factory.py)
+PsychTales Studio — ContentOS for a supervised trainee (factory.py)
 -------------------------------------------------------------------------------
 DATA-FLOW FIREWALL:
   Receives ONLY public psychoeducational topics (e.g., "Why people-pleasing is
@@ -27,6 +27,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import textwrap
 import urllib.error
 import urllib.request
@@ -128,7 +129,7 @@ def assert_public_topic_only(topic: str) -> str:
 # ---------------------------------------------------------------------------
 # 6-Agent System Prompt & Fallback Template
 # ---------------------------------------------------------------------------
-SYSTEM_PROMPT = """You are the Onewell 6-Agent ContentOS Team for a solo therapist-creator in India.
+SYSTEM_PROMPT = """You are the PsychTales 6-Agent ContentOS Team for a supervised trainee therapist-creator in India.
 Run all 6 stages internally and return ONLY valid JSON (no markdown fences, no commentary):
 
 Stage 1 — Competitor Critic: Identify what generic mental-health accounts get wrong or oversimplify about the topic (no invented stats).
@@ -702,7 +703,7 @@ def render_reel_background(pack: Dict[str, Any], out_dir: Path, handle: str) -> 
         width=3,
     )
 
-    badge = "  ONEWELL PSYCHOEDUCATION REEL  "
+    badge = "  PSYCHTALES  •  PSYCHOEDUCATION  "
     bb = draw.textbbox((0, 0), badge, font=font_badge)
     badge_w = (bb[2] - bb[0]) + 32
     badge_h = (bb[3] - bb[1]) + 26
@@ -1009,7 +1010,7 @@ def write_post_copy(pack: Dict[str, Any], out_dir: Path, handle: str, audio_mode
     hashtags = " ".join(pack.get("hashtags", []))
 
     report = f"""=====================================================================
-ONEWELL 6-AGENT CONTENT PACK & ETHICS BRIEF
+PSYCHTALES CONTENT PACK & ETHICS BRIEF
 Generated: {now_ist}
 Handle:    {handle}
 Disclosure:{DISCLOSURE}
@@ -1055,18 +1056,19 @@ STAGE 6 — HONEST PUBLISHING HANDOFF CHECKLIST:
     return txt_path
 
 
-def main() -> None:
-    safe_topic = assert_public_topic_only(TOPIC)
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+def build_one_day(topic: str, out_dir: Path) -> Dict[str, Any]:
+    """Build a full carousel + reel pack for one topic into out_dir."""
+    safe_topic = assert_public_topic_only(topic)
+    out_dir.mkdir(parents=True, exist_ok=True)
 
     pack = generate_content_pack(safe_topic)
+    print(f"  · {safe_topic}")
 
-    print("[2/4] Rendering 7 branded Carousel PNGs (1080x1350) + Reel background (1080x1920)...")
-    slide_paths = render_carousel_slides(pack, OUT_DIR, HANDLE)
-    bg_path = render_reel_background(pack, OUT_DIR, HANDLE)
+    slide_paths = render_carousel_slides(pack, out_dir, HANDLE)
+    bg_path = render_reel_background(pack, out_dir, HANDLE)
 
-    mp3_path, srt_path, vtt_path, audio_mode = generate_voiceover_and_captions(pack, OUT_DIR)
-    mp4_path = render_reel_mp4(bg_path, mp3_path, srt_path, OUT_DIR)
+    mp3_path, srt_path, vtt_path, audio_mode = generate_voiceover_and_captions(pack, out_dir)
+    mp4_path = render_reel_mp4(bg_path, mp3_path, srt_path, out_dir)
 
     pack["audio_mode"] = audio_mode
     pack["artifacts"] = {
@@ -1078,13 +1080,92 @@ def main() -> None:
         "reel_video": mp4_path.name if mp4_path else None,
     }
 
-    (OUT_DIR / "content.json").write_text(
+    (out_dir / "content.json").write_text(
         json.dumps(pack, indent=2, ensure_ascii=False), encoding="utf-8"
     )
-    write_post_copy(pack, OUT_DIR, HANDLE, audio_mode)
+    write_post_copy(pack, out_dir, HANDLE, audio_mode)
+    return pack
 
+
+def main() -> None:
+    print("[1/4] Building one day's pack...")
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    pack = build_one_day(TOPIC, OUT_DIR)
     print(f"Done! Output pack ready in: {OUT_DIR.resolve()}")
+    print(f"Topic: {pack.get('topic')}")
+
+
+# ---------------------------------------------------------------------------
+# WEEK BATCH
+# One run, seven days. She has two real energy windows a week (Wed + Sat
+# 16:00-20:00) and posts daily. Daily generation is the wrong shape for that
+# life; a week built in one window is the right one.
+# ---------------------------------------------------------------------------
+def week_topics(count: int, start: int) -> List[str]:
+    rotation = TELOS_PROFILE.get("default_topic_rotation") or []
+    rotation = [str(t).strip() for t in rotation if str(t).strip()]
+    if not rotation:
+        rotation = [TOPIC]
+    return [rotation[(start + i) % len(rotation)] for i in range(count)]
+
+
+def batch_main() -> None:
+    days = int(os.environ.get("BATCH_DAYS", "7") or 7)
+    week = dt.date.today()
+    start = (week - dt.date(2026, 1, 5)).days // 7 * days  # stable weekly offset
+    topics = week_topics(days, start)
+
+    root = Path(os.environ.get("OUT_DIR", "output_week"))
+    root.mkdir(parents=True, exist_ok=True)
+    print(f"Batch: {days} day(s) into {root.resolve()}")
+
+    built: List[Dict[str, Any]] = []
+    for i, topic in enumerate(topics, start=1):
+        day = root / f"day-{i:02d}"
+        print(f"[{i}/{days}] {topic}")
+        pack = build_one_day(topic, day)
+        built.append({"n": i, "topic": pack.get("topic") or topic, "pack": pack})
+
+    # Captions in one file: pasting 7 captions into Meta Business Suite is the
+    # whole job, so make that one copy-paste rather than seven file opens.
+    cap_lines = []
+    md = [
+        "# This week's batch",
+        "",
+        f"Built {dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')} · {len(built)} day(s) · handle {HANDLE}",
+        f"Disclosure carried on every asset: **{DISCLOSURE}**",
+        "",
+        "| # | Topic | Files |",
+        "|---|---|---|",
+    ]
+    for item in built:
+        pack = item["pack"]
+        cap = " ".join(str(pack.get("caption", "")).split())
+        cap_lines.append(f"--- Day {item['n']} — {item['topic']} ---\n{cap}\n")
+        md.append(f"| {item['n']} | {item['topic']} | `day-{item['n']:02d}/` |")
+
+    md += [
+        "",
+        "## How to use this in one sitting",
+        "",
+        "1. Download the ZIP from the run page (Artifacts) — one folder per day.",
+        "2. Open Meta Business Suite → Planner. Drag each day's 7 PNGs in as one carousel, paste the caption from `captions.txt`, set the time, move to the next day.",
+        "3. Reels go to both Instagram and YouTube Shorts; the MP4 already carries the captions and the disclosure footer.",
+        "4. Nothing here publishes itself. Scheduling is still your tap — the app has no API access to your accounts at ₹0/month.",
+        "",
+        "## Honest limits",
+        "",
+        "- 7 packs is a lot of output to review. Skim each caption before scheduling; the guardrails block the worst, not the mediocre.",
+        "- Sunday is left empty on purpose — you said you don't want to work Sundays.",
+        "- If the week collapses, post the carousels and skip the reels. Carousels survive a bad week; a missed reel costs nothing.",
+    ]
+    (root / "POSTING_CHECKLIST.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    (root / "captions.txt").write_text("\n".join(cap_lines), encoding="utf-8")
+    print(f"Wrote {root/'POSTING_CHECKLIST.md'} and {root/'captions.txt'}")
 
 
 if __name__ == "__main__":
-    main()
+    if os.environ.get("BATCH_MODE", "").lower() in ("week", "1", "true") or "--week" in sys.argv:
+        batch_main()
+    else:
+        main()

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#2f4a3e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Onewell" />
+  <meta name="apple-mobile-web-app-title" content="PsychTales" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
@@ -373,8 +373,8 @@
         </div>
 
         <div class="card">
-          <h3>📝 Stillwell SOAP Scribe (Offline → Anytype)</h3>
-          <p class="muted">Works 100% offline. Formats coded shorthand with <code>[DRAFT — REQUIRES CLINICIAN SIGNATURE]</code> to drop into your encrypted Anytype app.</p>
+          <h3>📝 SOAP Scribe (Offline → Paper Notebook)</h3>
+          <p class="muted">Works 100% offline. Formats coded shorthand with <code>[DRAFT — REQUIRES CLINICIAN SIGNATURE]</code> so you can copy it into your paper notebook, or print it and file it.</p>
           <label class="field-label" for="noteCode">Client Code Only (Never enter full name)</label>
           <input id="noteCode" placeholder="e.g. CL-014" />
           <label class="field-label" for="noteRaw">Coded Shorthand / Themes</label>
@@ -382,7 +382,7 @@
           <label class="field-label" for="noteHomework">Homework / Reflection Resource</label>
           <input id="noteHomework" placeholder="e.g. 10-second boundary pause + grounding worksheet" />
           <button type="button" class="btn" onclick="structureSoapNote()">✨ Format SOAP Draft</button>
-          <button type="button" class="btn btn-outline" onclick="exportNoteToAnytype()">📥 Export .md for Anytype</button>
+          <button type="button" class="btn btn-outline" onclick="exportNoteToAnytype()">📥 Export / print for your notebook</button>
         </div>
       </div>
 
@@ -539,8 +539,12 @@
           <input id="contentTopic" placeholder="e.g. Why people-pleasing is a nervous system freeze response" />
           <button type="button" class="btn" onclick="triggerGitHubFactory()">🚀 Send Topic to My Agent</button>
           <button type="button" class="btn btn-outline" onclick="openTelosTopicPicker()">🧭 Pick a Topic from My TELOS</button>
+          <button type="button" class="btn" onclick="triggerWeekBatch()" title="Builds 7 days at once — carousels and reels">📦 Build a whole week (7 days, one window)</button>
           <a id="ghActionsLink" class="btn btn-outline" target="_blank" rel="noopener" href="https://github.com/aashitagoyal123-alt/index.html/actions">📦 Open Runs &amp; ZIPs</a>
           <div id="factoryStatus" style="margin-top:10px;font-size:0.87rem;"></div>
+        <p class="muted" style="margin:8px 0 0;font-size:0.82rem;">
+          The week batch runs itself every <strong>Wednesday and Saturday at 15:30 IST</strong> — half an hour before your window opens, so the ZIP is waiting. Seven carousels, seven reels, one captions file, one scheduling sitting. Sunday stays empty.
+        </p>
 
           <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
           <strong style="font-size:0.84rem;">Recent Topics Sent from This Device:</strong>
@@ -800,7 +804,7 @@
           <li><strong>No true background push on Android.</strong> The Agent runs in the cloud, but the phone notification depends on the GitHub Mobile app being installed. No notification = check the Inbox.</li>
           <li><strong>Nothing auto-publishes.</strong> Carousels/Reels must be scheduled by you in Meta Business Suite / YouTube Studio. IG Stories are manual-only.</li>
           <li><strong>Local data dies if Brave clears site data.</strong> Uncheck "clear on exit" for this site and export a vault weekly — the Doctor tracks how stale your last backup is.</li>
-          <li><strong>Phone ↔ Laptop sync is a file, not a live sync.</strong> Encrypted <code>.onewell</code> via WhatsApp-to-self / Anytype / Syncthing.</li>
+          <li><strong>Phone ↔ Laptop sync is a file, not a live sync.</strong> Encrypted vault file via WhatsApp-to-self or a USB cable.</li>
           <li><strong>Not a clinical record system.</strong> No HIPAA/DPDP certification is claimed. Clinical notes stay in Anytype; this app holds coded logistics only.</li>
           <li><strong>The ledger cannot see your bank.</strong> "Paid" means <em>you said so</em> — no UPI message, bank SMS, or payment gateway is read. Money numbers are only as honest as your taps.</li>
           <li><strong>No GST/tax computation.</strong> The CSV gives your CA codes, dates and amounts; it is not an invoice series, not a GST return, and not advice. Confirm applicability with your CA.</li>
@@ -1382,6 +1386,42 @@ function triageComment() {
       <strong>✅ Low-Risk Educational Comment — Draft for Human Paste:</strong><br/>
       "Thank you for reflecting here 🌿 Glad this perspective resonated. (Gentle reminder: posts here are for educational reflection, not personal therapy!)"
     </div>`;
+  }
+}
+
+async function triggerWeekBatch() {
+  const statusEl = document.getElementById('factoryStatus');
+  const repo = (state.settings.repo || 'aashitagoyal123-alt/index.html').trim();
+  const token = (state.settings.token || '').trim();
+
+  if (!token) {
+    statusEl.innerHTML = `<div class="warn-box">⚠️ The batch already runs on its own (Wed + Sat 15:30 IST). To fire it right now you need a GitHub PAT in <b>⚙️ Settings</b>, or press <b>Run workflow → Weekly Batch</b> on <a target="_blank" rel="noopener" href="https://github.com/${esc(repo)}/actions/workflows/weekly-batch.yml">the workflow page</a>.</div>`;
+    return;
+  }
+
+  if (!confirm('Build 7 days now? It renders 14 carousel PNGs, 7 reels and one captions file — about 5-8 minutes of cloud time, still ₹0.')) return;
+
+  statusEl.innerHTML = '⏳ Asking the cloud to build the week...';
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repo}/dispatches`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Accept': 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28'
+      },
+      body: JSON.stringify({
+        event_type: 'build_week_batch',
+        client_payload: { handle: state.settings.handle || '', voice_context: voiceSummaryForAgent() || '' }
+      })
+    });
+    if (res.status === 204 || res.ok) {
+      statusEl.innerHTML = `<div class="banner">✅ <strong>The week is building.</strong> Workflow run started — the issue with the checklist and captions lands in <b>🧠 HQ</b> when it finishes. Your phone pings via GitHub.</div>`;
+    } else {
+      statusEl.innerHTML = `<div class="crisis-box">⚠️ GitHub returned HTTP ${res.status}. The token needs <code>repo</code> scope.</div>`;
+    }
+  } catch (e) {
+    statusEl.innerHTML = `<div class="crisis-box">⚠️ Network error: ${esc(e.message)}</div>`;
   }
 }
 

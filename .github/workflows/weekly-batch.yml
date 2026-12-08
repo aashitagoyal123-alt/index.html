@@ -1,0 +1,91 @@
+name: Weekly Batch (7 days in one window)
+
+# Her real constraint is two four-hour windows (Wed + Sat 16:00-20:00 IST),
+# not a daily editing habit. So the batch fires at the start of each window:
+# 10:00 UTC = 15:30 IST, half an hour before she sits down.
+on:
+  schedule:
+    - cron: '0 10 * * 3'   # Wednesday 15:30 IST
+    - cron: '0 10 * * 6'   # Saturday 15:30 IST
+  workflow_dispatch:
+    inputs:
+      days:
+        description: 'How many days to build (1-7)'
+        required: false
+        default: '7'
+  repository_dispatch:
+    types: [build_week_batch]
+
+permissions:
+  contents: read
+  issues: write
+  models: read
+
+jobs:
+  batch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install ffmpeg, fonts, voice engine
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+          python -m pip install --upgrade pip
+          pip install pillow edge-tts
+
+      - name: Build the week (carousel + reel per day)
+        env:
+          BATCH_MODE: week
+          BATCH_DAYS: ${{ github.event.inputs.days || '7' }}
+          OUT_DIR: output_week
+          HANDLE: ${{ github.event.client_payload.handle || '@psychtaleswithaashita' }}
+          VOICE_CONTEXT: ${{ github.event.client_payload.voice_context || '' }}
+          MODELS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python factory.py
+
+      - name: Package the week
+        uses: actions/upload-artifact@v4
+        with:
+          name: Week-Batch-${{ github.run_number }}
+          path: output_week/
+          retention-days: 30
+
+      - name: Open the batch issue (checklist + captions)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh label create needs-tap --color c94a4a --description "Action needed from therapist (human tap required)" --force || true
+          DOWNS=$(du -sh output_week | cut -f1)
+          {
+            echo "### 📦 This week's batch is built"
+            echo ""
+            echo "👉 [Download **Week-Batch-${GITHUB_RUN_NUMBER}**.zip](https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}) — one folder per day, ${DOWNS} in total."
+            echo ""
+            echo "Nothing here publishes itself. You still schedule it, but you do it in one sitting instead of seven mornings."
+            echo ""
+            echo "---"
+            cat output_week/POSTING_CHECKLIST.md
+            echo ""
+            echo "---"
+            echo "### 📝 Captions (copy-paste ready)"
+            echo '```text'
+            cat output_week/captions.txt
+            echo '```'
+            echo ""
+            echo "### ✅ This window"
+            echo "- [ ] Download the ZIP"
+            echo "- [ ] Meta Business Suite → Planner: 7 carousels + 7 reels, paste captions, schedule"
+            echo "- [ ] Sunday: nothing. It is left empty on purpose."
+          } > /tmp/batch_issue.md
+
+          gh issue create \
+            --title "📦 Week batch #${GITHUB_RUN_NUMBER} — $(date -u +%d\ %b) (7 days built)" \
+            --label "needs-tap" \
+            --body-file /tmp/batch_issue.md
