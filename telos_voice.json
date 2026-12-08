@@ -58,9 +58,18 @@
       "face_voice_reels": 1,
       "long_form_videos": 1
     },
-    "primary_platforms": ["Instagram", "YouTube"],
-    "secondary_platforms": ["Threads", "LinkedIn"],
-    "production_windows": ["Wednesday 16:00–20:00 IST", "Saturday 16:00–20:00 IST"],
+    "primary_platforms": [
+      "Instagram",
+      "YouTube"
+    ],
+    "secondary_platforms": [
+      "Threads",
+      "LinkedIn"
+    ],
+    "production_windows": [
+      "Wednesday 16:00–20:00 IST",
+      "Saturday 16:00–20:00 IST"
+    ],
     "no_work_day": "Sunday",
     "sunday_conflict": "The face reel and long-form are currently filmed on Sunday, which contradicts 'no work on Sunday'. Default: record both inside the Saturday window, and treat Sunday as upload-only or nothing. If Saturday slips, drop the long-form that week rather than eating the Sunday."
   },
@@ -85,7 +94,9 @@
     "Never promise a cure or a fixed timeline",
     "Never use fear, urgency, scarcity or shame to sell anything",
     "Never claim a credential, licence or registration not actually held",
-    "Nothing in this file may contain a client name, code, phone number or session detail"
+    "Nothing in this file may contain a client name, code, phone number or session detail",
+    "Never frame queerness, sexuality or gender identity as a disorder, a problem or something to be fixed — not trained is not the same as not valid",
+    "Never give therapy, risk assessment or crisis counselling in DMs; reply with the boundary script, Tele-MANAS 14416, 112 and Childline 1098, then stop the thread"
   ],
   "default_topic_rotation": [
     "Why exam stress shows up in your body days before the exam",
@@ -109,10 +120,21 @@
     "public_safe": true,
     "needs_confirmation": [
       "Language mix (English only, or Hinglish in captions and voiceover?) — unanswered",
-      "90-day success measure — unanswered, defaults to nothing being measured",
-      "Supervisor meeting cadence and dissertation deadline — not yet set, semester starts 14 Dec 2026",
+      "90-day success measure — unanswered",
+      "Supervisor meeting cadence and dissertation deadline — semester starts 14 Dec 2026",
+      "Client notes are kept in a physical notebook — no digital clinical record exists yet",
       "Fee model after the 6-month pro bono period"
     ],
     "note": "Practice-level context only. This file is public in the repo. No client names, codes, phone numbers or session details belong here."
-  }
+  },
+  "scope_exclusions": [
+    "Trauma processing and PTSD protocols (not trained yet — refer out)",
+    "Self-harm and suicide beyond signposting to 14416 (not trained yet)",
+    "Eating disorders (not trained yet)",
+    "Psychosis, mania, personality-disorder diagnosis (not trained yet)",
+    "Medication, dosage and withdrawal (not my role)",
+    "Abuse disclosure and legal/forensic questions (refer, do not investigate)",
+    "Sexuality, gender identity and queer-specific counselling — not yet trained; refer out",
+    "Couples and sex therapy — not yet trained"
+  ]
 }
