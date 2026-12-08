@@ -1,62 +1,118 @@
 {
-  "mission": "Give people one calm, non-judgmental space to understand their patterns and stop abandoning themselves.",
+  "mission": "Make everyday psychology feel less shameful and more usable for young Indians — as a supervised trainee who says so out loud.",
   "creator_voice": {
-    "persona": "Warm, grounded Indian psychotherapist. A calm, non-judgmental space where patterns get understood instead of judged, and where nobody has to perform being okay.",
-    "tone": "Calm, warm, practical. Somatic and relational lens, everyday Indian English, one small concrete step a person can try tonight. Never rushed, never impressed with itself.",
+    "persona": "Aashita Goyal — Trainee Counselling Psychologist (India, supervised) and creator of PsychTales. Animated, faceless explainers most days, one face-and-voice reel a week, one long-form video on Sundays.",
+    "tone": "Warm, clear and non-clinical. Names the mechanism in plain English, anchors it in a real Indian situation (exam pressure, family expectation, comparison, a group chat), and ends with one thing a person can actually try today. Never preachy, never a guru, never impressed with itself.",
     "never_sound_like": [
-      "Hustle-bro coach — no 'crush it', grind, discipline-porn or 5 AM club",
-      "Diagnostic labeller — never name or imply ADHD, bipolar, trauma, BPD or any condition about a real person from a reel",
+      "Hustle or discipline-porn — no '5 AM club', grind, productivity shaming",
+      "Diagnostic labeller — never name or imply a condition about a real person or a public figure",
       "Clickbait guru — no '3 signs your mother is toxic', no shock hooks, no engagement bait",
-      "Clinical textbook — no cold jargon, no DSM recital, no lecturing",
-      "Fear- or urgency-seller — no scarcity countdowns, no shame as motivation"
+      "Clinical textbook — no DSM recital, no cold jargon dumped without translation",
+      "Fear- or urgency-seller — no scarcity countdowns, no shame as motivation",
+      "Therapist-god — never imply I am a licensed clinician, never offer therapy or diagnosis through DMs or comments",
+      "Perfect-person authority — I am learning in public and can say so without collapsing into false modesty"
     ],
     "signature_lenses": [
-      "Nervous-system survival strategies (freeze, fawn, collapse) rather than character flaws",
-      "Intergenerational and family guilt around boundaries in Indian households",
-      "One small somatic or conversational move that fits inside a real, tired day",
-      "Repair over perfection — what to say after you snap, not how to never snap"
+      "Nervous-system and learning-based explanations instead of character judgements",
+      "Exam, college and early-career stress in Indian families",
+      "Family expectation, guilt and comparison among siblings and cousins",
+      "Therapy demystified for India — what it is, what it isn't, how to ask for it"
     ]
   },
-  "audience": "Adults in India, mostly 25–45, navigating people-pleasing, high-functioning burnout, family guilt and boundaries. Often the 'responsible one' in their family — the one everyone relies on and nobody checks on.",
-  "pillars": [
-    "Nervous System & Freeze/Fawn",
-    "Guilt-Free Boundaries",
-    "Emotional Regulation & Burnout",
-    "Relational Repair & Self-Trust",
-    "Therapy Demystified (India)",
-    "Trauma-Informed & Intergenerational Family",
-    "Anxiety, Burnout & Indian Workplaces",
-    "Relationships, Couples & In-Laws"
+  "audience_segments": [
+    {
+      "segment": "Young adults 20–27",
+      "covers": "College and early-work stress, anxiety, overthinking, comparison, first jobs, relationship conflict",
+      "note": "Primary audience for faceless reels and carousels."
+    },
+    {
+      "segment": "Teenagers 15–19",
+      "covers": "Exam pressure, identity, parents, friendship and online life",
+      "note": "Minors. No self-harm method detail, no instruction-style advice that replaces adult or clinical support, always name a trusted adult plus Tele-MANAS 14416."
+    },
+    {
+      "segment": "Parents",
+      "covers": "Understanding their child, reducing pressure, what therapy actually involves",
+      "note": "Never framed as 'your child is damaged'. Never a verdict on their parenting."
+    },
+    {
+      "segment": "Prospective clients",
+      "covers": "What a first session looks like, how consents work, what a trainee can and cannot do",
+      "note": "Trainee status stated plainly in every asset aimed at this segment."
+    }
   ],
-  "season_focus": "All four, sequenced rather than chosen. Order of operations: (1) protect clinical hours from admin — the constraint everything else sits on; (2) two reels + one carousel a week, so enquiries stop depending on referrals alone; (3) fill three weekday evening slots and keep weekends untouched; (4) only after that, raise fees and go fewer-and-deeper. Known tension: (3) and (4) pull against each other — volume growth versus premium positioning — so they are sequenced, never simultaneous.",
-  "current_state": "Admin eats the hours that should be clinical: notes, receipts, reminders and follow-ups spill into evenings. Content and client follow-up happen in bursts and then stop for weeks. Clinical work is fine; the surrounding machinery is the leak.",
-  "ideal_state_12_weeks": "14 sessions a week, Monday to Friday only. Content drafted in one 30-minute Sunday block. Receipts sent the same day a session is marked attended. Weeknights free after 8 PM. No weekend sessions.",
+  "pillars": [
+    "Exam & Study Stress",
+    "Anxiety & Overthinking",
+    "Family Expectations & Guilt",
+    "Self-Worth & Comparison",
+    "Teen Mental Health",
+    "Therapy Demystified (India)",
+    "Emotional Regulation Skills",
+    "Being a Psychology Student (learning in public)"
+  ],
+  "cadence": {
+    "weekly": {
+      "carousels": 7,
+      "faceless_animated_reels": 7,
+      "face_voice_reels": 1,
+      "long_form_videos": 1
+    },
+    "primary_platforms": ["Instagram", "YouTube"],
+    "secondary_platforms": ["Threads", "LinkedIn"],
+    "production_windows": ["Wednesday 16:00–20:00 IST", "Saturday 16:00–20:00 IST"],
+    "no_work_day": "Sunday",
+    "sunday_conflict": "The face reel and long-form are currently filmed on Sunday, which contradicts 'no work on Sunday'. Default: record both inside the Saturday window, and treat Sunday as upload-only or nothing. If Saturday slips, drop the long-form that week rather than eating the Sunday."
+  },
+  "season_focus": "Start the semester (14 Dec 2026) and the dissertation without dropping the daily cadence. Everything hinges on one habit: all content for the week gets made in the Wednesday or Saturday 4–8 PM window. If the batch block is skipped, the week is lost — not the other way around.",
+  "current_state": "Content journey just started, posting daily. The two leaks are (1) making and scheduling the posts, and (2) rescheduling clients. Dissertation not started; 4th semester begins 14 December 2026. All 8 clients are online, pro bono for 6 months, and their session times are part fixed, part scattered.",
+  "ideal_state_12_weeks": "A full week of carousels and faceless reels rendered in one Wed/Sat block, posted daily without late-night editing. Face reel and long-form recorded during that same block, not on Sunday. Dissertation proposal chosen and supervisor meetings running to a cadence. 8 pro bono clients held with clean consents, reminders and reschedules. Sunday free.",
+  "working_constraints": {
+    "clients": "8 pro bono clients for 6 months, all online, no fees",
+    "courses": "Monday and Friday 7–8 PM; Tuesday and Thursday 6–8 PM",
+    "free_windows": "Wednesday and Saturday 4–8 PM",
+    "tools": "arena.ai and a phone only — no desktop editor, no Canva, no laptop pipeline",
+    "semester_start": "2026-12-14",
+    "supervision": "Trainee Counselling Psychologist under supervision"
+  },
   "guardrails": [
-    "Never diagnose, label, or imply a mental-health condition about any real person in public content",
-    "Never invent statistics, client examples, or research claims",
-    "Never use fear, urgency, scarcity or shame to sell a session",
-    "No 'toxic family' verdicts — describe patterns and nervous-system responses, not villains",
-    "Any crisis-adjacent content must point to Tele-MANAS 14416 and must never imitate counselling or assessment",
-    "Nothing in this file may contain a client name, client code, phone number, or clinical detail"
+    "'Trainee Counselling Psychologist (supervised)' stated in every public asset",
+    "Never diagnose or label a real person or public figure",
+    "Never use client material in any form — no case stories, no paraphrases, no 'a client once told me'",
+    "Never invent statistics, studies or research claims",
+    "Teen content: no self-harm method detail, no advice that replaces a trusted adult or clinician, always Tele-MANAS 14416",
+    "Never offer therapy, assessment or crisis support through DMs, comments or posts",
+    "Never promise a cure or a fixed timeline",
+    "Never use fear, urgency, scarcity or shame to sell anything",
+    "Never claim a credential, licence or registration not actually held",
+    "Nothing in this file may contain a client name, code, phone number or session detail"
   ],
   "default_topic_rotation": [
-    "Why people-pleasing is often a nervous-system fawn response, not kindness",
-    "How to set a boundary with family without drowning in guilt",
-    "High-functioning burnout: when looking capable hides exhaustion",
-    "Why willpower fails when your body still feels unsafe",
-    "What healthy repair looks like after snapping at someone you love",
-    "Over-explaining your 'no': where the habit comes from, and one phrase to try",
-    "What your first therapy session actually looks like — and what it isn't",
-    "Why 'I'm fine' is sometimes a freeze response, not a feeling",
-    "Boundaries with in-laws without turning it into a family war",
-    "The Sunday-night dread that isn't really about Monday's workload",
-    "How to tell the difference between resting and numbing",
-    "Why resting feels like guilt when you're the 'responsible one'"
+    "Why exam stress shows up in your body days before the exam",
+    "Overthinking at 2 AM: why your brain won't let a conversation go",
+    "What 'I'm fine' is protecting you from",
+    "Comparison with cousins and classmates: the maths your brain is doing",
+    "Why parents' worry sounds like criticism",
+    "What actually happens in a first therapy session (India, trainee edition)",
+    "The difference between rest and numbing, in one example",
+    "How to tell a friend you're not okay without making it a crisis",
+    "Why 'just focus' doesn't work when your nervous system is on alert",
+    "Being the 'good kid': what it costs and how it starts",
+    "How to study when your mind is somewhere else",
+    "Why a trainee psychologist is supervised — and why that protects you",
+    "What to say when your family says therapy is for 'mad people'",
+    "Small regulation skills that work in a hostel room, not in a textbook"
   ],
   "meta": {
     "updated": "2026-12-08",
     "source": "Onewell TELOS interview",
     "public_safe": true,
-    "note": "Practice-level context only. This file is public in the repo. No client names, codes, phone numbers or clinical notes belong here."
+    "needs_confirmation": [
+      "Language mix (English only, or Hinglish in captions and voiceover?) — unanswered",
+      "90-day success measure — unanswered, defaults to nothing being measured",
+      "Supervisor meeting cadence and dissertation deadline — not yet set, semester starts 14 Dec 2026",
+      "Fee model after the 6-month pro bono period"
+    ],
+    "note": "Practice-level context only. This file is public in the repo. No client names, codes, phone numbers or session details belong here."
   }
 }
