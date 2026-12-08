@@ -562,14 +562,17 @@
           <textarea id="tIdeal" rows="3" placeholder="e.g. 14 sessions/week, content drafted in 20 min on Sunday, Sunday fully off"></textarea>
           <label class="field-label" for="tTone">Content tone (how I actually speak)</label>
           <input id="tTone" placeholder="e.g. Calm, warm, practical Indian English, somatic + relational lens" />
-          <label class="field-label" for="tNever">I must NEVER sound like</label>
-          <input id="tNever" placeholder="e.g. Hustle coach, diagnostic labeller, clickbait guru" />
+          <label class="field-label" for="tNever">I must NEVER sound like (one per line — single-line boxes silently ate the line breaks)</label>
+          <textarea id="tNever" rows="4" placeholder="e.g. Hustle coach, diagnostic labeller, clickbait guru"></textarea>
           <label class="field-label" for="tAudience">Who I am speaking to (public audience only)</label>
           <input id="tAudience" placeholder="e.g. Adults in India navigating people-pleasing, burnout and family guilt" />
           <label class="field-label" for="tPillars">Content pillars (one per line — used to rotate daily topics)</label>
-          <textarea id="tPillars" rows="5" placeholder="Nervous System & Freeze/Fawn&#10;Guilt-Free Boundaries&#10;Regulation & Burnout&#10;Relational Repair"></textarea>
+          <textarea id="tPillars" rows="6" placeholder="Nervous System & Freeze/Fawn&#10;Guilt-Free Boundaries&#10;Regulation & Burnout&#10;Relational Repair"></textarea>
+          <label class="field-label" for="tGuardrails">Non-negotiable guardrails (one per line — the agent must obey these or the pack is discarded)</label>
+          <textarea id="tGuardrails" rows="5" placeholder="Never diagnose&#10;Never invent statistics&#10;Crisis content must point to Tele-MANAS 14416"></textarea>
           <button type="button" class="btn" onclick="saveTelos()">💾 Save My TELOS on This Device</button>
-          <button type="button" class="btn btn-outline" onclick="exportTelosJson()">⬇️ Export <code>telos_voice.json</code></button>
+          <button type="button" class="btn btn-outline" onclick="loadTelosFromRepo()">⬇️ Load from repo (<code>telos_voice.json</code>)</button>
+          <button type="button" class="btn btn-outline" onclick="exportTelosJson()">⬆️ Export <code>telos_voice.json</code></button>
           <div id="telosStatus" class="muted" style="margin-top:8px;"></div>
           <p class="muted" style="margin-bottom:0;">
             <strong>Honest limit:</strong> the GitHub Agent reads <code>telos_voice.json</code> only if that file is committed to your repo. Your app can't write to GitHub for you — tap <em>Export</em>, then on GitHub: <em>Add file → Upload files</em> and drop it in. Until then the Agent uses the default voice already in the repo.
@@ -847,7 +850,8 @@ const DEFAULT_STATE = {
     tone: 'Calm, warm, practical Indian English — somatic + relational lens',
     never: 'Hustle-bro coach, diagnostic labeller, clickbait guru',
     audience: 'Adults in India navigating people-pleasing, burnout, family guilt and boundaries',
-    pillars: 'Nervous System & Freeze/Fawn\nGuilt-Free Boundaries\nEmotional Regulation & Burnout\nRelational Repair & Self-Trust\nTherapy Demystified (India)'
+    pillars: 'Nervous System & Freeze/Fawn\nGuilt-Free Boundaries\nEmotional Regulation & Burnout\nRelational Repair & Self-Trust\nTherapy Demystified (India)',
+    guardrails: 'Never diagnose, label, or imply a mental-health condition about any real person in public content\nNever invent statistics, client examples, or research claims\nNever use fear, urgency, scarcity or shame to sell a session\nNo "toxic family" verdicts — describe patterns, not villains\nCrisis-adjacent content must point to Tele-MANAS 14416'
   },
   reviews: [],
   meta: {
@@ -1973,7 +1977,8 @@ function renderTelos() {
   const t = state.telos;
   const map = {
     tMission: 'mission', tSeason: 'season', tCurrent: 'current', tIdeal: 'ideal',
-    tTone: 'tone', tNever: 'never', tAudience: 'audience', tPillars: 'pillars'
+    tTone: 'tone', tNever: 'never', tAudience: 'audience', tPillars: 'pillars',
+    tGuardrails: 'guardrails'
   };
   Object.entries(map).forEach(([id, key]) => {
     const el = document.getElementById(id);
@@ -2027,7 +2032,8 @@ function saveTelos() {
     tone: document.getElementById('tTone').value.trim(),
     never: document.getElementById('tNever').value.trim(),
     audience: document.getElementById('tAudience').value.trim(),
-    pillars: document.getElementById('tPillars').value.trim()
+    pillars: document.getElementById('tPillars').value.trim(),
+    guardrails: document.getElementById('tGuardrails').value.trim()
   };
   save();
   renderTelos();
@@ -2037,11 +2043,13 @@ function saveTelos() {
 function telosJson() {
   const t = state.telos;
   const pillars = (t.pillars || '').split('\n').map(s => s.trim()).filter(Boolean);
+  const guardrails = (t.guardrails || '').split('\n').map(x => x.trim()).filter(Boolean);
   return {
+    mission: t.mission || '',
     creator_voice: {
       persona: t.mission || 'Warm, grounded Indian psychotherapist & nervous-system educator',
       tone: t.tone || '',
-      never_sound_like: t.never || '',
+      never_sound_like: (t.never || '').split('\n').map(x => x.trim()).filter(Boolean),
       signature_lenses: ['Protective nervous-system strategies vs. character flaws', 'Intergenerational guilt around boundaries in Indian households', 'Tiny somatic buffers before hard conversations', 'Repair over perfection']
     },
     audience: t.audience || '',
@@ -2049,8 +2057,46 @@ function telosJson() {
     season_focus: t.season || '',
     current_state: t.current || '',
     ideal_state_12_weeks: t.ideal || '',
-    default_topic_rotation: pillars.map(p => `${p}: one practical thing to try this week`)
+    guardrails,
+    default_topic_rotation: pillars.map(p => `${p}: one practical thing to try this week`),
+    meta: {
+      updated: todayISTDateStr(),
+      source: 'Onewell TELOS',
+      public_safe: true,
+      note: 'Practice-level context only. This file is public. No client names, codes, phone numbers or clinical notes.'
+    }
   };
+}
+
+async function loadTelosFromRepo() {
+  const status = document.getElementById('telosStatus');
+  status.textContent = 'Fetching telos_voice.json from the deployed site…';
+  try {
+    // Cache-buster: the service worker is cache-first for JSON, so a plain
+    // fetch would silently hand back the copy cached at install time.
+    const res = await fetch('./telos_voice.json?v=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const j = await res.json();
+    const cv = j.creator_voice || {};
+    const neverText = Array.isArray(cv.never_sound_like) ? cv.never_sound_like.join('\n') : (cv.never_sound_like || '');
+
+    if (j.mission || cv.persona) state.telos.mission = j.mission || cv.persona;
+    if (j.season_focus) state.telos.season = j.season_focus;
+    if (j.current_state) state.telos.current = j.current_state;
+    if (j.ideal_state_12_weeks) state.telos.ideal = j.ideal_state_12_weeks;
+    if (cv.tone) state.telos.tone = cv.tone;
+    if (neverText) state.telos.never = neverText;
+    if (j.audience) state.telos.audience = j.audience;
+    if (Array.isArray(j.pillars) && j.pillars.length) state.telos.pillars = j.pillars.join('\n');
+    if (Array.isArray(j.guardrails) && j.guardrails.length) state.telos.guardrails = j.guardrails.join('\n');
+
+    save();
+    renderTelos();
+    status.innerHTML = `✅ Loaded from <code>telos_voice.json</code> (updated ${esc((j.meta && j.meta.updated) || 'unknown')}). This device is now the authority — edit anything you disagree with and save again.<br/><strong>Check before you rely on it:</strong> the “Current state” and “This season” boxes contain business plans, not clinical notes. If you would not put a line in a public repo, delete it here.`;
+    toast('TELOS loaded from your repo copy — saved on this device only.');
+  } catch (e) {
+    status.innerHTML = `⚠️ Could not read <code>telos_voice.json</code> (${esc(e.message)}). It has to sit next to <code>index.html</code> on the deployed site. If you are on the sandbox preview or an older cached build, it may not be there yet.`;
+  }
 }
 
 function exportTelosJson() {
@@ -2065,14 +2111,21 @@ function exportTelosJson() {
 
 function voiceSummaryForAgent() {
   const t = state.telos;
+  const flat = v => String(v || '').split('\n').map(x => x.trim()).filter(Boolean).join('; ');
   const bits = [];
-  if (t.tone) bits.push(`Tone: ${t.tone}`);
-  if (t.audience) bits.push(`Audience: ${t.audience}`);
-  if (t.never) bits.push(`Never sound like: ${t.never}`);
-  if (t.season) bits.push(`Season focus: ${t.season}`);
+  if (t.tone) bits.push(`Tone: ${flat(t.tone)}`);
+  if (t.audience) bits.push(`Audience: ${flat(t.audience)}`);
+  if (t.never) bits.push(`Never sound like: ${flat(t.never)}`);
+  if (t.season) bits.push(`Season focus: ${flat(t.season)}`);
   const pillars = (t.pillars || '').split('\n').map(s => s.trim()).filter(Boolean);
   if (pillars.length) bits.push(`Pillars: ${pillars.join('; ')}`);
-  return bits.join('. ').slice(0, 600);
+
+  // Guardrails are the safety layer: they are appended AFTER truncation so a
+  // long season note can never push them out of the payload.
+  const core = bits.join('. ').slice(0, 900);
+  const rails = (t.guardrails || '').split('\n').map(s => s.trim()).filter(Boolean);
+  const railText = rails.length ? `${core}. Guardrails (must obey): ${rails.join('; ').slice(0, 700)}` : core;
+  return railText.slice(0, 1600);
 }
 
 function saveWeeklyReview() {

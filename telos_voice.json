@@ -1,30 +1,62 @@
 {
+  "mission": "Give people one calm, non-judgmental space to understand their patterns and stop abandoning themselves.",
   "creator_voice": {
-    "persona": "Warm, grounded Indian psychotherapist & nervous-system educator",
-    "tone": "Calm, non-judgmental, practical, somatic + relational lens, everyday Indian English",
-    "never_sound_like": "Hustle-bro coach, clinical textbook, diagnostic labeler, or clickbait guru",
+    "persona": "Warm, grounded Indian psychotherapist. A calm, non-judgmental space where patterns get understood instead of judged, and where nobody has to perform being okay.",
+    "tone": "Calm, warm, practical. Somatic and relational lens, everyday Indian English, one small concrete step a person can try tonight. Never rushed, never impressed with itself.",
+    "never_sound_like": [
+      "Hustle-bro coach — no 'crush it', grind, discipline-porn or 5 AM club",
+      "Diagnostic labeller — never name or imply ADHD, bipolar, trauma, BPD or any condition about a real person from a reel",
+      "Clickbait guru — no '3 signs your mother is toxic', no shock hooks, no engagement bait",
+      "Clinical textbook — no cold jargon, no DSM recital, no lecturing",
+      "Fear- or urgency-seller — no scarcity countdowns, no shame as motivation"
+    ],
     "signature_lenses": [
-      "Protective nervous-system strategies (freeze/fawn) vs. character flaws",
-      "Intergenerational & family guilt around boundaries in Indian households",
-      "Tiny 10-second somatic buffers before hard conversations",
-      "Repair over perfection in relationships"
+      "Nervous-system survival strategies (freeze, fawn, collapse) rather than character flaws",
+      "Intergenerational and family guilt around boundaries in Indian households",
+      "One small somatic or conversational move that fits inside a real, tired day",
+      "Repair over perfection — what to say after you snap, not how to never snap"
     ]
   },
-  "audience": "Adults in India navigating people-pleasing, burnout, family guilt, emotional regulation, and relationship boundaries",
+  "audience": "Adults in India, mostly 25–45, navigating people-pleasing, high-functioning burnout, family guilt and boundaries. Often the 'responsible one' in their family — the one everyone relies on and nobody checks on.",
   "pillars": [
     "Nervous System & Freeze/Fawn",
     "Guilt-Free Boundaries",
     "Emotional Regulation & Burnout",
     "Relational Repair & Self-Trust",
-    "Therapy Demystified (India)"
+    "Therapy Demystified (India)",
+    "Trauma-Informed & Intergenerational Family",
+    "Anxiety, Burnout & Indian Workplaces",
+    "Relationships, Couples & In-Laws"
+  ],
+  "season_focus": "All four, sequenced rather than chosen. Order of operations: (1) protect clinical hours from admin — the constraint everything else sits on; (2) two reels + one carousel a week, so enquiries stop depending on referrals alone; (3) fill three weekday evening slots and keep weekends untouched; (4) only after that, raise fees and go fewer-and-deeper. Known tension: (3) and (4) pull against each other — volume growth versus premium positioning — so they are sequenced, never simultaneous.",
+  "current_state": "Admin eats the hours that should be clinical: notes, receipts, reminders and follow-ups spill into evenings. Content and client follow-up happen in bursts and then stop for weeks. Clinical work is fine; the surrounding machinery is the leak.",
+  "ideal_state_12_weeks": "14 sessions a week, Monday to Friday only. Content drafted in one 30-minute Sunday block. Receipts sent the same day a session is marked attended. Weeknights free after 8 PM. No weekend sessions.",
+  "guardrails": [
+    "Never diagnose, label, or imply a mental-health condition about any real person in public content",
+    "Never invent statistics, client examples, or research claims",
+    "Never use fear, urgency, scarcity or shame to sell a session",
+    "No 'toxic family' verdicts — describe patterns and nervous-system responses, not villains",
+    "Any crisis-adjacent content must point to Tele-MANAS 14416 and must never imitate counselling or assessment",
+    "Nothing in this file may contain a client name, client code, phone number, or clinical detail"
   ],
   "default_topic_rotation": [
-    "Why people-pleasing is often a nervous system fawn or freeze response",
-    "How to set boundaries with family without drowning in guilt",
-    "High-functioning burnout: when looking 'capable' hides exhaustion",
+    "Why people-pleasing is often a nervous-system fawn response, not kindness",
+    "How to set a boundary with family without drowning in guilt",
+    "High-functioning burnout: when looking capable hides exhaustion",
     "Why willpower fails when your body still feels unsafe",
     "What healthy repair looks like after snapping at someone you love",
-    "Over-explaining your 'no': where that habit comes from and one phrase to try",
-    "What your first therapy session actually looks like (and what it isn't)"
-  ]
+    "Over-explaining your 'no': where the habit comes from, and one phrase to try",
+    "What your first therapy session actually looks like — and what it isn't",
+    "Why 'I'm fine' is sometimes a freeze response, not a feeling",
+    "Boundaries with in-laws without turning it into a family war",
+    "The Sunday-night dread that isn't really about Monday's workload",
+    "How to tell the difference between resting and numbing",
+    "Why resting feels like guilt when you're the 'responsible one'"
+  ],
+  "meta": {
+    "updated": "2026-12-08",
+    "source": "Onewell TELOS interview",
+    "public_safe": true,
+    "note": "Practice-level context only. This file is public in the repo. No client names, codes, phone numbers or clinical notes belong here."
+  }
 }

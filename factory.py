@@ -382,17 +382,37 @@ def _http_post_json(url: str, payload: Dict[str, Any], headers: Dict[str, str], 
         return json.loads(resp.read().decode("utf-8"))
 
 
+def _as_text(value: Any) -> str:
+    if isinstance(value, (list, tuple)):
+        return "; ".join(str(v) for v in value if str(v).strip())
+    return str(value or "").strip()
+
+
 def build_user_prompt(topic: str) -> str:
     voice_summary = VOICE_CONTEXT_OVERRIDE
     if not voice_summary and TELOS_PROFILE:
         cv = TELOS_PROFILE.get("creator_voice", {})
         voice_summary = (
-            f"Persona: {cv.get('persona', '')}. "
-            f"Tone: {cv.get('tone', '')}. "
-            f"Never sound like: {cv.get('never_sound_like', '')}. "
-            f"Audience: {TELOS_PROFILE.get('audience', '')}."
+            f"Persona: {_as_text(cv.get('persona')).rstrip('.')}. "
+            f"Tone: {_as_text(cv.get('tone')).rstrip('.')}. "
+            f"Never sound like: {_as_text(cv.get('never_sound_like'))}. "
+            f"Audience: {_as_text(TELOS_PROFILE.get('audience')).rstrip('.')}."
         )
+
+    pillars = _as_text(TELOS_PROFILE.get("pillars"))
+    if pillars:
+        voice_summary += f" Content pillars: {pillars}."
+    season = _as_text(TELOS_PROFILE.get("season_focus"))
+    if season:
+        voice_summary += f" What this practice is focusing on this season: {season}"
+
+    guardrails = _as_text(TELOS_PROFILE.get("guardrails"))
     extra = f"\n\nCreator TELOS Voice & Audience Memory:\n{voice_summary}" if voice_summary else ""
+    if guardrails:
+        extra += (
+            "\n\nNON-NEGOTIABLE GUARDRAILS (a violation means the whole pack is discarded):\n"
+            f"{guardrails}"
+        )
     return f"Create a complete 6-agent ContentOS pack for public topic: {topic}{extra}"
 
 
