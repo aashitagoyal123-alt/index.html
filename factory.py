@@ -537,18 +537,36 @@ def _gemini_candidates(api_key: str) -> List[Tuple[str, str]]:
     return ordered
 
 
+def _gemini_text(response: Dict[str, Any]) -> str:
+    """Join the answer parts, skipping the model's private thinking parts.
+
+    Gemini 3 returns thought summaries alongside the answer; reading parts[0]
+    blindly gets either an empty string or the reasoning, which is how a working
+    key ended up producing template packs.
+    """
+    candidates = response.get("candidates") or []
+    if not candidates:
+        return ""
+    parts = (candidates[0].get("content") or {}).get("parts") or []
+    chunks = []
+    for part in parts:
+        if part.get("thought"):
+            continue
+        text = part.get("text")
+        if text:
+            chunks.append(text)
+    return "".join(chunks).strip()
+
+
 def call_gemini_fallback(topic: str, api_key: str, lang: Optional[str] = None) -> Dict[str, Any]:
+    prompt = SYSTEM_PROMPT + "\n\n" + build_user_prompt(topic, lang)
     payload = {
-        "contents": [
-            {
-                "parts": [
-                    {
-                        "text": SYSTEM_PROMPT + "\n\n" + build_user_prompt(topic, lang)
-                    }
-                ]
-            }
-        ],
-        "generationConfig": {"temperature": 0.6, "responseMimeType": "application/json"},
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {
+            "temperature": 0.7,
+            "responseMimeType": "application/json",
+            "maxOutputTokens": 8192,
+        },
     }
     last_err: Optional[Exception] = None
     for version, model in _gemini_candidates(api_key):
@@ -556,16 +574,23 @@ def call_gemini_fallback(topic: str, api_key: str, lang: Optional[str] = None) -
             f"https://generativelanguage.googleapis.com/{version}/models/"
             f"{model}:generateContent"
         )
-        try:
-            res = _http_post_json(url, payload, headers={"x-goog-api-key": api_key}, timeout=120)
-            raw_content = res["candidates"][0]["content"]["parts"][0]["text"]
-            parsed = parse_json_safely(raw_content)
-            parsed["generation_mode"] = f"gemini ({version}/{model})"
-            print(f"  ✓ Gemini answered via {version}/{model}")
-            return parsed
-        except Exception as exc:  # noqa: BLE001
-            last_err = exc
-            print(f"  ! Gemini {version}/{model} failed: {exc}")
+        for attempt in ("json", "plain"):
+            attempt_payload = deepcopy(payload)
+            if attempt == "plain":
+                attempt_payload["generationConfig"].pop("responseMimeType", None)
+            try:
+                res = _http_post_json(url, attempt_payload, headers={"x-goog-api-key": api_key}, timeout=180)
+                raw_content = _gemini_text(res)
+                if not raw_content:
+                    reason = (res.get("candidates") or [{}])[0].get("finishReason") or "no text in response"
+                    raise ValueError(f"empty answer ({reason})")
+                parsed = parse_json_safely(raw_content)
+                parsed["generation_mode"] = f"gemini ({version}/{model})"
+                print(f"  ✓ Gemini answered via {version}/{model} ({attempt} mode, {len(raw_content)} chars)")
+                return parsed
+            except Exception as exc:  # noqa: BLE001
+                last_err = exc
+                print(f"  ! Gemini {version}/{model} [{attempt}] failed: {exc}")
     raise RuntimeError(f"Gemini unavailable: {last_err}")
 
 
