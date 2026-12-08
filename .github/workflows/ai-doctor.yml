@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  issues: write
 
 jobs:
   probe:
@@ -28,3 +29,16 @@ jobs:
             cat /tmp/probe.txt
             echo '```'
           } >> $GITHUB_STEP_SUMMARY
+      - name: Post the result where it can actually be read
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            echo "### AI brain doctor"
+            echo ""
+            echo '```text'
+            cat /tmp/probe.txt || echo "probe produced no output"
+            echo '```'
+          } > /tmp/body.md
+          gh issue create --title "🔬 AI brain doctor — run #${GITHUB_RUN_NUMBER}" --body-file /tmp/body.md || true
