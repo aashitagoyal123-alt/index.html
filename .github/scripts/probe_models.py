@@ -39,41 +39,54 @@ def list_gemini_models(key: str) -> None:
 
 
 def check_gemini() -> None:
-    """Try each model id until one answers. Google retires ids without notice."""
+    """Find a (api version, model id) pair this key can actually call."""
     key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not key:
+        print("Gemini: no key set yet — packs will stay template placeholders.")
+        return
+    list_gemini_models(key)
+
     models = [
         m.strip()
         for m in os.environ.get(
-            "GEMINI_MODELS", "gemini-2.5-flash,gemini-2.0-flash,gemini-flash-latest,gemini-1.5-flash"
+            "GEMINI_MODELS",
+            "gemini-2.5-flash,gemini-2.5-pro,gemini-flash-latest,gemini-2.5-flash-lite,gemini-3-flash-preview",
         ).split(",")
         if m.strip()
     ]
-    body = json.dumps({"contents": [{"parts": [{"text": "Reply with the single word: ready"}]}]}).encode()
-    seen = []
-    list_gemini_models(key)
-    for model in models:
-        url = (
-            "https://generativelanguage.googleapis.com/v1beta/models/"
-            f"{model}:generateContent?key={key or 'DUMMY_KEY_PROBE'}"
-        )
-        req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
-        try:
-            with urllib.request.urlopen(req, timeout=60) as res:
-                res.read()
-                print(f"Gemini: OK · {model} · HTTP {res.status} · key is real and working")
-                return
-        except urllib.error.HTTPError as exc:
-            detail = exc.read()[:160].decode("utf-8", "replace").replace("\n", " ")
-            seen.append(f"{model}=HTTP{exc.code}")
-            if exc.code == 429:
-                print(f"Gemini: key works but is rate-limited right now (429) on {model}. Retry later.")
-                return
-        except Exception as exc:  # noqa: BLE001
-            seen.append(f"{model}={type(exc).__name__}")
-            print(f"Gemini: {model} did not answer · {type(exc).__name__}: {exc}")
-            continue
-    state = "key set, every model id rejected" if key else "no key set yet"
-    print(f"Gemini: {state} · {' '.join(seen)}")
+    body = json.dumps(
+        {
+            "contents": [{"parts": [{"text": "Reply with the single word: ready"}]}],
+            "generationConfig": {"maxOutputTokens": 8},
+        }
+    ).encode()
+
+    for version in ("v1", "v1beta"):
+        for model in models:
+            url = f"https://generativelanguage.googleapis.com/{version}/models/{model}:generateContent"
+            req = urllib.request.Request(
+                url,
+                data=body,
+                headers={"Content-Type": "application/json", "x-goog-api-key": key},
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=25) as res:
+                    payload = json.loads(res.read())
+                    text = (
+                        payload.get("candidates", [{}])[0]
+                        .get("content", {})
+                        .get("parts", [{}])[0]
+                        .get("text", "")
+                        .strip()
+                    )
+                    print(f"Gemini: OK · {version}/{model} · replied {text!r} — use this one")
+                    return
+            except urllib.error.HTTPError as exc:
+                detail = exc.read()[:140].decode("utf-8", "replace").replace("\n", " ")
+                print(f"Gemini: {version}/{model} = HTTP {exc.code} · {detail}")
+            except Exception as exc:  # noqa: BLE001
+                print(f"Gemini: {version}/{model} = {type(exc).__name__}: {exc}")
+    print("Gemini: key is valid but no id answered — leave GEMINI_MODELS unset and tell me the lines above.")
 
 
 def main() -> None:

@@ -1,0 +1,30 @@
+name: AI brain doctor (finds a working model id)
+
+# Runs only when you press the button. Prints, in the job summary, exactly which
+# model ids your Gemini key can call. No content is generated, nothing is posted.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Which model ids does this key accept?
+        env:
+          MODELS_TOKEN: ""
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python .github/scripts/probe_models.py | tee /tmp/probe.txt
+          {
+            echo "### AI brain doctor"
+            echo '```text'
+            cat /tmp/probe.txt
+            echo '```'
+          } >> $GITHUB_STEP_SUMMARY
