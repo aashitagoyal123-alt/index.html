@@ -1,0 +1,76 @@
+name: Render a written pack (no model needed)
+
+# The writing is the hard part and it does not need to happen in the cloud.
+# Put a pack .json in packs/, run this, and get the finished assets back.
+# Nothing here calls an AI provider, so there is nothing to be rate-limited by.
+on:
+  workflow_dispatch:
+    inputs:
+      pack:
+        description: 'Path to the pack json (e.g. packs/2026-12-09-rest-is-not-a-reward.json)'
+        required: true
+        default: 'packs/2026-12-09-rest-is-not-a-reward.json'
+  push:
+    paths:
+      - 'packs/*.json'
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install ffmpeg, fonts and the voice engine
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+          python -m pip install --upgrade pip
+          pip install pillow edge-tts
+
+      - name: Work out which pack to render
+        id: pick
+        run: |
+          if [ -n "${{ github.event.inputs.pack }}" ]; then
+            PACK="${{ github.event.inputs.pack }}"
+          else
+            PACK=$(ls -t packs/*.json | head -1)
+          fi
+          echo "pack=$PACK" >> "$GITHUB_OUTPUT"
+          echo "Rendering $PACK"
+
+      - name: Render
+        env:
+          OUT_DIR: out
+        run: python factory.py --from-pack "${{ steps.pick.outputs.pack }}"
+
+      - name: Package it
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pack-${{ github.run_number }}
+          path: out/
+          retention-days: 30
+
+      - name: Open an issue with the caption and the link
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh label create needs-tap --color c94a4a --description "Action needed from therapist (human tap required)" --force || true
+          {
+            echo "### 🎬 Pack rendered: $(python -c "import json;print(json.load(open('out/content.json'))['topic'])")"
+            echo ""
+            echo "👉 [Download **Pack-${{ github.run_number }}**.zip](https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}) — 7 slides, reel background, voiceover, captions, \`post_copy.txt\`."
+            echo ""
+            echo "No AI provider was called for this run. If a field was rewritten by the ethics pass, it says so under **AI Mode** below."
+            echo ""
+            echo '```text'
+            sed -n '1,12p' out/post_copy.txt
+            echo '```'
+          } > /tmp/body.md
+          gh issue create --title "🎬 Pack ready: $(python -c "import json;print(json.load(open('out/content.json'))['topic'])")" --label needs-tap --body-file /tmp/body.md

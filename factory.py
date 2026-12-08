@@ -343,11 +343,31 @@ def enforce_ethics_and_schema(data: Dict[str, Any], topic: str) -> Dict[str, Any
             data[key] = fallback[key]
 
     # Deterministic clinical safety scrub
-    combined = json.dumps(data, ensure_ascii=False)
+    # Scrub only what the writer wrote. The scaffolding we just injected comes
+    # from the template, and the template says "never diagnose" — checking it
+    # against itself made every hand-written pack look unsafe.
+    authored = {
+        "topic": data.get("topic"),
+        "hooks": data.get("hooks"),
+        "slides": data.get("slides"),
+        "reel_voiceover": data.get("reel_voiceover"),
+        "caption": data.get("caption"),
+        "hashtags": data.get("hashtags"),
+    }
+    combined = json.dumps(authored, ensure_ascii=False)
     warnings: List[str] = []
+    # A disclaimer that says "not a diagnosis" must not be read as a diagnosis.
+    negation = re.compile(
+        r"(\bnot\b|\bnever\b|\bno\b|\bwithout\b|isn't|aren't|doesn't|don't|cannot|can't)\W+(\w+\W+){0,3}$",
+        flags=re.IGNORECASE,
+    )
     for pattern, msg in UNSAFE_PATTERNS:
-        if re.search(pattern, combined, flags=re.IGNORECASE):
+        for match in re.finditer(pattern, combined, flags=re.IGNORECASE):
+            before = combined[max(0, match.start() - 60): match.start()]
+            if negation.search(before):
+                continue
             warnings.append(msg)
+            break
 
     # Ensure Tele-MANAS 14416 appears in caption
     if "14416" not in str(data.get("caption", "")):
@@ -367,14 +387,25 @@ def enforce_ethics_and_schema(data: Dict[str, Any], topic: str) -> Dict[str, Any
     data["reel_voiceover"] = vo
 
     if warnings:
-        # Devil's Advocate hard veto -> fall back to verified safe copy if model wrote unsafe claims
-        safe = build_template_pack(topic, "ethics_veto_rewrite")
-        safe["ethics_audit"] = {
-            "lint_score": 92,
-            "veto_triggered_and_rewritten": True,
-            "notes": "Devil's Advocate VETO replaced unsafe phrasing: " + "; ".join(warnings),
-        }
-        return safe
+        # Do not throw the writing away. Flag it loudly, and only overwrite the
+        # caption when the claim is a hard one the app must never publish.
+        hard = re.search(
+            r"\b(cure[sd]?|cured|guarantee[sd]?|guaranteed|stop taking|dosage|mg\b|dosage)\b",
+            combined,
+            flags=re.IGNORECASE,
+        )
+        data["ethics_review"] = warnings
+        data.setdefault("ethics_audit", {})
+        if isinstance(data["ethics_audit"], dict):
+            data["ethics_audit"]["lint_score"] = 62
+            data["ethics_audit"]["review_required"] = True
+            data["ethics_audit"]["notes"] = "Flagged for review: " + "; ".join(warnings)
+        if hard:
+            data["caption"] = fallback["caption"]
+            data["caption_replaced"] = (
+                "A hard claim (cure/guarantee/dosage) was found in the caption, so it was replaced with safe copy. "
+                "The slides were left alone so you can see what you wrote."
+            )
 
     data.setdefault("topic", topic)
     return data
@@ -526,7 +557,13 @@ def _gemini_discover(api_key: str) -> List[str]:
     return sorted(text, key=rank)
 
 
+MAX_GEMINI_ATTEMPTS = int(os.environ.get("MAX_GEMINI_ATTEMPTS", "3") or 3)
+GEMINI_DEADLINE_SECONDS = int(os.environ.get("GEMINI_DEADLINE_SECONDS", "240") or 240)
+GEMINI_CALL_TIMEOUT = int(os.environ.get("GEMINI_CALL_TIMEOUT", "60") or 60)
+
+
 def _gemini_candidates(api_key: str) -> List[Tuple[str, str]]:
+    """A short, bounded list. Waiting on eight models is not resilience, it is a hang."""
     ordered: List[Tuple[str, str]] = []
     if GEMINI_MODEL_PREFERRED:
         ordered.append(("v1beta", GEMINI_MODEL_PREFERRED))
@@ -535,7 +572,7 @@ def _gemini_candidates(api_key: str) -> List[Tuple[str, str]]:
             ordered.append(("v1beta", model))
     if not ordered:
         ordered.append(("v1beta", "gemini-flash-latest"))
-    return ordered
+    return ordered[:MAX_GEMINI_ATTEMPTS]
 
 
 def _gemini_text(response: Dict[str, Any]) -> str:
@@ -570,7 +607,11 @@ def call_gemini_fallback(topic: str, api_key: str, lang: Optional[str] = None) -
         },
     }
     last_err: Optional[Exception] = None
+    deadline = dt.datetime.now(dt.timezone.utc) + dt.timedelta(seconds=GEMINI_DEADLINE_SECONDS)
     for version, model in _gemini_candidates(api_key):
+        if dt.datetime.now(dt.timezone.utc) > deadline:
+            print("  ! Gemini deadline reached — falling back instead of hanging")
+            break
         url = (
             f"https://generativelanguage.googleapis.com/{version}/models/"
             f"{model}:generateContent"
@@ -580,7 +621,7 @@ def call_gemini_fallback(topic: str, api_key: str, lang: Optional[str] = None) -
             if attempt == "plain":
                 attempt_payload["generationConfig"].pop("responseMimeType", None)
             try:
-                res = _http_post_json(url, attempt_payload, headers={"x-goog-api-key": api_key}, timeout=180)
+                res = _http_post_json(url, attempt_payload, headers={"x-goog-api-key": api_key}, timeout=GEMINI_CALL_TIMEOUT)
                 raw_content = _gemini_text(res)
                 if not raw_content:
                     reason = (res.get("candidates") or [{}])[0].get("finishReason") or "no text in response"
@@ -1123,11 +1164,19 @@ def write_post_copy(pack: Dict[str, Any], out_dir: Path, handle: str, audio_mode
         else ""
     )
 
+    review_warning = (
+        "\n!!! ETHICS REVIEW REQUIRED — read before posting:\n!!! "
+        + "\n!!! ".join(str(w) for w in (pack.get("ethics_review") or []))
+        + "\n"
+        if pack.get("ethics_review")
+        else ""
+    )
+
     report = f"""=====================================================================
 PSYCHTALES CONTENT PACK & ETHICS BRIEF
 Generated: {now_ist}
 Handle:    {handle}
-Disclosure:{DISCLOSURE}{template_warning}
+Disclosure:{DISCLOSURE}{template_warning}{review_warning}
 AI Mode:   {pack.get('generation_mode', 'unknown')}
 Voiceover: {audio_mode}
 =====================================================================
