@@ -24,14 +24,23 @@ cp -r <this-repo>/hermes/psychtales-content ~/.hermes/skills/
 hermes skills list | grep psychtales
 ```
 
-Then, from the repo root:
+Then, from the repo root — one command does both steps:
 
 ```bash
-hermes "Write this week's PsychTales pack about why rest feels like something you have to earn. English this time."
-# → pack.json appears
-OUT_DIR=out/$(date +%F) python factory.py --from-pack pack.json
-# → slide_1..7.png, reel_bg.png, voiceover.mp3, captions.vtt/.srt, reel_ready.mp4, post_copy.txt
+python factory.py --hermes "why rest feels like something you have to earn" --lang English
 ```
+
+That asks Hermes for the pack using the skill, then renders it. Output lands in
+`out/` with the slides, reel background, voiceover, captions and `post_copy.txt`.
+
+Or write it by hand and render only:
+
+```bash
+python factory.py --from-pack packs/2026-12-09-rest-is-not-a-reward.json
+```
+
+If `hermes` is not installed, `--hermes` stops and says so. It will not invent a pack
+in its place — that is how you ended up with seven identical template captions.
 
 ## Wire in Syncthing so the phone gets the finished files
 

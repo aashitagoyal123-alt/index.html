@@ -561,7 +561,7 @@
           <a id="ghActionsLink" class="btn btn-outline" target="_blank" rel="noopener" href="https://github.com/aashitagoyal123-alt/index.html/actions">📦 Open Runs &amp; ZIPs</a>
           <div id="factoryStatus" style="margin-top:10px;font-size:0.87rem;"></div>
         <p class="muted" style="margin:8px 0 0;font-size:0.82rem;">
-          The week batch runs itself every <strong>Wednesday and Saturday at 15:30 IST</strong> — half an hour before your window opens, so the ZIP is waiting. Seven carousels, seven reels, one captions file, one scheduling sitting. Sunday stays empty.
+          The week batch runs itself every <strong>Wednesday and Saturday at 3:30 pm IST</strong> — half an hour before your window opens, so the ZIP is waiting. Seven carousels, seven reels, one captions file, one scheduling sitting. Sunday stays empty.
         </p>
 
           <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
@@ -829,7 +829,7 @@
           </div>
         </div>
         <p class="muted" style="margin:6px 0 10px;">
-          Everything that has a date: sessions with your 8 pro bono clients, dissertation milestones, task deadlines, and your Wed/Sat 16–20 content windows. Sunday stays empty.
+          Everything that has a date: sessions with your 8 pro bono clients, dissertation milestones, task deadlines, and your Wed/Sat 4–8 pm content windows. Sunday stays empty.
         </p>
         <div id="calendarGrid"></div>
         <div class="muted" style="margin-top:10px;font-size:0.8rem;">
@@ -987,7 +987,8 @@
         <div class="warn-box">
           <strong>What goes in that folder:</strong> the encrypted <code>.onewell</code> vault and rendered packs (<code>slide_*.png</code>, MP4). <strong>Never</strong> a plain-text client list, and never a note with a name in it — Syncthing shares files, it does not encrypt them.
         </div>
-        <p class="muted" style="margin:0;" id="syncAge">—</p>
+        <p class="muted" style="margin:0 0 6px;" id="syncAge">—</p>
+        <p class="muted" style="margin:0 0 6px;font-size:0.82rem;">The vault always saves as <code>psychtales-vault.onewell</code> — the same name every time — so Syncthing updates one file on the other device instead of filling the folder with dated copies. Drop it in <code>~/PsychTales/vault/</code>.</p>
         <button type="button" class="btn btn-outline btn-sm" onclick="markVaultExported()">✅ I just put a fresh vault in the folder</button>
       </div>
 
@@ -1623,7 +1624,7 @@ async function triggerWeekBatch() {
   const token = (state.settings.token || '').trim();
 
   if (!token) {
-    statusEl.innerHTML = `<div class="warn-box">⚠️ The batch already runs on its own (Wed + Sat 15:30 IST). To fire it right now you need a GitHub PAT in <b>⚙️ Settings</b>, or press <b>Run workflow → Weekly Batch</b> on <a target="_blank" rel="noopener" href="https://github.com/${esc(repo)}/actions/workflows/weekly-batch.yml">the workflow page</a>.</div>`;
+    statusEl.innerHTML = `<div class="warn-box">⚠️ The batch already runs on its own (Wed + Sat 3:30 pm IST). To fire it right now you need a GitHub PAT in <b>⚙️ Settings</b>, or press <b>Run workflow → Weekly Batch</b> on <a target="_blank" rel="noopener" href="https://github.com/${esc(repo)}/actions/workflows/weekly-batch.yml">the workflow page</a>.</div>`;
     return;
   }
 
@@ -1783,7 +1784,10 @@ async function exportEncryptedVault() {
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `onewell-vault-${todayISTDateStr()}.onewell`;
+    // One stable name, not a dated one: Syncthing then updates a single file on
+    // the other device instead of filling the folder with copies. The date lives
+    // inside the file.
+    a.download = 'psychtales-vault.onewell';
     a.click();
     status.textContent = '✅ Encrypted vault downloaded. Drop it in the Syncthing folder (~/PsychTales/vault) and it lands on the other device by itself.';
     state.meta.lastBackupAt = new Date().toISOString();
@@ -2675,7 +2679,7 @@ function dayEvents(dayIso) {
   });
   const dow = new Date(dayIso + 'T12:00:00').getDay();
   if (dow === 3 || dow === 6) {
-    out.push({ kind: 'window', label: '🎬 16–20 content window', detail: dow === 3 ? 'Wednesday batch window' : 'Saturday batch window — record the face reel and long-form here' });
+    out.push({ kind: 'window', label: '🎬 4–8 pm content window', detail: dow === 3 ? 'Wednesday batch window' : 'Saturday batch window — record the face reel and long-form here' });
   }
   return out;
 }
@@ -2771,7 +2775,7 @@ function selectDay(dayIso, silent) {
         <button type="button" class="btn btn-outline btn-sm" onclick="completeTask(${Number(e.id)})">✓ Done</button>
       </div>`;
     }
-    return `<div class="inbox-item" style="font-size:0.87rem;">🎬 <strong>${esc(e.detail)}</strong> — the batch runs at 15:30 IST, half an hour before this window.</div>`;
+    return `<div class="inbox-item" style="font-size:0.87rem;">🎬 <strong>${esc(e.detail)}</strong> — the batch runs at 3:30 pm IST, half an hour before this window.</div>`;
   }).join('');
 }
 

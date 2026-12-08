@@ -1142,10 +1142,15 @@ def render_reel_mp4(bg_png: Path, audio_path: Path, srt_path: Path, out_dir: Pat
 # ---------------------------------------------------------------------------
 # Post Copy & Human Handoff File
 # ---------------------------------------------------------------------------
+def fmt_12h(moment: dt.datetime) -> str:
+    """'8 Dec 2026, 10:05 pm' — she reads a 12-hour clock, so every artefact does too."""
+    hour = moment.hour % 12 or 12
+    suffix = "am" if moment.hour < 12 else "pm"
+    return f"{moment.day} {moment.strftime('%b %Y')}, {hour}:{moment.strftime('%M')} {suffix}"
+
+
 def write_post_copy(pack: Dict[str, Any], out_dir: Path, handle: str, audio_mode: str) -> Path:
-    now_ist = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=5, minutes=30)).strftime(
-        "%Y-%m-%d %H:%M IST"
-    )
+    now_ist = fmt_12h(dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=5, minutes=30)) + " IST"
     audit = pack.get("ethics_audit", {})
     funnel = pack.get("dm_funnel", {})
     hooks = "\n".join(f"  {i+1}. {h}" for i, h in enumerate(pack.get("hooks", [])))
@@ -1300,7 +1305,7 @@ def batch_main() -> None:
     md = [
         "# This week's batch",
         "",
-        f"Built {dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')} · {len(built)} day(s) · handle {HANDLE}",
+        f"Built {fmt_12h(dt.datetime.now(dt.timezone.utc))} UTC · {len(built)} day(s) · handle {HANDLE}",
         f"AI mode: **{', '.join(sorted({str(i['pack'].get('generation_mode', '?')) for i in built}))}**",
         "",
         f"Disclosure carried on every asset: **{DISCLOSURE}**",
@@ -1385,6 +1390,35 @@ def batch_main() -> None:
     print(f"Wrote {root/'POSTING_CHECKLIST.md'} and {root/'captions.txt'}")
 
 
+def write_with_hermes(topic: str, lang: str, out_pack: Path) -> Path:
+    """Ask the Hermes agent on this machine to write the pack, then render it.
+
+    Hermes is the writer: it has the skill (hermes/psychtales-content) in front
+    of it, her voice rules, and whatever memory she has built up. This script
+    only hands it the contract and reads back pack.json. If hermes is not on
+    PATH, say so plainly instead of inventing content in its place.
+    """
+    hermes = shutil.which("hermes")
+    if not hermes:
+        raise SystemExit(
+            "hermes is not on PATH. Install it first (see hermes/README.md), or write the "
+            "pack by hand and run: python factory.py --from-pack packs/<name>.json"
+        )
+
+    instruction = (
+        f"Use the psychtales-content skill. Write one pack about: {topic}. "
+        f"Language for this post: {lang}. Write ONLY the JSON object to pack.json, "
+        "matching the contract in the skill exactly (7 slides, reel_voiceover, caption, hashtags)."
+    )
+    print(f"[hermes] {hermes} → writing pack.json")
+    proc = subprocess.run([hermes, instruction], cwd=Path.cwd(), text=True)
+    if proc.returncode != 0:
+        raise SystemExit(f"hermes exited with {proc.returncode}")
+    if not out_pack.exists():
+        raise SystemExit("hermes finished but wrote no pack.json — nothing was rendered.")
+    return out_pack
+
+
 def render_from_pack(pack_path: Path) -> None:
     """Render a pack that was written elsewhere (e.g. by Hermes on her laptop).
 
@@ -1424,8 +1458,22 @@ def render_from_pack(pack_path: Path) -> None:
     print(f"Rendered {len(slide_paths)} slides into {OUT_DIR.resolve()}")
 
 
+def _flag(name: str, default: str = "") -> str:
+    if name in sys.argv:
+        idx = sys.argv.index(name)
+        if len(sys.argv) > idx + 1:
+            return sys.argv[idx + 1]
+    return default
+
+
 if __name__ == "__main__":
-    if "--from-pack" in sys.argv:
+    if "--hermes" in sys.argv:
+        subject = _flag("--hermes") or TOPIC
+        write_lang = _flag("--lang") or auto_language()
+        pack_path = Path(_flag("--out", "pack.json"))
+        write_with_hermes(subject, write_lang, pack_path)
+        render_from_pack(pack_path)
+    elif "--from-pack" in sys.argv:
         idx = sys.argv.index("--from-pack")
         payload_path = Path(sys.argv[idx + 1]) if len(sys.argv) > idx + 1 else Path("pack.json")
         render_from_pack(payload_path)
