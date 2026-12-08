@@ -1,4 +1,4 @@
-const CACHE_NAME = 'onewell-pwa-v1';
+const CACHE_NAME = 'onewell-pwa-v2';
 const APP_SHELL = [
   './',
   './index.html',
@@ -10,7 +10,14 @@ const APP_SHELL = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL))
+    caches.open(CACHE_NAME).then(async (cache) => {
+      // One missing file must never block the whole offline install.
+      await Promise.all(
+        APP_SHELL.map((url) => cache.add(url).catch(() => null))
+      );
+      // Optional files: cached only if they exist.
+      await cache.add('./telos_voice.json').catch(() => null);
+    })
   );
   self.skipWaiting();
 });

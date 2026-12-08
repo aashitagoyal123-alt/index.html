@@ -40,14 +40,38 @@ from PIL import Image, ImageDraw, ImageFont
 # Configuration & Brand Palette
 # ---------------------------------------------------------------------------
 OUT_DIR = Path(os.environ.get("OUT_DIR", "output_pack"))
-TOPIC = (
-    os.environ.get("TOPIC", "").strip()
-    or "Why people-pleasing is a nervous system freeze response"
-)
+TELOS_PATH = Path(os.environ.get("TELOS_PATH", "telos_voice.json"))
+VOICE_CONTEXT_OVERRIDE = os.environ.get("VOICE_CONTEXT", "").strip()
 HANDLE = (os.environ.get("HANDLE", "").strip() or "@yourtherapyhandle")
 VOICE = os.environ.get("VOICE", "en-IN-NeerjaNeural").strip()
 MODELS_TOKEN = os.environ.get("MODELS_TOKEN", "").strip()
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+
+
+def load_telos_profile() -> Dict[str, Any]:
+    if TELOS_PATH.exists():
+        try:
+            return json.loads(TELOS_PATH.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            pass
+    return {}
+
+
+TELOS_PROFILE = load_telos_profile()
+
+
+def resolve_topic() -> str:
+    explicit = os.environ.get("TOPIC", "").strip()
+    if explicit:
+        return explicit
+    rotation = TELOS_PROFILE.get("default_topic_rotation") or []
+    if rotation:
+        day_index = dt.datetime.now(dt.timezone.utc).timetuple().tm_yday % len(rotation)
+        return str(rotation[day_index])
+    return "Why people-pleasing is a nervous system freeze response"
+
+
+TOPIC = resolve_topic()
 
 GITHUB_MODELS_URL = "https://models.github.ai/inference/chat/completions"
 GITHUB_MODELS_LEGACY_URL = "https://models.inference.ai.azure.com/chat/completions"
@@ -358,6 +382,20 @@ def _http_post_json(url: str, payload: Dict[str, Any], headers: Dict[str, str], 
         return json.loads(resp.read().decode("utf-8"))
 
 
+def build_user_prompt(topic: str) -> str:
+    voice_summary = VOICE_CONTEXT_OVERRIDE
+    if not voice_summary and TELOS_PROFILE:
+        cv = TELOS_PROFILE.get("creator_voice", {})
+        voice_summary = (
+            f"Persona: {cv.get('persona', '')}. "
+            f"Tone: {cv.get('tone', '')}. "
+            f"Never sound like: {cv.get('never_sound_like', '')}. "
+            f"Audience: {TELOS_PROFILE.get('audience', '')}."
+        )
+    extra = f"\n\nCreator TELOS Voice & Audience Memory:\n{voice_summary}" if voice_summary else ""
+    return f"Create a complete 6-agent ContentOS pack for public topic: {topic}{extra}"
+
+
 def call_github_models(topic: str, token: str) -> Dict[str, Any]:
     payload = {
         "model": GITHUB_MODEL_NAME,
@@ -365,7 +403,7 @@ def call_github_models(topic: str, token: str) -> Dict[str, Any]:
         "response_format": {"type": "json_object"},
         "messages": [
             {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": f"Create a complete 6-agent ContentOS pack for public topic: {topic}"},
+            {"role": "user", "content": build_user_prompt(topic)},
         ],
     }
     headers = {
@@ -399,8 +437,7 @@ def call_gemini_fallback(topic: str, api_key: str) -> Dict[str, Any]:
             {
                 "parts": [
                     {
-                        "text": SYSTEM_PROMPT
-                        + f"\n\nCreate a complete 6-agent ContentOS pack for public topic: {topic}"
+                        "text": SYSTEM_PROMPT + "\n\n" + build_user_prompt(topic)
                     }
                 ]
             }

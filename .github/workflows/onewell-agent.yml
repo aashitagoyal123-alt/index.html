@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       topic:
-        description: 'Public Content Topic for 6-Agent Team (NO client data)'
+        description: 'Public Content Topic (leave blank to use your telos_voice.json rotation)'
         required: false
-        default: 'Why people-pleasing is a nervous system freeze response'
+        default: ''
       handle:
         description: 'Instagram / Creator Handle on slides'
         required: false
@@ -44,7 +44,8 @@ jobs:
 
       - name: Run 6-Agent ContentOS Brain + Render 7 PNGs, MP3 & Reel MP4
         env:
-          TOPIC: ${{ github.event.client_payload.topic || github.event.inputs.topic || 'How to set boundaries without guilt' }}
+          TOPIC: ${{ github.event.client_payload.topic || github.event.inputs.topic || '' }}
+          VOICE_CONTEXT: ${{ github.event.client_payload.voice_context || '' }}
           HANDLE: ${{ github.event.client_payload.handle || github.event.inputs.handle || '@yourtherapyhandle' }}
           MODELS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -68,8 +69,9 @@ jobs:
       - name: Send Morning Brief & Download Link via GitHub Issue (Auto-Emails You)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TOPIC: ${{ github.event.client_payload.topic || github.event.inputs.topic || 'How to set boundaries without guilt' }}
+          TOPIC_RAW: ${{ github.event.client_payload.topic || github.event.inputs.topic || '' }}
         run: |
+          RESOLVED_TOPIC=$(python -c "import json; print(json.load(open('output_pack/content.json')).get('topic','Daily Content Pack'))")
           {
             echo "### 🎬 Your 6-Agent Content Pack is Ready!"
             echo "**1-Click Download (\`Content-Pack-${GITHUB_RUN_NUMBER}.zip\` — 7 Carousel PNGs + Voiceover MP3 + Captions \`.vtt\` + Captioned Reel MP4):**"
@@ -90,6 +92,6 @@ jobs:
           } > /tmp/issue_body.md
 
           gh issue create \
-            --title "☀️ Onewell Pack #${GITHUB_RUN_NUMBER}: ${TOPIC}" \
+            --title "☀️ Onewell Pack #${GITHUB_RUN_NUMBER}: ${RESOLVED_TOPIC}" \
             --label "needs-tap,content" \
             --body-file /tmp/issue_body.md

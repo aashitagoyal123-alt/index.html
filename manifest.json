@@ -1,7 +1,7 @@
 {
   "name": "Onewell Therapist OS",
   "short_name": "Onewell",
-  "description": "Installable 3-in-1 Therapist Assistant: Life HQ, Stillwell Practice Manager & 6-Agent ContentOS.",
+  "description": "Installable Therapist OS for one practitioner: Life HQ, coded practice manager (consents, 1-tap WhatsApp, UPI receipts), TELOS context brain, honest Doctor check, and a 6-Agent content studio.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -20,6 +20,41 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Today's patients",
+      "short_name": "Practice",
+      "url": "./?tab=practice",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Weekly review & TELOS",
+      "short_name": "TELOS",
+      "url": "./?tab=telos",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "System Doctor",
+      "short_name": "Doctor",
+      "url": "./?tab=doctor",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }

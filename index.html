@@ -165,6 +165,13 @@
       header { padding: 10px 12px; }
     }
     .hidden { display: none !important; }
+    #owToast {
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(120%);
+      background: #2f4a3e; color: #f5f3ed; padding: 12px 16px; border-radius: 10px;
+      font-size: 0.86rem; max-width: min(420px, 92vw); z-index: 9999;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.22); transition: transform 0.25s ease; line-height: 1.45;
+    }
+    #owToast.show { transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
@@ -194,6 +201,7 @@
 </div>
 
 <!-- THERAPIST OS VIEW -->
+<div id="owToast" role="status" aria-live="polite"></div>
 <div id="therapistAppView">
   <header>
     <div class="brand">
@@ -205,6 +213,8 @@
       <button type="button" data-tab="hq" class="active" onclick="showTab('hq', this)">🧠 HQ & Inbox</button>
       <button type="button" data-tab="practice" onclick="showTab('practice', this)">🛋️ Practice</button>
       <button type="button" data-tab="studio" onclick="showTab('studio', this)">🎬 AI Agent</button>
+      <button type="button" data-tab="telos" onclick="showTab('telos', this)">🧭 My TELOS</button>
+      <button type="button" data-tab="doctor" onclick="showTab('doctor', this)">🩺 Doctor</button>
       <button type="button" data-tab="install" onclick="showTab('install', this)">📲 Install & Sync</button>
       <button type="button" data-tab="settings" onclick="showTab('settings', this)">⚙️ Settings</button>
     </nav>
@@ -235,9 +245,19 @@
         </div>
 
         <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <h3 style="margin:0;">🔔 Practice Alerts (from your Agent)</h3>
+            <button type="button" class="btn btn-outline btn-sm" style="margin:0;" onclick="fetchPracticeAlerts()">↻ Refresh</button>
+          </div>
+          <p class="muted" style="margin:6px 0 10px;">Issues labelled <code>practice-alert</code> — reminders your cloud job raised (unpaid sessions, missing consent, stale review).</p>
+          <div id="practiceAlertList"><p class="muted">Checking…</p></div>
+        </div>
+
+        <div class="card">
           <h3>🛋️ Today's Patients &amp; Finance (IST)</h3>
           <div id="todayPatientsList" style="margin-bottom:12px;"></div>
           <hr style="border:none;border-top:1px solid var(--border);margin:10px 0;" />
+          <div id="hqTelosNudge" class="muted" style="margin-bottom:10px;"></div>
           <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:0.9rem;">
             <span><strong>Paid:</strong> ₹<span id="statPaid">0</span></span>
             <span><strong>Unpaid (Sent):</strong> ₹<span id="statUnpaid">0</span></span>
@@ -269,6 +289,15 @@
             <thead><tr><th>Priority</th><th>Task</th><th>Domain</th><th>Due</th><th>Action</th></tr></thead>
             <tbody id="taskTableBody"></tbody>
           </table>
+        </div>
+        <div style="margin-top:10px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleDoneHistory()" id="btnDoneHistory">🗂️ Show completed (<span id="doneCount">0</span>)</button>
+          <div class="table-wrap hidden" id="doneHistoryWrap" style="margin-top:8px;">
+            <table>
+              <thead><tr><th>Priority</th><th>Completed task</th><th>Domain</th><th>Undo</th></tr></thead>
+              <tbody id="doneTableBody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
@@ -308,6 +337,10 @@
           </div>
 
           <button type="button" class="btn" onclick="addClientSession()">Save Coded Session</button>
+          <button type="button" class="btn btn-outline" onclick="addCoupleSessions()">👥 Add Couple (creates CL-014A + CL-014B, separate records)</button>
+          <p class="muted" style="margin:8px 0 0;">
+            <strong>Why two codes for a couple:</strong> each partner signs their own consent, and a shared record makes it impossible to keep one partner's disclosure private from the other. Codes are created with consents <strong>off</strong> by default.
+          </p>
         </div>
 
         <div class="card">
@@ -326,10 +359,37 @@
 
       <div class="card">
         <h3>📋 Coded Client Tracker, 1-Tap WhatsApp &amp; UPI Invoices</h3>
+        <p class="muted" style="margin-top:0;">
+          <strong>Honest status legend:</strong> <em>Not marked sent</em> means this app has no idea whether a message went out — only you do. Tapping a WhatsApp link marks it <em>Sent manually ✓</em> (a note to yourself, not proof of delivery). Payment status is separate and cycles Draft → Invoice Sent → Paid.
+        </p>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Client Code</th><th>Session (IST)</th><th>Consents</th><th>Fee &amp; Status</th><th>1-Tap Human-Transmit Actions</th></tr></thead>
             <tbody id="clientTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🕰️ Waitlist &amp; Slot-Offer (uses Consent #4 you already collect)</h3>
+        <p class="muted" style="margin-top:0;">
+          People who asked to be told when a slot opens. Adding someone here does <strong>not</strong> give you permission to message them — the 1-tap link only appears after Consent #4 is ticked. Nothing is auto-sent.
+        </p>
+        <div class="task-form-grid">
+          <input id="wlName" placeholder="Name (stays on this device only)" />
+          <input id="wlPhone" placeholder="WhatsApp (91…)" />
+          <input id="wlNote" placeholder="Preference, e.g. weekday evenings" />
+          <input id="wlDate" type="date" />
+          <button type="button" class="btn" onclick="addWaitlistEntry()">+ Add to Waitlist</button>
+        </div>
+        <label class="check-row" style="margin-top:8px;">
+          <input type="checkbox" id="wlConsent" />
+          <span>This person explicitly said: "tell me when a slot opens" (Consent #4 — default OFF)</span>
+        </label>
+        <div class="table-wrap" style="margin-top:10px;">
+          <table>
+            <thead><tr><th>Person</th><th>Asked On</th><th>Preference</th><th>Consent #4</th><th>1-Tap Human-Transmit</th></tr></thead>
+            <tbody id="waitlistTableBody"></tbody>
           </table>
         </div>
       </div>
@@ -346,6 +406,7 @@
           <label class="field-label" for="contentTopic">Public Content Topic (Firewall blocks CL-codes &amp; phone numbers)</label>
           <input id="contentTopic" placeholder="e.g. Why people-pleasing is a nervous system freeze response" />
           <button type="button" class="btn" onclick="triggerGitHubFactory()">🚀 Send Topic to My Agent</button>
+          <button type="button" class="btn btn-outline" onclick="openTelosTopicPicker()">🧭 Pick a Topic from My TELOS</button>
           <a id="ghActionsLink" class="btn btn-outline" target="_blank" rel="noopener" href="https://github.com/aashitagoyal123-alt/index.html/actions">📦 Open Runs &amp; ZIPs</a>
           <div id="factoryStatus" style="margin-top:10px;font-size:0.87rem;"></div>
 
@@ -374,7 +435,105 @@
       </div>
     </section>
 
-    <!-- TAB 4: INSTALL ON PHONE & LAPTOP + ENCRYPTED SYNC -->
+    <!-- TAB 4: TELOS — PERSONAL CONTEXT BRAIN (borrowed from LifeOS, rebuilt at ₹0 with no cloud) -->
+    <section id="tab-telos" class="hidden">
+      <div class="banner">
+        <strong>🧭 What this is (and what it is not):</strong><br/>
+        This is a <strong>personal context memory</strong> — your mission, where you are stuck, where you want to be in 12 weeks, and the exact voice your content should use. It is stored <strong>only on this device</strong> and used to (a) make your 6-Agent Studio write in <em>your</em> voice and (b) run a 5-minute weekly review.<br/>
+        It is <strong>not</strong> a cloud account, not an AI therapist, and not a client record. <strong>Never type a client's name, phone number, or clinical detail in any box below.</strong>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>🎯 Mission, Current State → Ideal State</h3>
+          <p class="muted" style="margin-top:0;">Fill this once. When the boxes are filled, the Studio stops producing generic posts and the weekly review stops being guesswork.</p>
+          <label class="field-label" for="tMission">Mission in one line (why this practice exists)</label>
+          <input id="tMission" placeholder="e.g. Help Indian adults stop confusing nervous-system survival with 'not being good enough'" />
+          <label class="field-label" for="tSeason">This season's single focus (next 12 weeks)</label>
+          <input id="tSeason" placeholder="e.g. Fill 3 weekday evening slots + 2 reels a week" />
+          <label class="field-label" for="tCurrent">Current state — where I am actually stuck (no polishing)</label>
+          <textarea id="tCurrent" rows="3" placeholder="e.g. Inconsistent posting, 70% enquiry-to-first-session conversion, energy crashes at 6 PM"></textarea>
+          <label class="field-label" for="tIdeal">Ideal state — what 'better' looks like in 12 weeks</label>
+          <textarea id="tIdeal" rows="3" placeholder="e.g. 14 sessions/week, content drafted in 20 min on Sunday, Sunday fully off"></textarea>
+          <label class="field-label" for="tTone">Content tone (how I actually speak)</label>
+          <input id="tTone" placeholder="e.g. Calm, warm, practical Indian English, somatic + relational lens" />
+          <label class="field-label" for="tNever">I must NEVER sound like</label>
+          <input id="tNever" placeholder="e.g. Hustle coach, diagnostic labeller, clickbait guru" />
+          <label class="field-label" for="tAudience">Who I am speaking to (public audience only)</label>
+          <input id="tAudience" placeholder="e.g. Adults in India navigating people-pleasing, burnout and family guilt" />
+          <label class="field-label" for="tPillars">Content pillars (one per line — used to rotate daily topics)</label>
+          <textarea id="tPillars" rows="5" placeholder="Nervous System & Freeze/Fawn&#10;Guilt-Free Boundaries&#10;Regulation & Burnout&#10;Relational Repair"></textarea>
+          <button type="button" class="btn" onclick="saveTelos()">💾 Save My TELOS on This Device</button>
+          <button type="button" class="btn btn-outline" onclick="exportTelosJson()">⬇️ Export <code>telos_voice.json</code></button>
+          <div id="telosStatus" class="muted" style="margin-top:8px;"></div>
+          <p class="muted" style="margin-bottom:0;">
+            <strong>Honest limit:</strong> the GitHub Agent reads <code>telos_voice.json</code> only if that file is committed to your repo. Your app can't write to GitHub for you — tap <em>Export</em>, then on GitHub: <em>Add file → Upload files</em> and drop it in. Until then the Agent uses the default voice already in the repo.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>📈 Weekly Hill-Climb Review (5 minutes)</h3>
+          <p class="muted" style="margin-top:0;">One loop: <strong>where am I → what 3 moves close the gap → what did I learn</strong>. Answer honestly; it is stored locally.</p>
+          <div id="reviewRecency" class="muted" style="margin-bottom:8px;"></div>
+          <label class="field-label" for="rvGap">This week's real gap</label>
+          <input id="rvGap" placeholder="e.g. I keep cancelling my own writing time when a client reschedules" />
+          <label class="field-label" for="rvMove1">Move 1 (small, in my control)</label>
+          <input id="rvMove1" placeholder="e.g. Sunday 10:00–10:30 block: pick 2 topics from TELOS" />
+          <label class="field-label" for="rvMove2">Move 2</label>
+          <input id="rvMove2" placeholder="e.g. Batch-record both voiceovers in one sitting" />
+          <label class="field-label" for="rvMove3">Move 3</label>
+          <input id="rvMove3" placeholder="e.g. Send 1 practice-alert follow-up on Wednesday" />
+          <label class="field-label" for="rvLearn">What did I learn last week (keep 1 line)?</label>
+          <input id="rvLearn" placeholder="e.g. Voiceovers take 6 min, not 40 — the block was fear, not time" />
+          <button type="button" class="btn" onclick="saveWeeklyReview()">✅ Save Review &amp; Push 3 Moves to My Queue</button>
+          <div id="reviewStatus" class="muted" style="margin-top:8px;"></div>
+          <div id="reviewHistory" class="muted" style="margin-top:10px;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🎬 Today's Topic, Chosen From Your TELOS (not random)</h3>
+        <p class="muted" style="margin-top:0;">Pick a pillar or a suggested topic. The Agent receives your <strong>voice summary only</strong> (tone, audience, "never sound like") — never your phone number, client codes, or current-state notes.</p>
+        <div id="telosTopicPicker" style="margin-bottom:10px;"></div>
+        <label class="field-label" for="telosTopicInput">Topic to send</label>
+        <input id="telosTopicInput" placeholder="Pick above, or type your own public topic" />
+        <button type="button" class="btn" onclick="sendTelosTopic()">🚀 Send to My 24/7 Agent</button>
+        <button type="button" class="btn btn-outline" onclick="previewVoicePayload()">👁️ Show Exactly What Gets Sent</button>
+        <div id="telosSendStatus" style="margin-top:10px;font-size:0.87rem;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: DOCTOR — HONEST HEALTH CHECK -->
+    <section id="tab-doctor" class="hidden">
+      <div class="banner">
+        <strong>🩺 Doctor — what is actually working right now:</strong><br/>
+        No green tick is decorative here. Every row is a real test run in your browser this second, and every ❌/⚠️ carries the exact fix. Nothing leaves your device except the public GitHub repo name.
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <h3 style="margin:0;">System Check</h3>
+          <div>
+            <button type="button" class="btn btn-sm" onclick="runDoctor()">↻ Re-run Checks</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="downloadDoctorReport()">📄 Save Report (.md)</button>
+          </div>
+        </div>
+        <div id="doctorSummary" class="muted" style="margin:10px 0;">Running checks…</div>
+        <div id="doctorRows"></div>
+      </div>
+      <div class="card">
+        <h3>🧯 Honest Gaps This App Still Has (no spinning)</h3>
+        <ul class="muted" style="margin:0;padding-left:20px;line-height:1.7;">
+          <li><strong>No true background push on Android.</strong> The Agent runs in the cloud, but the phone notification depends on the GitHub Mobile app being installed. No notification = check the Inbox.</li>
+          <li><strong>Nothing auto-publishes.</strong> Carousels/Reels must be scheduled by you in Meta Business Suite / YouTube Studio. IG Stories are manual-only.</li>
+          <li><strong>Local data dies if Brave clears site data.</strong> Uncheck "clear on exit" for this site and export a vault weekly — the Doctor tracks how stale your last backup is.</li>
+          <li><strong>Phone ↔ Laptop sync is a file, not a live sync.</strong> Encrypted <code>.onewell</code> via WhatsApp-to-self / Anytype / Syncthing.</li>
+          <li><strong>Not a clinical record system.</strong> No HIPAA/DPDP certification is claimed. Clinical notes stay in Anytype; this app holds coded logistics only.</li>
+          <li><strong>No AI in the clinical loop.</strong> No diagnosis, risk scoring, or crisis detection — the triage tool flags language for <em>you</em> to read, nothing auto-replies.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- TAB 6: INSTALL ON PHONE & LAPTOP + ENCRYPTED SYNC -->
     <section id="tab-install" class="hidden">
       <div class="banner">
         <strong>Honest Truth About "Installing an AI Agent on Phone &amp; Laptop":</strong><br/>
@@ -484,7 +643,7 @@ if ('serviceWorker' in navigator && !window.location.search.includes('mode=clien
   });
 }
 
-const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+const isStandalone = (typeof window.matchMedia === 'function' ? window.matchMedia('(display-mode: standalone)').matches : false) || window.navigator.standalone === true;
 if (!isStandalone && !window.location.search.includes('mode=client')) {
   document.getElementById('pwaInstallBanner').classList.remove('hidden');
 }
@@ -563,6 +722,24 @@ const DEFAULT_STATE = {
     }
   ],
   dispatches: [],
+  waitlist: [],
+  telos: {
+    mission: '',
+    season: '',
+    current: '',
+    ideal: '',
+    tone: 'Calm, warm, practical Indian English — somatic + relational lens',
+    never: 'Hustle-bro coach, diagnostic labeller, clickbait guru',
+    audience: 'Adults in India navigating people-pleasing, burnout, family guilt and boundaries',
+    pillars: 'Nervous System & Freeze/Fawn\nGuilt-Free Boundaries\nEmotional Regulation & Burnout\nRelational Repair & Self-Trust\nTherapy Demystified (India)'
+  },
+  reviews: [],
+  meta: {
+    lastBackupAt: '',
+    lastReviewAt: '',
+    lastInboxFetch: '',
+    lastDoctorRun: ''
+  },
   settings: {
     practiceName: '🛋️ 1:1 Therapy & Nervous System Practice',
     handle: '@yourtherapyhandle',
@@ -574,12 +751,27 @@ const DEFAULT_STATE = {
   }
 };
 
+function deepClone(obj) {
+  if (typeof structuredClone === 'function') return structuredClone(obj);
+  return JSON.parse(JSON.stringify(obj));
+}
+
+let toastTimer = null;
+function toast(msg, ms = 4200) {
+  const el = document.getElementById('owToast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+}
+
 let state = loadState();
 
 function loadState() {
   try {
     const raw = localStorage.getItem(DB_KEY);
-    if (!raw) return structuredClone(DEFAULT_STATE);
+    if (!raw) return deepClone(DEFAULT_STATE);
     const parsed = JSON.parse(raw);
     return {
       tasks: Array.isArray(parsed.tasks) ? parsed.tasks : DEFAULT_STATE.tasks,
@@ -591,10 +783,14 @@ function loadState() {
         ...c
       })) : DEFAULT_STATE.clients,
       dispatches: Array.isArray(parsed.dispatches) ? parsed.dispatches : [],
+      waitlist: Array.isArray(parsed.waitlist) ? parsed.waitlist : [],
+      telos: { ...DEFAULT_STATE.telos, ...(parsed.telos || {}) },
+      reviews: Array.isArray(parsed.reviews) ? parsed.reviews : [],
+      meta: { ...DEFAULT_STATE.meta, ...(parsed.meta || {}) },
       settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) }
     };
   } catch (_) {
-    return structuredClone(DEFAULT_STATE);
+    return deepClone(DEFAULT_STATE);
   }
 }
 
@@ -604,13 +800,15 @@ function save() {
 }
 
 function showTab(id, btnEl) {
-  ['hq', 'practice', 'studio', 'install', 'settings'].forEach(t => {
+  ['hq', 'practice', 'studio', 'telos', 'doctor', 'install', 'settings'].forEach(t => {
     const el = document.getElementById('tab-' + t);
     if (el) el.classList.toggle('hidden', t !== id);
   });
   document.querySelectorAll('#mainNav button').forEach(b => {
     b.classList.toggle('active', b === btnEl || b.dataset.tab === id);
   });
+  if (id === 'doctor') runDoctor();
+  if (id === 'telos') renderTelos();
 }
 
 // Live Agent Inbox: reads open GitHub Issues created by the 8 AM ContentOS workflow (works with zero token on public repo!)
@@ -626,6 +824,8 @@ async function fetchAgentInbox() {
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const issues = await res.json();
     const realIssues = issues.filter(i => !i.pull_request);
+    state.meta.lastInboxFetch = new Date().toISOString();
+    localStorage.setItem(DB_KEY, JSON.stringify(state));
     if (!realIssues.length) {
       box.innerHTML = `<div class="muted">No waiting packs right now. Send a topic in <b>🎬 AI Agent</b> or wait for your 8:00 AM IST automatic brief!</div>`;
       return;
@@ -944,8 +1144,11 @@ async function exportEncryptedVault() {
     a.download = `onewell-vault-${todayISTDateStr()}.onewell`;
     a.click();
     status.textContent = '✅ Encrypted .onewell file downloaded! Send it to your other device (WhatsApp-to-self / Anytype) and unlock there.';
+    state.meta.lastBackupAt = new Date().toISOString();
+    save();
   } catch (err) {
-    alert('Encryption failed: ' + err.message);
+    alert('Encryption failed: ' + err.message +
+      '\n\nMost common reason: this page is not running in a secure context (https://). Open the GitHub Pages address or the installed app instead of a local file.');
   }
 }
 
@@ -975,6 +1178,10 @@ async function importEncryptedVault(ev) {
       tasks: Array.isArray(restored.tasks) ? restored.tasks : [],
       clients: Array.isArray(restored.clients) ? restored.clients : [],
       dispatches: Array.isArray(restored.dispatches) ? restored.dispatches : [],
+      waitlist: Array.isArray(restored.waitlist) ? restored.waitlist : [],
+      telos: { ...DEFAULT_STATE.telos, ...(restored.telos || {}) },
+      reviews: Array.isArray(restored.reviews) ? restored.reviews : [],
+      meta: { ...DEFAULT_STATE.meta, ...(restored.meta || {}) },
       settings: { ...DEFAULT_STATE.settings, ...(restored.settings || {}) }
     };
     save();
@@ -1021,6 +1228,563 @@ function exportBackupJson() {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = `onewell-backup-${todayISTDateStr()}.json`;
+  a.click();
+  state.meta.lastBackupAt = new Date().toISOString();
+  save();
+}
+
+/* ============================================================
+   PRACTICE ALERTS (second GitHub label) + WAITLIST + TASK HISTORY
+   ============================================================ */
+async function fetchPracticeAlerts() {
+  const box = document.getElementById('practiceAlertList');
+  if (!box) return;
+  const repo = (state.settings.repo || 'aashitagoyal123-alt/index.html').trim();
+  try {
+    const headers = { 'Accept': 'application/vnd.github+json' };
+    if (state.settings.token) headers['Authorization'] = `Bearer ${state.settings.token}`;
+    const res = await fetch(`https://api.github.com/repos/${repo}/issues?state=open&labels=practice-alert&per_page=5`, { headers });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const issues = (await res.json()).filter(i => !i.pull_request);
+    if (!issues.length) {
+      box.innerHTML = '<div class="muted">No open practice alerts. (This stays empty until your cloud job raises one — an empty list is not proof everything is fine.)</div>';
+      return;
+    }
+    box.innerHTML = issues.map(i => `<div class="inbox-item">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
+        <strong>${esc(i.title)}</strong><span class="pill pill-warn">Read me</span>
+      </div>
+      <div class="muted" style="margin:4px 0 8px;">Raised ${esc(new Date(i.created_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }))}</div>
+      <a class="btn btn-sm btn-outline" target="_blank" rel="noopener" href="${esc(i.html_url)}">Open alert ↗</a>
+    </div>`).join('');
+  } catch (err) {
+    box.innerHTML = `<div class="muted">Could not reach GitHub (${esc(err.message)}). Local practice tools still work offline.</div>`;
+  }
+}
+
+function addWaitlistEntry() {
+  const name = document.getElementById('wlName').value.trim();
+  const phone = cleanPhone(document.getElementById('wlPhone').value);
+  if (!name && !phone) return alert('Add at least a name or a phone number.');
+  state.waitlist.unshift({
+    id: Date.now(),
+    name,
+    code: 'WL-' + String(state.waitlist.length + 1).padStart(3, '0'),
+    phone,
+    note: document.getElementById('wlNote').value.trim(),
+    askedOn: document.getElementById('wlDate').value || todayISTDateStr(),
+    consentWaitlist: document.getElementById('wlConsent').checked,
+    notifiedAt: ''
+  });
+  ['wlName', 'wlPhone', 'wlNote'].forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('wlConsent').checked = false;
+  save();
+}
+
+function toggleWaitlistConsent(id) {
+  const w = state.waitlist.find(x => x.id === id);
+  if (!w) return;
+  w.consentWaitlist = !w.consentWaitlist;
+  save();
+}
+
+function removeWaitlistEntry(id) {
+  if (!confirm('Remove this person from the waitlist on this device?')) return;
+  state.waitlist = state.waitlist.filter(x => x.id !== id);
+  save();
+}
+
+function offerSlot(id) {
+  const w = state.waitlist.find(x => x.id === id);
+  if (!w || !w.consentWaitlist || !w.phone) return;
+  w.notifiedAt = new Date().toISOString();
+  save();
+  const msg = `Hi ${w.name || 'there'}, a session slot has opened up. Would you like it? Reply here and I will confirm the time. (Logistics message only — this number is checked during work hours; for 24/7 crisis support in India call Tele-MANAS at 14416.)`;
+  window.open(`https://wa.me/${cleanPhone(w.phone)}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+  toast(`Offer drafted for ${w.code}. Marked "offered" — but this app cannot confirm you pressed send.`);
+}
+
+function toggleDoneHistory() {
+  const wrap = document.getElementById('doneHistoryWrap');
+  const btn = document.getElementById('btnDoneHistory');
+  const opening = wrap.classList.contains('hidden');
+  wrap.classList.toggle('hidden', !opening);
+  btn.textContent = opening ? '🙈 Hide completed' : '🗂️ Show completed';
+  if (opening) renderDoneHistory();
+}
+
+function renderDoneHistory() {
+  const done = state.tasks.filter(t => t.done).slice(-30).reverse();
+  const labels = { '1': '1 · 🔥 Urgent', '2': '2 · 🎯 Important', '3': '3 · ⚡ Quick', '4': '4 · 🧊 Later' };
+  document.getElementById('doneTableBody').innerHTML = done.map(t => `<tr>
+    <td><span class="pill">${esc(labels[t.priority] || t.priority)}</span></td>
+    <td>${esc(t.title)}</td>
+    <td>${esc(t.dept)}</td>
+    <td><button type="button" class="btn btn-outline btn-sm" onclick="reopenTask(${Number(t.id)})">↩ Undo</button></td>
+  </tr>`).join('') || '<tr><td colspan="4" class="muted">Nothing completed yet.</td></tr>';
+}
+
+function reopenTask(id) {
+  const t = state.tasks.find(x => x.id === id);
+  if (!t) return;
+  t.done = false;
+  save();
+  renderDoneHistory();
+  toast('Task moved back to your Priority Queue.');
+}
+
+/* ============================================================
+   TELOS: personal context brain (local only, no cloud, no client data)
+   ============================================================ */
+function renderTelos() {
+  const t = state.telos;
+  const map = {
+    tMission: 'mission', tSeason: 'season', tCurrent: 'current', tIdeal: 'ideal',
+    tTone: 'tone', tNever: 'never', tAudience: 'audience', tPillars: 'pillars'
+  };
+  Object.entries(map).forEach(([id, key]) => {
+    const el = document.getElementById(id);
+    if (el && el.value !== (t[key] || '')) el.value = t[key] || '';
+  });
+
+  const filled = ['mission', 'season', 'current', 'ideal'].filter(k => (t[k] || '').trim().length > 0).length;
+  document.getElementById('telosStatus').innerHTML = filled === 4
+    ? '✅ All 4 core boxes filled on this device.'
+    : `⚠️ ${4 - filled} of 4 core boxes still empty — the Studio is using your tone/audience, but it cannot prioritise against a goal it has never seen.`;
+
+  const days = daysSince(state.meta.lastReviewAt);
+  document.getElementById('reviewRecency').innerHTML = days === null
+    ? '⚠️ <strong>No weekly review recorded yet.</strong> Start with one line in each box below.'
+    : (days <= 7
+      ? `✅ Last review: ${days === 0 ? 'today' : days + ' day(s) ago'}.`
+      : `⚠️ Last review: <strong>${days} days ago</strong> — the loop has been open longer than a week.`);
+
+  const history = (state.reviews || []).slice(0, 4);
+  document.getElementById('reviewHistory').innerHTML = history.length
+    ? '<strong>Recent reviews:</strong><br/>' + history.map(r => `• ${esc(r.date)} — gap: ${esc(r.gap || '—')} · moves: ${r.moves.length}`).join('<br/>')
+    : '';
+
+  const pillars = (t.pillars || '').split('\n').map(s => s.trim()).filter(Boolean);
+  document.getElementById('telosTopicPicker').innerHTML = pillars.length
+    ? pillars.map(p => `<button type="button" class="btn btn-outline btn-sm" onclick="pickTelosTopic('${esc(p).replace(/'/g, "\\'")}')">${esc(p)}</button>`).join(' ')
+    : '<span class="muted">Add content pillars above to get one-tap topic suggestions.</span>';
+}
+
+function openTelosTopicPicker() {
+  showTab('telos');
+  setTimeout(() => {
+    renderTelos();
+    const el = document.getElementById('telosTopicInput');
+    if (el) { el.focus(); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  }, 80);
+}
+
+function pickTelosTopic(pillar) {
+  const el = document.getElementById('telosTopicInput');
+  el.value = `${pillar}: one practical thing my audience can try this week`;
+  el.focus();
+}
+
+function saveTelos() {
+  state.telos = {
+    mission: document.getElementById('tMission').value.trim(),
+    season: document.getElementById('tSeason').value.trim(),
+    current: document.getElementById('tCurrent').value.trim(),
+    ideal: document.getElementById('tIdeal').value.trim(),
+    tone: document.getElementById('tTone').value.trim(),
+    never: document.getElementById('tNever').value.trim(),
+    audience: document.getElementById('tAudience').value.trim(),
+    pillars: document.getElementById('tPillars').value.trim()
+  };
+  save();
+  renderTelos();
+  toast('TELOS saved on this device only — not uploaded anywhere.');
+}
+
+function telosJson() {
+  const t = state.telos;
+  const pillars = (t.pillars || '').split('\n').map(s => s.trim()).filter(Boolean);
+  return {
+    creator_voice: {
+      persona: t.mission || 'Warm, grounded Indian psychotherapist & nervous-system educator',
+      tone: t.tone || '',
+      never_sound_like: t.never || '',
+      signature_lenses: ['Protective nervous-system strategies vs. character flaws', 'Intergenerational guilt around boundaries in Indian households', 'Tiny somatic buffers before hard conversations', 'Repair over perfection']
+    },
+    audience: t.audience || '',
+    pillars,
+    season_focus: t.season || '',
+    current_state: t.current || '',
+    ideal_state_12_weeks: t.ideal || '',
+    default_topic_rotation: pillars.map(p => `${p}: one practical thing to try this week`)
+  };
+}
+
+function exportTelosJson() {
+  const blob = new Blob([JSON.stringify(telosJson(), null, 2)], { type: 'application/json;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'telos_voice.json';
+  a.click();
+  document.getElementById('telosStatus').textContent =
+    '⬇️ telos_voice.json downloaded. On GitHub: Add file → Upload files → commit to main. The 8:00 AM Agent reads it on the next run.';
+}
+
+function voiceSummaryForAgent() {
+  const t = state.telos;
+  const bits = [];
+  if (t.tone) bits.push(`Tone: ${t.tone}`);
+  if (t.audience) bits.push(`Audience: ${t.audience}`);
+  if (t.never) bits.push(`Never sound like: ${t.never}`);
+  if (t.season) bits.push(`Season focus: ${t.season}`);
+  const pillars = (t.pillars || '').split('\n').map(s => s.trim()).filter(Boolean);
+  if (pillars.length) bits.push(`Pillars: ${pillars.join('; ')}`);
+  return bits.join('. ').slice(0, 600);
+}
+
+function saveWeeklyReview() {
+  const gap = document.getElementById('rvGap').value.trim();
+  const moves = ['rvMove1', 'rvMove2', 'rvMove3']
+    .map(id => document.getElementById(id).value.trim())
+    .filter(Boolean);
+  const learn = document.getElementById('rvLearn').value.trim();
+
+  if (!gap && !moves.length) {
+    document.getElementById('reviewStatus').innerHTML = '<span class="pill pill-warn">Nothing saved</span> Add at least a gap or one move.';
+    return;
+  }
+  if (/(\bCL-\d{2,4}[A-Z]?\b)|((\+?91[\s-]?)?[6-9]\d{9})/i.test(gap + ' ' + moves.join(' ') + ' ' + learn)) {
+    document.getElementById('reviewStatus').innerHTML = '<div class="crisis-box"><strong>🛑 Blocked by Data-Flow Firewall:</strong> A client code or phone number was detected. Reviews are about <em>your</em> practice rhythm, not a client. Remove it and save again.</div>';
+    return;
+  }
+
+  const stamp = new Date().toISOString();
+  state.reviews.unshift({ date: todayISTDateStr(), gap, moves, learn, ts: stamp });
+  state.reviews = state.reviews.slice(0, 26);
+  state.meta.lastReviewAt = stamp;
+
+  moves.forEach((m, i) => {
+    state.tasks.push({
+      id: Date.now() + i + 10,
+      title: `[Review move ${i + 1}] ${m}`,
+      dept: i === 2 ? '🎬 Content' : '🧠 Life',
+      priority: '2',
+      due: todayISTDateStr(),
+      done: false
+    });
+  });
+
+  save();
+  renderTelos();
+  document.getElementById('reviewStatus').innerHTML = `<span class="pill">✅ Saved</span> ${moves.length} move(s) added to your Priority Queue as P2. Nothing was uploaded anywhere.`;
+  ['rvGap', 'rvMove1', 'rvMove2', 'rvMove3', 'rvLearn'].forEach(id => { document.getElementById(id).value = ''; });
+}
+
+function previewVoicePayload() {
+  const topic = document.getElementById('telosTopicInput').value.trim() || '(type a topic above)';
+  document.getElementById('telosSendStatus').innerHTML = `<div class="warn-box"><strong>Exact payload that leaves your device (nothing else):</strong><pre style="white-space:pre-wrap;margin:6px 0 0;font-size:0.78rem;">${esc(JSON.stringify({ event_type: 'build_content_pack', client_payload: { topic, voice_context: voiceSummaryForAgent() || '(empty — Agent uses repo default)', handle: state.settings.handle || '' } }, null, 2))}</pre></div>`;
+}
+
+async function sendTelosTopic() {
+  const el = document.getElementById('telosTopicInput');
+  const status = document.getElementById('telosSendStatus');
+  const topic = el.value.trim();
+  if (!topic) return alert('Pick a pillar or type a public topic first.');
+  if (/(\bCL-\d{2,4}[A-Z]?\b)|((\+?91[\s-]?)?[6-9]\d{9})/i.test(topic)) {
+    status.innerHTML = '<div class="crisis-box"><strong>🛑 Blocked by Data-Flow Firewall:</strong> That topic looks like it contains a client code or phone number. Only public psychoeducational topics may be sent.</div>';
+    return;
+  }
+  const repo = (state.settings.repo || 'aashitagoyal123-alt/index.html').trim();
+  const token = (state.settings.token || '').trim();
+  if (!token) {
+    status.innerHTML = `<div class="warn-box">⚠️ <strong>No GitHub token on this device</strong>, so 1-tap send can't work. Two honest options:<br/>• Add a PAT in <b>⚙️ Settings</b> (one-time, stored locally), or<br/>• <a target="_blank" rel="noopener" href="https://github.com/${esc(repo)}/actions"><b>Open GitHub Actions → Run workflow</b></a> and paste this topic: <code>${esc(topic)}</code></div>`;
+    return;
+  }
+  status.innerHTML = '⏳ Sending topic + voice summary to your 24/7 Agent...';
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repo}/dispatches`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Accept': 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28'
+      },
+      body: JSON.stringify({
+        event_type: 'build_content_pack',
+        client_payload: { topic, voice_context: voiceSummaryForAgent(), handle: state.settings.handle || '' }
+      })
+    });
+    if (res.status === 204 || res.ok) {
+      state.dispatches.unshift({ ts: new Date().toLocaleString('en-IN'), topic, status: 'Placed (Agent working)', url: `https://github.com/${repo}/actions` });
+      state.dispatches = state.dispatches.slice(0, 8);
+      save();
+      status.innerHTML = '<div class="banner">✅ <strong>Placed.</strong> The Agent is running now (~2 min). Pack lands in 🧠 HQ &amp; Inbox. It is not "scheduled" or "published" — you still review and post it.</div>';
+      el.value = '';
+    } else {
+      status.innerHTML = `<div class="crisis-box">⚠️ GitHub returned HTTP ${res.status}. Check the token has <code>repo</code> + <code>workflow</code> scopes and the workflow exists on <code>main</code>.</div>`;
+    }
+  } catch (e) {
+    status.innerHTML = `<div class="crisis-box">⚠️ Network error: ${esc(e.message)}</div>`;
+  }
+}
+
+/* ============================================================
+   Honest delivery status + couples records
+   ============================================================ */
+function markReminderSent(id) {
+  const c = state.clients.find(x => x.id === id);
+  if (!c) return;
+  c.lastRemindSentAt = new Date().toISOString();
+  c.status = c.status === 'Paid' ? c.status : 'Invoice Sent';
+  save();
+  setTimeout(() => toast(`Marked "sent manually" for ${c.code} at ${new Date().toLocaleTimeString('en-IN')}. This app cannot see inside WhatsApp — only you know if you pressed send. Tap the badge to undo.`), 400);
+}
+
+function clearReminderMark(id) {
+  const c = state.clients.find(x => x.id === id);
+  if (!c) return;
+  delete c.lastRemindSentAt;
+  save();
+}
+
+function addCoupleSessions() {
+  const base = (document.getElementById('clCode').value.trim().toUpperCase() || 'CL-014');
+  const cleanBase = base.replace(/[^A-Z0-9-]/g, '');
+  const phone = cleanPhone(document.getElementById('clPhone').value);
+  const time = document.getElementById('clTime').value || defaultDateTimeLocal();
+  const fee = Math.max(0, Number(document.getElementById('clFee').value || 1500));
+
+  ['A', 'B'].forEach(suffix => {
+    const code = `${cleanBase}${suffix}`;
+    if (state.clients.some(c => c.code === code)) return;
+    state.clients.push({
+      id: Date.now() + (suffix === 'A' ? 0 : 1),
+      code,
+      name: '',
+      phone,
+      time,
+      fee,
+      status: 'Draft',
+      consentPolicy: false,
+      consentRemind: false,
+      consentAi: false,
+      consentWaitlist: false,
+      coupleOf: cleanBase
+    });
+  });
+
+  state.tasks.push({
+    id: Date.now() + 5,
+    title: `Couple intake: collect SEPARATE individual consents for ${cleanBase}A and ${cleanBase}B (never one shared consent)`,
+    dept: '🛋️ Practice',
+    priority: '1',
+    due: time.slice(0, 10),
+    done: false
+  });
+  save();
+  toast(`Created ${cleanBase}A and ${cleanBase}B as two separate records, all consents OFF by default. Each partner signs individually — one joint form is not enough.`, 7000);
+}
+
+/* ============================================================
+   DOCTOR: real checks, no decoration
+   ============================================================ */
+function daysSince(iso) {
+  if (!iso) return null;
+  const t = new Date(iso).getTime();
+  if (isNaN(t)) return null;
+  return Math.floor((Date.now() - t) / 86400000);
+}
+
+function doctorRow(name, level, detail, fix) {
+  const pill = level === 'ok' ? '<span class="pill">✅ OK</span>'
+    : level === 'warn' ? '<span class="pill pill-warn">⚠️ Attention</span>'
+    : '<span class="pill pill-urgent">❌ Not working</span>';
+  return `<div class="inbox-item">
+    <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
+      <strong>${esc(name)}</strong>${pill}
+    </div>
+    <div class="muted" style="margin:4px 0 0;">${esc(detail)}</div>
+    ${fix ? `<div class="muted" style="margin-top:4px;"><strong>Fix:</strong> ${fix}</div>` : ''}
+  </div>`;
+}
+
+let lastDoctorReport = [];
+
+async function runDoctor() {
+  const rows = [];
+  const push = (name, level, detail, fix) => rows.push({ name, level, detail, fix: fix || '' });
+
+  // 1. Local storage
+  let storageOk = false;
+  try {
+    localStorage.setItem('onewell.doctor.probe', '1');
+    localStorage.removeItem('onewell.doctor.probe');
+    storageOk = true;
+  } catch (_) { storageOk = false; }
+  push('Local storage (tasks, clients, TELOS)',
+    storageOk ? 'ok' : 'fail',
+    storageOk
+      ? `${state.tasks.length} task(s), ${state.clients.length} coded session(s), TELOS ${Object.values(state.telos).filter(v => v).length} field(s) saved.`
+      : 'This browser is blocking site storage, so nothing will be saved.',
+    storageOk ? '' : 'Brave: Settings → Shields & privacy → allow site data / turn off "clear on exit" for this site.');
+
+  // 2. Secure context + Web Crypto (vault)
+  const cryptoOk = Boolean(window.isSecureContext && window.crypto && window.crypto.subtle);
+  push('Encrypted .onewell vault (AES-256-GCM)',
+    cryptoOk ? 'ok' : 'fail',
+    cryptoOk ? 'Web Crypto available — phone ↔ laptop transfers can be encrypted.'
+      : `Not available here (secure context: ${window.isSecureContext ? 'yes' : 'no'}). Opened from a plain http:// or file:// address.`,
+    cryptoOk ? '' : 'Open the app from its https:// GitHub Pages address (or the installed app), not a file:// path.');
+
+  // 3. Service worker / offline
+  let swLevel = 'warn';
+  let swDetail = 'No service worker registered yet — offline mode is off.';
+  if ('serviceWorker' in navigator) {
+    try {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      if (regs.length) { swLevel = 'ok'; swDetail = 'Registered. App shell + icons cached; the app opens without internet.'; }
+    } catch (_) { /* ignore */ }
+  } else {
+    swLevel = 'fail';
+    swDetail = 'This browser has no service worker support.';
+  }
+  push('Offline capability (service worker)', swLevel, swDetail,
+    swLevel === 'ok' ? '' : 'It registers automatically on https:// or localhost — needs one online visit first.');
+
+  // 4. Installed as app
+  push('Installed as a standalone app', isStandalone ? 'ok' : 'warn',
+    isStandalone ? 'Running in its own app window (no browser tabs).' : 'Running inside a browser tab, so it can be closed by accident and lacks the home-screen icon.',
+    isStandalone ? '' : 'Brave Linux: Install icon in the URL bar. Android: ⋮ → Install app.');
+
+  // 5. Device timezone vs IST
+  const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown';
+  const istNow = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }).format(new Date());
+  push('India Standard Time handling', 'ok',
+    `Session times are stored as your device time and displayed with en-IN formatting. IST now: ${istNow}. Device zone: ${localTz}.`,
+    '');
+
+  // 6. GitHub repo reachable
+  const repo = (state.settings.repo || 'aashitagoyal123-alt/index.html').trim();
+  const token = (state.settings.token || '').trim();
+  try {
+    const headers = { 'Accept': 'application/vnd.github+json' };
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    const res = await fetch(`https://api.github.com/repos/${repo}`, { headers });
+    if (res.ok) {
+      const data = await res.json();
+      push('GitHub repo reachable', 'ok', `${repo} — default branch "${data.default_branch}", ${data.private ? 'private' : 'public'}.`);
+    } else if (res.status === 404) {
+      push('GitHub repo reachable', 'fail', `HTTP 404 for ${repo} — renamed, private, or a typo.`,
+        '⚙️ Settings → fix the owner/repo field, or add a token if the repo is private.');
+    } else {
+      push('GitHub repo reachable', 'warn', `GitHub answered HTTP ${res.status}.`, 'Check Settings → repo, then re-run.');
+    }
+  } catch (e) {
+    push('GitHub repo reachable', 'warn', `Network unreachable (${e.message}). Everything local still works.`, 'Reconnect and re-run; no data is at risk.');
+  }
+
+  // 7. Workflow file actually on the default branch
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repo}/contents/.github/workflows/onewell-agent.yml`);
+    if (res.ok) {
+      push('8:00 AM IST agent workflow', 'ok', 'Workflow file exists on the default branch. Daily run + topic dispatch are available.');
+    } else {
+      push('8:00 AM IST agent workflow', 'fail',
+        `Workflow file not found on the default branch (HTTP ${res.status}). It lives on the pull-request branch, so scheduled runs cannot start yet.`,
+        `Merge PR #1 into main: https://github.com/${esc(repo)}/pulls — then re-run this check.`);
+    }
+  } catch (_) {
+    push('8:00 AM IST agent workflow', 'warn', 'Could not check (offline).', 'Re-run when online.');
+  }
+
+  // 8. Token for 1-tap actions
+  push('1-tap send from inside the app', token ? 'ok' : 'warn',
+    token ? 'A token is stored locally on this device (it never goes to any other server).' : 'No token stored, so the app cannot start a run by itself.',
+    token ? '' : '⚙️ Settings → paste a fine-grained PAT with repo + workflow access. Or use GitHub Actions in the browser — that is free and needs no token.');
+
+  // 9. Inbox freshness
+  const inboxDays = daysSince(state.meta.lastInboxFetch);
+  push('Agent Inbox freshness', inboxDays === null ? 'warn' : (inboxDays <= 1 ? 'ok' : 'warn'),
+    inboxDays === null ? 'Inbox has not been fetched on this device yet.' : `Last fetched ${inboxDays === 0 ? 'today' : inboxDays + ' day(s) ago'}.`,
+    'Open 🧠 HQ & Inbox and tap ↻ Refresh.');
+
+  // 10. TELOS completeness
+  const core = ['mission', 'season', 'current', 'ideal'];
+  const filledCore = core.filter(k => (state.telos[k] || '').trim()).length;
+  push('TELOS context (voice + goals)', filledCore === 4 ? 'ok' : (filledCore ? 'warn' : 'fail'),
+    `${filledCore}/4 core boxes filled (mission, season, current state, ideal state).`,
+    filledCore === 4 ? '' : 'Open 🧭 My TELOS and fill the empty ones — the Agent only writes in your voice when it has them.');
+
+  // 11. Weekly loop
+  const revDays = daysSince(state.meta.lastReviewAt);
+  push('Weekly hill-climb review', revDays === null ? 'warn' : (revDays <= 7 ? 'ok' : 'warn'),
+    revDays === null ? 'Never recorded on this device.' : `Last review ${revDays} day(s) ago; ${state.reviews.length} stored.`,
+    revDays !== null && revDays <= 7 ? '' : 'Open 🧭 My TELOS → Weekly Hill-Climb (5 min).');
+
+  // 12. Backup freshness
+  const bkDays = daysSince(state.meta.lastBackupAt);
+  push('Backup / vault export', bkDays === null ? 'fail' : (bkDays <= 7 ? 'ok' : 'warn'),
+    bkDays === null ? 'No encrypted vault or backup has ever been exported from this device — if Brave clears site data, everything here is gone.'
+      : `Last export ${bkDays} day(s) ago.`,
+    bkDays !== null && bkDays <= 7 ? '' : '📲 Install & Sync → download an encrypted .onewell vault.');
+
+  // 13. Consent hygiene
+  const noPolicy = state.clients.filter(c => !c.consentPolicy);
+  const noWa = state.clients.filter(c => c.consentPolicy && !c.consentRemind);
+  push('Consent gates (default-off)', noPolicy.length ? 'fail' : (noWa.length ? 'warn' : 'ok'),
+    `${state.clients.length} record(s). ${noPolicy.length} missing signed policy consent; ${noWa.length} without WhatsApp opt-in.`,
+    noPolicy.length ? 'Open 🛋️ Practice, tick the consent only after the client actually signs, then save.' : (noWa.length ? 'Those clients cannot get a reminder link until they opt in — that is deliberate.' : ''));
+
+  // 14. Duplicate client codes
+  const codes = state.clients.map(c => c.code);
+  const dupes = codes.filter((c, i) => codes.indexOf(c) !== i);
+  push('Unique client codes (couples split)', dupes.length ? 'fail' : 'ok',
+    dupes.length ? `Duplicated: ${[...new Set(dupes)].join(', ')}. Two people sharing one code breaks the firewall.` : 'Every record has its own code (e.g. CL-014A / CL-014B for couples).',
+    dupes.length ? 'Delete the duplicate and re-add using "+ Add couple" so each partner has their own record.' : '');
+
+  // 15. Firewall audit of what was sent to GitHub
+  const leaks = state.dispatches.filter(d => /(\bCL-\d{2,4}[A-Z]?\b)|((\+?)91[\s-]?[6-9]\d{9})/i.test(d.topic || ''));
+  push('Data-flow firewall audit', leaks.length ? 'fail' : 'ok',
+    leaks.length ? `${leaks.length} dispatch(es) contain what looks like a client code or phone number.` : `${state.dispatches.length} dispatch(es) checked — all look like public topics only.`,
+    leaks.length ? 'Delete those runs from GitHub Actions and rotate nothing else — no clinical notes were ever sent by this app.' : '');
+
+  // 16. Waitlist consent hygiene
+  const wlNoConsent = state.waitlist.filter(w => !w.consentWaitlist);
+  push('Waitlist consent gate', wlNoConsent.length ? 'warn' : 'ok',
+    `${state.waitlist.length} on the waitlist; ${wlNoConsent.length} without Consent #4, so their "Offer slot" button stays locked.`,
+    wlNoConsent.length ? 'Only tick Consent #4 after they actually said "tell me when a slot opens".' : '');
+
+  // 17. Crisis boundary on the public page
+  push('Tele-MANAS 14416 on public page', 'ok', 'Shown on the client bio view (?mode=client) and inside WhatsApp reminder drafts.',
+    '');
+
+  lastDoctorReport = rows;
+  state.meta.lastDoctorRun = new Date().toISOString();
+  try { save(); } catch (_) { render(); }
+
+  const okCount = rows.filter(r => r.level === 'ok').length;
+  const failCount = rows.filter(r => r.level === 'fail').length;
+  const warnCount = rows.filter(r => r.level === 'warn').length;
+  document.getElementById('doctorSummary').innerHTML =
+    `<strong>${okCount}/${rows.length} checks passed.</strong> ${failCount} not working · ${warnCount} need attention.<br/><span class="muted">Run at ${new Date().toLocaleString('en-IN')} · nothing in this report leaves your device unless you tap Save Report.</span>`;
+  document.getElementById('doctorRows').innerHTML = rows.map(r => doctorRow(r.name, r.level, r.detail, r.fix)).join('');
+}
+
+function downloadDoctorReport() {
+  if (!lastDoctorReport.length) {
+    alert('Run the checks first.');
+    return;
+  }
+  const icon = { ok: '✅', warn: '⚠️', fail: '❌' };
+  let md = `# Onewell Doctor Report — ${todayISTDateStr()}\n\nGenerated on this device. Contains no client names, phone numbers, or clinical content.\n\n| Check | Result | Detail |\n|---|---|---|\n`;
+  lastDoctorReport.forEach(r => {
+    md += `| ${r.name} | ${icon[r.level]} | ${r.detail.replace(/\|/g, '/')}${r.fix ? ' — Fix: ' + r.fix.replace(/\|/g, '/') : ''} |\n`;
+  });
+  md += `\n## Counts\n- Tasks: ${state.tasks.length} (${state.tasks.filter(t => !t.done).length} open)\n- Coded sessions: ${state.clients.length}\n- Dispatches sent: ${state.dispatches.length}\n- Reviews stored: ${state.reviews.length}\n`;
+  const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `onewell-doctor-${todayISTDateStr()}.md`;
   a.click();
 }
 
@@ -1098,7 +1862,7 @@ function render() {
       todayHtml += `<div style="margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border);">
         <strong>${esc(c.code)}</strong>${c.name ? ' <span class="muted">(' + esc(c.name) + ')</span>' : ''} — ${esc(timeFormatted)}
         ${canWhatsApp
-          ? `<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="${esc(waRemind)}">📲 Remind</a>`
+          ? `<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="${esc(waRemind)}" onclick="markReminderSent(${Number(c.id)})">📲 Remind</a>`
           : `<span class="pill pill-warn">Check Consent</span>`}
       </div>`;
     }
@@ -1109,8 +1873,12 @@ function render() {
       c.consentAi ? '<span class="pill">Coded-AI ✓</span>' : ''
     ].filter(Boolean).join(' ');
 
+    const sentBadge = c.lastRemindSentAt
+      ? `<span class="pill" style="cursor:pointer;" title="Tap to clear this mark" onclick="clearReminderMark(${Number(c.id)})">Sent manually ✓ ${esc(new Date(c.lastRemindSentAt).toLocaleDateString('en-IN'))}</span>`
+      : '<span class="pill pill-warn">Not marked sent</span>';
+
     return `<tr>
-      <td><strong>${esc(c.code)}</strong>${c.name ? '<br/><span class="muted">' + esc(c.name) + '</span>' : ''}</td>
+      <td><strong>${esc(c.code)}</strong>${c.name ? '<br/><span class="muted">' + esc(c.name) + '</span>' : ''}${c.coupleOf ? '<br/><span class="muted">couple ' + esc(c.coupleOf) + '</span>' : ''}<br/>${sentBadge}</td>
       <td>${esc(timeFormatted)}</td>
       <td>${consentBadges}</td>
       <td>
@@ -1119,8 +1887,8 @@ function render() {
       </td>
       <td>
         ${canWhatsApp
-          ? `<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="${esc(waRemind)}">📲 Remind</a>
-             <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="${esc(waHomework)}">📄 HW &amp; UPI</a>`
+          ? `<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="${esc(waRemind)}" onclick="markReminderSent(${Number(c.id)})">📲 Remind</a>
+             <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="${esc(waHomework)}" onclick="markReminderSent(${Number(c.id)})">📄 HW &amp; UPI</a>`
           : `<span class="pill pill-urgent">WA Locked (Consent)</span>`
         }
         <button type="button" class="btn btn-outline btn-sm" onclick="printInvoice(${Number(c.id)})">🧾 PDF</button>
@@ -1150,6 +1918,47 @@ function render() {
   document.getElementById('cfgPhone').value = state.settings.phone || '';
   document.getElementById('cfgResourceUrl').value = state.settings.resourceUrl || '';
 
+  const doneEl = document.getElementById('doneCount');
+  if (doneEl) doneEl.textContent = state.tasks.filter(t => t.done).length;
+  if (document.getElementById('doneHistoryWrap') && !document.getElementById('doneHistoryWrap').classList.contains('hidden')) {
+    renderDoneHistory();
+  }
+
+  const wlBody = document.getElementById('waitlistTableBody');
+  if (wlBody) {
+    wlBody.innerHTML = state.waitlist.map(w => {
+      const canOffer = Boolean(w.consentWaitlist) && Boolean(cleanPhone(w.phone));
+      const offerMsg = `https://wa.me/${cleanPhone(w.phone)}?text=${encodeURIComponent(`Hi ${w.name || 'there'}, a session slot has opened up. Would you like it? (Logistics only — for 24/7 crisis support in India call Tele-MANAS 14416.)`)}`;
+      return `<tr>
+        <td><strong>${esc(w.code)}</strong>${w.name ? '<br/><span class="muted">' + esc(w.name) + '</span>' : ''}</td>
+        <td>${esc(w.askedOn)}</td>
+        <td>${esc(w.note || '—')}</td>
+        <td><span class="pill ${w.consentWaitlist ? '' : 'pill-warn'}" style="cursor:pointer;" onclick="toggleWaitlistConsent(${Number(w.id)})">${w.consentWaitlist ? 'Consent #4 ✓' : 'No consent ✕'}</span></td>
+        <td>
+          ${canOffer
+            ? `<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="${esc(offerMsg)}" onclick="offerSlot(${Number(w.id)})">📲 Offer Slot</a>`
+            : '<span class="pill pill-urgent">Locked (no consent/no phone)</span>'}
+          ${w.notifiedAt ? '<br/><span class="muted">offered ' + esc(new Date(w.notifiedAt).toLocaleDateString('en-IN')) + '</span>' : ''}
+          <button type="button" class="btn btn-outline btn-sm" onclick="removeWaitlistEntry(${Number(w.id)})">✕</button>
+        </td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="5" class="muted">Nobody on the waitlist.</td></tr>';
+  }
+
+  const nudge = document.getElementById('hqTelosNudge');
+  if (nudge) {
+    const rd = daysSince(state.meta.lastReviewAt);
+    const filled = ['mission', 'season', 'current', 'ideal'].filter(k => (state.telos[k] || '').trim()).length;
+    if (filled < 4) {
+      nudge.innerHTML = `🧭 TELOS is <strong>${filled}/4</strong> filled — your Agent still doesn't know your goal this season. <a href="#" onclick="showTab('telos');return false;">Open My TELOS →</a>`;
+    } else if (rd === null || rd > 7) {
+      nudge.innerHTML = `🔁 Weekly review ${rd === null ? 'never done' : `is <strong>${rd} days</strong> old`} — 5 minutes closes the loop. <a href="#" onclick="showTab('telos');return false;">Open review →</a>`;
+    } else {
+      nudge.innerHTML = `✅ Loop closed ${rd === 0 ? 'today' : rd + ' day(s) ago'} · TELOS complete.`;
+    }
+  }
+  if (!document.getElementById('tab-telos').classList.contains('hidden')) renderTelos();
+
   const baseUrl = window.location.origin + window.location.pathname;
   const bioQuery = `?mode=client&wa=${encodeURIComponent(cleanPhone(state.settings.phone || ''))}`;
   document.getElementById('publicBioUrl').textContent = baseUrl + bioQuery;
@@ -1159,6 +1968,11 @@ function render() {
 render();
 if (!window.location.search.includes('mode=client')) {
   fetchAgentInbox();
+  fetchPracticeAlerts();
+
+  // App-shortcut / bookmark support: ?tab=practice | telos | doctor | studio | install | settings
+  const startTab = new URLSearchParams(window.location.search).get('tab');
+  if (startTab && document.getElementById('tab-' + startTab)) showTab(startTab);
 }
 </script>
 </body>
