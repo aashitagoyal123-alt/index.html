@@ -1,9 +1,11 @@
 name: PsychTales Daily Agent (8 AM pack + media studio)
 
 on:
-  # 1. Runs automatically every morning at 8:00 AM IST (02:30 UTC)
-  schedule:
-    - cron: '30 2 * * *'
+  # 1. Paused on purpose. Without a working text provider this job only produced
+  #    template placeholders, and seven identical captions in an inbox is worse
+  #    than nothing. Turn it back on the day a provider (or Hermes output) feeds it.
+  # schedule:
+  #   - cron: '30 2 * * *'
   # 2. Runs on 1-click from your GitHub Actions tab
   workflow_dispatch:
     inputs:
