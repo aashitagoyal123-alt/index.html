@@ -54,6 +54,7 @@ jobs:
           VOICE_CONTEXT: ${{ github.event.client_payload.voice_context || '' }}
           MODELS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3-flash-preview' }}
         run: python factory.py
 
       - name: Package the week
