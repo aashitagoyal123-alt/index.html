@@ -385,31 +385,28 @@
 
       <div class="grid">
         <div class="card">
-          <h3>🐧 Install on Linux Laptop &amp; 🤖 Android Phone (Zero Coding)</h3>
+          <h3>🦁 Install via Brave on Linux Laptop &amp; Android Phone</h3>
 
           <div class="step-card">
-            <strong>Option A — Instant App Window on Linux &amp; Android (30 seconds):</strong><br/>
+            <strong>1️⃣ Install App via Brave (30 Seconds on Both Devices):</strong><br/>
             <span class="muted">
-              • <strong>Linux (Chrome / Brave / Chromium):</strong> Click the button below (or the <code>⊕</code> icon in the address bar) → click <strong>Install</strong>. Onewell appears in your Linux App Menu!<br/>
-              • <strong>Android (Chrome / Brave):</strong> Tap <strong>⋮ (top-right)</strong> → tap <strong>"Install app"</strong>. Onewell installs onto your Android Home Screen &amp; App Drawer like a Play Store app.
+              • <strong>Linux Brave:</strong> Click the button below (or click the small <strong>Install icon <code>[↓]</code> inside Brave's address bar</strong> on the right, or <strong>☰ Menu → Save and share → Install Onewell...</strong>). Tick <em>"Create shortcut"</em> → it opens in its own app window with no browser tabs!<br/>
+              • <strong>Android Brave:</strong> Open this link in Brave → tap <strong>⋮ (bottom-right menu in Brave)</strong> → tap <strong>"Install app"</strong> (or "Add to Home screen").<br/>
+              • <strong>🦁 Critical Brave Tip (Do Once!):</strong> In Brave Settings → <em>Brave Shields &amp; privacy</em> → do <strong>NOT</strong> turn on <em>"Clear browsing data / site data on exit"</em> for this site, otherwise Brave will wipe your saved local tasks/clients when you close the app! (Regular Brave ad-blocking Shields ON is 100% fine—Onewell has zero trackers.)
             </span><br/>
-            <button id="btnInstallCard" type="button" class="btn btn-install btn-sm" onclick="promptNativeInstall()">⬇️ Install App Now</button>
+            <button id="btnInstallCard" type="button" class="btn btn-install btn-sm" onclick="promptNativeInstall()">🦁 Install in Brave Now</button>
           </div>
 
           <div class="step-card">
-            <strong>Option B — Native Linux Desktop Installer (Runs 100% Locally on Your Laptop):</strong><br/>
-            <span class="muted">Want your Linux laptop to also render the 7 PNGs + MP3 + Reel MP4 locally into <code>~/Desktop/Onewell-Packs</code> with a popup box? Run this one-time paste in your Linux terminal:</span><br/>
+            <strong>2️⃣ Optional Native Linux Desktop Engine (Local Reel + Carousel Maker):</strong><br/>
+            <span class="muted">Opens Onewell in a dedicated <strong>Brave app window</strong> offline AND adds a popup launcher that renders 7 PNGs + Voiceover + Reel MP4 straight into <code>~/Desktop/Onewell-Packs</code>:</span><br/>
             <code style="display:block;margin-top:6px;padding:8px;">curl -fsSL https://raw.githubusercontent.com/aashitagoyal123-alt/index.html/main/install-linux.sh | bash</code>
           </div>
 
           <div class="step-card">
-            <strong>Free Linux + Android Companion Stack (₹0 Forever):</strong><br/>
+            <strong>3️⃣ Brave Sync Note (Important Honesty Check):</strong><br/>
             <span class="muted">
-              • <strong>Syncthing</strong> (Linux + Android via F-Droid/Play Store) → private Wi-Fi folder sync between your Linux laptop &amp; Android phone with <strong>zero cloud</strong>.<br/>
-              • <strong>Anytype</strong> (Linux AppImage/Deb + Android) → encrypted vault for signed clinical notes.<br/>
-              • <strong>Fossify Calendar</strong> (Android) → opens your 1-tap <code>.ics</code> session files offline.<br/>
-              • <strong>GitHub Mobile</strong> (Android) → pushes a phone alert at 8:00 AM IST when your cloud agent finishes a pack.<br/>
-              • <strong>Jan.ai</strong> (Linux AppImage, optional) → 100% offline local AI chat on Linux for coded shorthand.
+              <strong>Brave Sync</strong> syncs bookmarks/passwords between Linux &amp; Android, <strong>NOT</strong> app storage (`localStorage`). That keeps your client codes isolated, and you can move data between Linux ↔ Android anytime using the <strong>Encrypted `.onewell` Vault</strong> on the right (or <strong>Anytype</strong> / <strong>Syncthing</strong>).
             </span>
           </div>
         </div>
@@ -511,7 +508,7 @@ async function promptNativeInstall() {
     deferredInstallPrompt = null;
   } else {
     showTab('install');
-    alert('To install right now:\n• Laptop Chrome/Edge: click the Install icon (⊕) on the right side of the URL bar.\n• Android Chrome: tap ⋮ menu → Install app.\n• iPhone Safari: tap Share (↑) → Add to Home Screen.');
+    alert('To install in Brave right now:\n• Linux Brave: click the Install icon in the right side of the URL bar (or ☰ Menu → Save and share → Install Onewell...).\n• Android Brave: tap ⋮ (bottom-right menu) → Install app.');
   }
 }
 

@@ -62,8 +62,16 @@ fi
 
 URL="http://127.0.0.1:${PORT}/index.html"
 
-# Open in dedicated chromeless app window if Chromium/Chrome/Brave/Edge available, else default browser
-for BROWSER in google-chrome chromium chromium-browser brave-browser microsoft-edge; do
+# Open in dedicated chromeless app window (prioritizes Brave on Linux, including Flatpak/Snap!)
+if command -v brave-browser >/dev/null 2>&1; then
+  exec brave-browser --app="$URL"
+elif command -v brave >/dev/null 2>&1; then
+  exec brave --app="$URL"
+elif command -v flatpak >/dev/null 2>&1 && flatpak info com.brave.Browser >/dev/null 2>&1; then
+  exec flatpak run com.brave.Browser --app="$URL"
+fi
+
+for BROWSER in chromium chromium-browser google-chrome microsoft-edge; do
   if command -v "$BROWSER" >/dev/null 2>&1; then
     exec "$BROWSER" --app="$URL"
   fi
