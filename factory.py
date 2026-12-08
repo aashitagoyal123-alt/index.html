@@ -19,6 +19,7 @@ Outputs inside output_pack/:
 
 from __future__ import annotations
 
+from copy import deepcopy
 import asyncio
 import datetime as dt
 import json
