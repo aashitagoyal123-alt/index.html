@@ -220,6 +220,7 @@
       <button type="button" data-tab="studio" onclick="showTab('studio', this)">🎬 AI Agent</button>
       <button type="button" data-tab="telos" onclick="showTab('telos', this)">🧭 My TELOS</button>
       <button type="button" data-tab="safety" onclick="showTab('safety', this)">🛟 Safety</button>
+      <button type="button" data-tab="dissertation" onclick="showTab('dissertation', this)">🎓 Dissertation</button>
       <button type="button" data-tab="doctor" onclick="showTab('doctor', this)">🩺 Doctor</button>
       <button type="button" data-tab="install" onclick="showTab('install', this)">📲 Install & Sync</button>
       <button type="button" data-tab="settings" onclick="showTab('settings', this)">⚙️ Settings</button>
@@ -781,6 +782,98 @@
       </div>
     </section>
 
+    <!-- TAB: DISSERTATION — the only deadline in her life with real consequences -->
+    <section id="tab-dissertation" class="hidden">
+      <div id="dissBrake" class="warn-box"></div>
+
+      <div class="grid">
+        <div class="card">
+          <h3 style="margin-top:0;">🎓 Your dissertation clock</h3>
+          <div id="dissSummary" class="muted" style="margin-bottom:10px;"></div>
+          <label class="field-label" for="dissTitle">Working title (or “not decided yet” — that is allowed)</label>
+          <input id="dissTitle" placeholder="e.g. Perfectionism and help-seeking in Indian undergraduates" />
+          <label class="field-label" for="dissMeasure">The one thing that counts as success in 90 days</label>
+          <input id="dissMeasure" placeholder="e.g. Proposal approved by my supervisor" />
+          <button type="button" class="btn" onclick="saveDissHeader()">💾 Save</button>
+          <button type="button" class="btn btn-outline" onclick="downloadDissICS()">📅 Put these dates in my calendar</button>
+          <p class="muted" style="margin:10px 0 0;">
+            These milestone dates are a <strong>suggested skeleton</strong>, not your department's calendar. Overwrite every one with what your supervisor actually says — I would rather hand you a wrong first draft you can correct than a blank page at 11 PM.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">🧑‍🏫 Supervision</h3>
+          <p class="muted" style="margin-top:0;">A log for your own memory, not a clinical record. It refuses client codes and phone numbers.</p>
+          <div class="task-form-grid" style="grid-template-columns:auto 1fr 1fr auto;">
+            <div>
+              <label class="field-label" for="mtgDate">Date</label>
+              <input id="mtgDate" type="date" />
+            </div>
+            <div>
+              <label class="field-label" for="mtgAgenda">What you brought</label>
+              <input id="mtgAgenda" placeholder="e.g. two topic options, asked about sample" />
+            </div>
+            <div>
+              <label class="field-label" for="mtgNext">What you must do next</label>
+              <input id="mtgNext" placeholder="e.g. send synopsis draft by Friday" />
+            </div>
+            <div>
+              <label class="field-label">&nbsp;</label>
+              <button type="button" class="btn" onclick="addMeeting()">+ Log</button>
+            </div>
+          </div>
+          <div id="meetingList" style="margin-top:10px;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h3 style="margin:0;">📋 Milestones</h3>
+          <span class="muted" id="dissProgress"></span>
+        </div>
+        <p class="muted" style="margin:6px 0 10px;">Tick what is done, change any date, add what your department actually asks for.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>✓</th><th>Milestone</th><th>Due</th><th>Status</th><th></th></tr></thead>
+            <tbody id="dissMilestoneBody"></tbody>
+          </table>
+        </div>
+        <div class="task-form-grid" style="grid-template-columns:1fr auto auto;">
+          <div>
+            <label class="field-label" for="dissNewTitle">Add a milestone</label>
+            <input id="dissNewTitle" placeholder="e.g. Ethics committee form submitted" />
+          </div>
+          <div>
+            <label class="field-label" for="dissNewDue">Due</label>
+            <input id="dissNewDue" type="date" />
+          </div>
+          <div>
+            <label class="field-label">&nbsp;</label>
+            <button type="button" class="btn" onclick="addMilestone()">+ Add</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">🛑 When content has to wait</h3>
+        <p class="muted" style="margin-top:0;">
+          You have 8 pro bono clients, a daily posting habit and a dissertation. Two of those can slip a day. This board decides which one wins by date, so the choice is not made by whichever is loudest at 11 PM.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Time to next milestone</th><th>What the app does</th></tr></thead>
+            <tbody>
+              <tr><td>More than 14 days</td><td>Content runs as normal.</td></tr>
+              <tr><td>7–14 days</td><td>Studio shows a reminder; nothing is blocked. Post the carousel, skip the reel.</td></tr>
+              <tr><td>3–7 days</td><td>Studio warns before every dispatch: “this week belongs to the dissertation”.</td></tr>
+              <tr><td>Under 3 days, or overdue</td><td>Studio refuses to dispatch a new pack until the milestone is ticked. Your 8 AM agent keeps running — it costs you nothing to ignore it.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted" style="margin-bottom:0;"><strong>Why block the studio and not the clients?</strong> Because the studio is the thing that invents work at midnight. Clients are appointments you already promised; they stay.</p>
+      </div>
+    </section>
+
     <!-- TAB 5: DOCTOR — HONEST HEALTH CHECK -->
     <section id="tab-doctor" class="hidden">
       <div class="banner">
@@ -1053,6 +1146,22 @@ const DEFAULT_STATE = {
     lastInboxFetch: '',
     lastDoctorRun: ''
   },
+  dissertation: {
+    title: '',
+    measure: '',
+    semesterStart: '2026-12-14',
+    milestones: [
+      { id: 'm1', title: 'First supervisor meeting booked', due: '2026-12-18', done: false },
+      { id: 'm2', title: 'Topic shortlisted — 2 or 3 options, one paragraph each', due: '2026-12-24', done: false },
+      { id: 'm3', title: 'Literature map: 20 sources read and noted', due: '2027-01-15', done: false },
+      { id: 'm4', title: 'Synopsis v1 sent to supervisor', due: '2027-01-29', done: false },
+      { id: 'm5', title: 'Ethics / institute approval form submitted', due: '2027-02-12', done: false },
+      { id: 'm6', title: 'Proposal approved by supervisor', due: '2027-02-26', done: false },
+      { id: 'm7', title: 'Proposal presentation done', due: '2027-03-12', done: false },
+      { id: 'm8', title: 'Tools and data-collection plan finalised', due: '2027-03-26', done: false }
+    ],
+    meetings: []
+  },
   settings: {
     language: 'match',
     practiceName: 'PsychTales with Aashita',
@@ -1111,6 +1220,7 @@ function loadState() {
       drafts: Array.isArray(parsed.drafts) ? parsed.drafts : [],
       disclosures: Array.isArray(parsed.disclosures) ? parsed.disclosures : [],
       scope: { ...DEFAULT_STATE.scope, ...(parsed.scope || {}) },
+      dissertation: { ...DEFAULT_STATE.dissertation, ...(parsed.dissertation || {}) },
       telos: { ...DEFAULT_STATE.telos, ...(parsed.telos || {}) },
       reviews: Array.isArray(parsed.reviews) ? parsed.reviews : [],
       meta: { ...DEFAULT_STATE.meta, ...(parsed.meta || {}) },
@@ -1127,7 +1237,7 @@ function save() {
 }
 
 function showTab(id, btnEl) {
-  ['hq', 'practice', 'studio', 'telos', 'safety', 'doctor', 'install', 'settings'].forEach(t => {
+  ['hq', 'practice', 'studio', 'telos', 'safety', 'dissertation', 'doctor', 'install', 'settings'].forEach(t => {
     const el = document.getElementById('tab-' + t);
     if (el) el.classList.toggle('hidden', t !== id);
   });
@@ -1136,6 +1246,7 @@ function showTab(id, btnEl) {
   });
   if (id === 'doctor') runDoctor();
   if (id === 'safety') renderSafety();
+  if (id === 'dissertation') renderDissertation();
   if (id === 'telos') renderTelos();
 }
 
@@ -1399,6 +1510,8 @@ async function triggerWeekBatch() {
     return;
   }
 
+  if (!dissGate(statusEl)) return;
+
   if (!confirm('Build 7 days now? It renders 14 carousel PNGs, 7 reels and one captions file — about 5-8 minutes of cloud time, still ₹0.')) return;
 
   statusEl.innerHTML = '⏳ Asking the cloud to build the week...';
@@ -1440,6 +1553,8 @@ async function triggerGitHubFactory() {
     statusEl.innerHTML = `<div class="crisis-box"><strong>🚧 Outside your stated scope (${esc(scopeHits.join(', '))}):</strong> your saved scope says you don't produce content in this area yet. That's competence, not weakness — refer out instead. Edit the list in <b>🛟 Safety</b> only if your supervisor agrees you're ready.</div>`;
     return;
   }
+
+  if (!dissGate(statusEl)) return;
 
   const repo = (state.settings.repo || 'aashitagoyal123-alt/index.html').trim();
   const token = (state.settings.token || '').trim();
@@ -1573,6 +1688,7 @@ async function importEncryptedVault(ev) {
       drafts: Array.isArray(restored.drafts) ? restored.drafts : [],
       disclosures: Array.isArray(restored.disclosures) ? restored.disclosures : [],
       scope: { ...DEFAULT_STATE.scope, ...(restored.scope || {}) },
+      dissertation: { ...DEFAULT_STATE.dissertation, ...(restored.dissertation || {}) },
       telos: { ...DEFAULT_STATE.telos, ...(restored.telos || {}) },
       reviews: Array.isArray(restored.reviews) ? restored.reviews : [],
       meta: { ...DEFAULT_STATE.meta, ...(restored.meta || {}) },
@@ -2378,6 +2494,229 @@ function saveReschedule() {
 }
 
 /* ============================================================
+   DISSERTATION BOARD
+   The only deadline here with real consequences. It is allowed to win.
+   ============================================================ */
+const DISS_MEASURE_DEFAULT = 'Proposal approved by my supervisor';
+
+function dissState() {
+  if (!state.dissertation) state.dissertation = { ...DEFAULT_STATE.dissertation };
+  if (!Array.isArray(state.dissertation.milestones)) state.dissertation.milestones = [];
+  if (!Array.isArray(state.dissertation.meetings)) state.dissertation.meetings = [];
+  return state.dissertation;
+}
+
+function daysUntil(dateStr) {
+  if (!dateStr) return null;
+  const d = new Date(dateStr + 'T23:59:59');
+  if (isNaN(d.getTime())) return null;
+  return Math.ceil((d.getTime() - Date.now()) / 86400000);
+}
+
+// The earliest unfinished milestone decides everything. Not the most
+// interesting one, not the one she feels like doing — the earliest.
+function dissNext() {
+  const open = dissState().milestones
+    .filter(m => !m.done && m.due)
+    .sort((a, b) => String(a.due).localeCompare(String(b.due)));
+  if (!open.length) return null;
+  const m = open[0];
+  return { ...m, days: daysUntil(m.due) };
+}
+
+function dissBrakeLevel() {
+  const next = dissNext();
+  if (!next || next.days === null) return { level: 'none', next };
+  if (next.days < 0) return { level: 'stop', next };
+  if (next.days < 3) return { level: 'stop', next };
+  if (next.days <= 7) return { level: 'warn', next };
+  if (next.days <= 14) return { level: 'nudge', next };
+  return { level: 'none', next };
+}
+
+function dissStatusPill(m) {
+  if (m.done) return '<span class="pill pill-ok">Done</span>';
+  const d = daysUntil(m.due);
+  if (d === null) return '<span class="pill">No date</span>';
+  if (d < 0) return `<span class="pill pill-urgent">${Math.abs(d)} day(s) overdue</span>`;
+  if (d === 0) return '<span class="pill pill-urgent">Today</span>';
+  if (d <= 7) return `<span class="pill pill-warn">${d} day(s)</span>`;
+  return `<span class="pill">${d} day(s)</span>`;
+}
+
+// Cheap gate used by both dispatch paths. Warn at 3-7 days, refuse under 3.
+function dissGate(statusEl) {
+  const brake = dissBrakeLevel();
+  if (brake.level === 'stop') {
+    statusEl.innerHTML = `<div class="crisis-box"><strong>🛑 Not this week.</strong> “${esc(brake.next.title)}” is ${brake.next.days < 0 ? `${Math.abs(brake.next.days)} day(s) overdue` : 'due within 3 days'}. The studio is parked until it is ticked — <a href="#" onclick="showTab('dissertation');return false;">open the dissertation board</a>. Your 8 AM agent still runs; you can ignore it for free.</div>`;
+    return false;
+  }
+  if (brake.level === 'warn') {
+    const ok = confirm(`“${brake.next.title}” is due in ${brake.next.days} day(s).\n\nBuild a pack anyway? A carousel is fine; a 7-day batch is probably not.`);
+    if (!ok) {
+      statusEl.innerHTML = `<div class="banner">Fine — parked. “${esc(brake.next.title)}” first, then come back.</div>`;
+      return false;
+    }
+  }
+  return true;
+}
+
+function renderDissertation() {
+  const diss = dissState();
+  const titleEl = document.getElementById('dissTitle');
+  const measureEl = document.getElementById('dissMeasure');
+  if (titleEl && document.activeElement !== titleEl) titleEl.value = diss.title || '';
+  if (measureEl && document.activeElement !== measureEl) measureEl.value = diss.measure || '';
+
+  const done = diss.milestones.filter(m => m.done).length;
+  const total = diss.milestones.length;
+  const next = dissNext();
+  const sinceSemester = -1 * (daysUntil(diss.semesterStart) || 0);
+
+  document.getElementById('dissSummary').innerHTML = [
+    `Semester start: <strong>${esc(diss.semesterStart)}</strong> — ${sinceSemester >= 0 ? `day ${sinceSemester}` : `in ${Math.abs(sinceSemester)} day(s)`}`,
+    next
+      ? `Next: <strong>${esc(next.title)}</strong> — ${next.days < 0 ? `<strong>${Math.abs(next.days)} day(s) overdue</strong>` : next.days === 0 ? '<strong>today</strong>' : `in ${next.days} day(s)`}`
+      : 'Every milestone is ticked. Say so in supervision, not to me.',
+    `<br/>90-day measure: <strong>${esc(diss.measure || DISS_MEASURE_DEFAULT)}</strong>`
+  ].join('<br/>');
+
+  document.getElementById('dissProgress').textContent = `${done} of ${total} done`;
+  document.getElementById('dissMilestoneBody').innerHTML = diss.milestones.map(m => `
+    <tr>
+      <td><input type="checkbox" ${m.done ? 'checked' : ''} onchange="toggleMilestone('${esc(m.id)}')" /></td>
+      <td style="${m.done ? 'text-decoration:line-through;opacity:0.6;' : ''}">${esc(m.title)}</td>
+      <td><input type="date" value="${esc(m.due || '')}" onchange="setMilestoneDue('${esc(m.id)}', this.value)" style="padding:4px 6px;font-size:0.82rem;" /></td>
+      <td>${dissStatusPill(m)}</td>
+      <td><button type="button" class="btn btn-outline btn-sm" onclick="deleteMilestone('${esc(m.id)}')">✕</button></td>
+    </tr>`).join('') || '<tr><td colspan="5" class="muted">No milestones. Add one above — even “decide the topic by Friday” counts.</td></tr>';
+
+  // brake banner
+  const brake = dissBrakeLevel();
+  const brakeEl = document.getElementById('dissBrake');
+  if (brake.level === 'stop') {
+    brakeEl.innerHTML = `<strong>🛑 This week belongs to the dissertation.</strong> “${esc(brake.next.title)}” is ${brake.next.days < 0 ? `${Math.abs(brake.next.days)} day(s) overdue` : 'due within 3 days'}. The studio will refuse new packs until it is ticked. Clients and existing posts are unaffected.`;
+  } else if (brake.level === 'warn') {
+    brakeEl.innerHTML = `<strong>⚠️ ${brake.next.days} day(s) to “${esc(brake.next.title)}”.</strong> Post the carousel this week, skip the reel. The 8 AM agent keeps running; you are allowed to ignore it.`;
+  } else if (brake.level === 'nudge') {
+    brakeEl.innerHTML = `⏳ “${esc(brake.next.title)}” is in ${brake.next.days} day(s). Nothing is blocked — start the reading while the week is calm.`;
+  } else {
+    brakeEl.innerHTML = `✅ Nothing due for a fortnight. Content can be the priority this week.`;
+  }
+
+  // meetings
+  const list = document.getElementById('meetingList');
+  list.innerHTML = diss.meetings.slice().reverse().map(m => `
+    <div class="inbox-item" style="font-size:0.85rem;">
+      <strong>${esc(m.at)}</strong> — brought: ${esc(m.agenda || '—')}<br/>
+      <span class="muted">Next: ${esc(m.nextStep || '—')}</span>
+      <button type="button" class="btn btn-outline btn-sm" onclick="deleteMeeting('${esc(m.id)}')">✕</button>
+    </div>`).join('') || '<p class="muted" style="margin:0;">No meetings logged yet. Before the first one, write down two topic options and one question — that is all a first supervision needs.</p>';
+}
+
+function saveDissHeader() {
+  const diss = dissState();
+  diss.title = document.getElementById('dissTitle').value.trim();
+  diss.measure = document.getElementById('dissMeasure').value.trim();
+  save();
+  renderDissertation();
+  toast('Saved. Now the board knows what you are actually doing.');
+}
+
+function toggleMilestone(id) {
+  const m = dissState().milestones.find(x => x.id === id);
+  if (!m) return;
+  m.done = !m.done;
+  if (m.done) m.doneAt = new Date().toISOString();
+  save();
+  renderDissertation();
+  if (m.done) toast(`Ticked: ${m.title}. That is one thing off the only deadline that matters.`);
+}
+
+function setMilestoneDue(id, value) {
+  const m = dissState().milestones.find(x => x.id === id);
+  if (!m) return;
+  m.due = value;
+  save();
+  renderDissertation();
+}
+
+function addMilestone() {
+  const title = document.getElementById('dissNewTitle').value.trim();
+  const due = document.getElementById('dissNewDue').value;
+  if (!title) return toast('Give the milestone a name first.');
+  dissState().milestones.push({ id: 'm' + Date.now(), title, due, done: false });
+  document.getElementById('dissNewTitle').value = '';
+  document.getElementById('dissNewDue').value = '';
+  save();
+  renderDissertation();
+}
+
+function deleteMilestone(id) {
+  const diss = dissState();
+  if (!confirm('Remove this milestone? Only do this if your department does not actually require it.')) return;
+  diss.milestones = diss.milestones.filter(m => m.id !== id);
+  save();
+  renderDissertation();
+}
+
+function addMeeting() {
+  const at = document.getElementById('mtgDate').value;
+  const agenda = document.getElementById('mtgAgenda').value.trim();
+  const nextStep = document.getElementById('mtgNext').value.trim();
+  const blob = [agenda, nextStep].join(' ');
+  if (scopeBlocked(blob).length || /\bCL-\d{2,4}[A-Z]?\b/i.test(blob) || /(\+?91[\s-]?)?[6-9]\d{9}\b/.test(blob)) {
+    return toast('That looks like client data (code or phone number). Supervision notes stay public-safe: no names, no codes, no numbers.');
+  }
+  if (!at) return toast('Pick the meeting date.');
+  dissState().meetings.push({ id: 'mtg' + Date.now(), at, agenda, nextStep });
+  document.getElementById('mtgAgenda').value = '';
+  document.getElementById('mtgNext').value = '';
+  save();
+  renderDissertation();
+  toast('Logged. Next time, open this page first — the last “next step” is your agenda.');
+}
+
+function deleteMeeting(id) {
+  const diss = dissState();
+  diss.meetings = diss.meetings.filter(m => m.id !== id);
+  save();
+  renderDissertation();
+}
+
+// Milestones as an .ics file: her calendar already sends the reminder, so the
+// app does not need to.
+function downloadDissICS() {
+  const diss = dissState();
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+  const events = diss.milestones.filter(m => m.due).map((m, i) => {
+    const d = m.due.replace(/-/g, '');
+    return [
+      'BEGIN:VEVENT',
+      `UID:diss-${i}-${d}@psychtales`,
+      `DTSTAMP:${stamp}`,
+      `DTSTART;VALUE=DATE:${d}`,
+      `SUMMARY:🎓 ${m.title.replace(/[,;]/g, '')}`,
+      'DESCRIPTION:Dissertation milestone from PsychTales Studio (trainee).',
+      'BEGIN:VALARM',
+      'TRIGGER:-P3D',
+      'ACTION:DISPLAY',
+      'DESCRIPTION:3 days to this dissertation milestone',
+      'END:VALARM',
+      'END:VEVENT'
+    ].join('\r\n');
+  });
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//PsychTales//Dissertation//EN', 'CALSCALE:GREGORIAN']
+    .concat(events).concat(['END:VCALENDAR']).join('\r\n');
+  const blob = new Blob([ics], { type: 'text/calendar' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'dissertation-milestones.ics';
+  a.click();
+  toast('Calendar file downloaded — open it and every milestone lands with a 3-day warning.');
+}
+
+/* ============================================================
    SAFETY: DM disclosures, boundary replies, scope of practice
    ============================================================ */
 function copyFrom(id) {
@@ -3013,15 +3352,29 @@ async function runDoctor() {
     disclosureOk ? 'The client-facing page states trainee status and supervision, plus Tele-MANAS 14416.' : 'The public page does not clearly state that you are a supervised trainee.',
     disclosureOk ? '' : 'Edit the public bio block so it names trainee status and supervision before you share the link.');
 
-  // 19c. Semester / dissertation clock (semester starts 14 Dec 2026)
+  // 19c. Dissertation board
+  const diss = dissState();
+  const dissNextM = dissNext();
+  const brakeNow = dissBrakeLevel();
+  if (dissNextM) {
+    const dissDone = diss.milestones.filter(m => m.done).length;
+    push('Dissertation board', brakeNow.level === 'stop' ? 'fail' : brakeNow.level === 'warn' ? 'warn' : 'ok',
+      `${dissDone}/${diss.milestones.length} milestones done. Next: “${dissNextM.title}” ${dissNextM.days < 0 ? `${Math.abs(dissNextM.days)} day(s) overdue` : `in ${dissNextM.days} day(s)`}. Studio gate: ${brakeNow.level === 'stop' ? 'closed' : brakeNow.level === 'warn' ? 'asks first' : 'open'}.`,
+      brakeNow.level === 'stop' ? '🎓 Dissertation → tick the milestone, or move its date if the deadline changed.' : '');
+  } else {
+    push('Dissertation board', 'ok',
+      `All ${diss.milestones.length} milestones ticked, or none left open. ${diss.meetings.length} supervision meeting(s) logged.`, '');
+  }
+
+  // 19c-bis. Semester / dissertation clock (semester starts 14 Dec 2026)
   const SEMESTER_START = '2026-12-14';
   const daysToSemester = Math.ceil((new Date(SEMESTER_START + 'T00:00:00').getTime() - Date.now()) / 86400000);
-  const hasDissTask = state.tasks.some(t => /dissert|thesis|synopsis|proposal/i.test(t.title));
-  push('Semester & dissertation', daysToSemester < 0 ? 'warn' : (hasDissTask ? 'ok' : 'warn'),
+  const hasDissTask = diss.milestones.length > 0 || state.tasks.some(t => /dissert|thesis|synopsis|proposal/i.test(t.title));
+  push('Semester & dissertation', hasDissTask ? 'ok' : 'warn',
     daysToSemester > 0
-      ? `Semester starts in ${daysToSemester} day(s) (${SEMESTER_START}). ${hasDissTask ? 'A dissertation task exists in your queue.' : 'No dissertation task exists anywhere in the app.'}`
-      : `Semester started ${Math.abs(daysToSemester)} day(s) ago (${SEMESTER_START}). ${hasDissTask ? 'A dissertation task exists.' : 'Nothing about the dissertation is tracked.'}`,
-    hasDissTask ? '' : 'This is the highest-risk item in your life and the app is blind to it. Add one task, or tell me the topic and I will build a dissertation board.');
+      ? `Semester starts in ${daysToSemester} day(s) (${SEMESTER_START}). ${hasDissTask ? `The board tracks ${diss.milestones.length} milestone(s).` : 'Nothing about the dissertation is tracked.'}`
+      : `Semester started ${Math.abs(daysToSemester)} day(s) ago (${SEMESTER_START}). ${hasDissTask ? `The board tracks ${diss.milestones.length} milestone(s).` : 'Nothing about the dissertation is tracked.'}`,
+    hasDissTask ? '' : '🎓 Dissertation → add the first date your department gave you.');
 
   // 20. Waiting recurring proposals
   const pendingDrafts = draftCount();
@@ -3150,6 +3503,7 @@ function render() {
 
   applyBillingMode();
   if (document.getElementById('tab-safety') && !document.getElementById('tab-safety').classList.contains('hidden')) renderSafety();
+  if (document.getElementById('tab-dissertation') && !document.getElementById('tab-dissertation').classList.contains('hidden')) renderDissertation();
   renderLedger();
   renderSlots();
 
