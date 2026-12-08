@@ -184,6 +184,9 @@ def build_template_pack(topic: str, reason: str) -> Dict[str, Any]:
         "topic": topic,
         "generation_mode": f"template_fallback ({reason})",
         "is_template": True,
+        "language": "English (template)",
+
+
         "competitor_gap": (
             "Most mental-health posts frame protective habits as character flaws or offer quick hacks, "
             "skipping how the body learned that pattern to stay safe in relationships."
@@ -396,7 +399,18 @@ def _as_text(value: Any) -> str:
     return str(value or "").strip()
 
 
-def build_user_prompt(topic: str) -> str:
+def auto_language(day: Optional[dt.date] = None) -> str:
+    """Alternate languages by date: an English post today, a Hinglish post tomorrow.
+
+    She said it plainly: when the post is English the caption is English, when the
+    post is Hinglish the caption is Hinglish. So one language per post, chosen per
+    day, never split between the asset and its caption.
+    """
+    day = day or dt.date.today()
+    return "Hinglish (Roman script, natural code-mix)" if day.toordinal() % 2 else "English"
+
+
+def build_user_prompt(topic: str, lang: Optional[str] = None) -> str:
     voice_summary = VOICE_CONTEXT_OVERRIDE
     if not voice_summary and TELOS_PROFILE:
         cv = TELOS_PROFILE.get("creator_voice", {})
@@ -422,14 +436,16 @@ def build_user_prompt(topic: str) -> str:
             "\n\nNON-NEGOTIABLE GUARDRAILS (a violation means the whole pack is discarded):\n"
             f"{guardrails}"
         )
-    lang = TELOS_PROFILE.get("language") or {}
-    if lang:
-        rules = "; ".join(lang.get("rules") or [])
+    lang_cfg = TELOS_PROFILE.get("language") or {}
+    post_lang = (lang or "").strip() or auto_language()
+    if post_lang:
+        rules = "; ".join(lang_cfg.get("rules") or [])
         extra += (
-            "\n\nLANGUAGE (do not drift from this):\n"
-            f"- Body and voiceover: {lang.get('body')}.\n"
-            f"- Captions: {lang.get('captions')}.\n"
-            f"- Trainee disclosure: {lang.get('disclosure')}.\n"
+            "\n\nLANGUAGE — THE WHOLE POST IS IN ONE LANGUAGE:\n"
+            f"- Write this post in {post_lang}: slides, reel script, caption, hashtags, everything.\n"
+            "- The caption is in the same language as the post. An English post gets an English caption; "
+            "a Hinglish post gets a Hinglish caption. Never English slides with a Hinglish caption or the reverse.\n"
+            f"- Trainee disclosure stays in English regardless: {lang_cfg.get('disclosure', 'English')}.\n"
             f"- {rules}"
         )
     if scope:
@@ -441,14 +457,14 @@ def build_user_prompt(topic: str) -> str:
     return f"Create a complete 6-agent ContentOS pack for public topic: {topic}{extra}"
 
 
-def call_github_models(topic: str, token: str) -> Dict[str, Any]:
+def call_github_models(topic: str, token: str, lang: Optional[str] = None) -> Dict[str, Any]:
     payload = {
         "model": GITHUB_MODEL_NAME,
         "temperature": 0.6,
         "response_format": {"type": "json_object"},
         "messages": [
             {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": build_user_prompt(topic)},
+            {"role": "user", "content": build_user_prompt(topic, lang)},
         ],
     }
     headers = {
@@ -472,7 +488,7 @@ def call_github_models(topic: str, token: str) -> Dict[str, Any]:
     raise RuntimeError(f"GitHub Models unavailable: {last_err}")
 
 
-def call_gemini_fallback(topic: str, api_key: str) -> Dict[str, Any]:
+def call_gemini_fallback(topic: str, api_key: str, lang: Optional[str] = None) -> Dict[str, Any]:
     url = (
         "https://generativelanguage.googleapis.com/v1beta/models/"
         f"gemini-2.0-flash:generateContent?key={api_key}"
@@ -482,7 +498,7 @@ def call_gemini_fallback(topic: str, api_key: str) -> Dict[str, Any]:
             {
                 "parts": [
                     {
-                        "text": SYSTEM_PROMPT + "\n\n" + build_user_prompt(topic)
+                        "text": SYSTEM_PROMPT + "\n\n" + build_user_prompt(topic, lang)
                     }
                 ]
             }
@@ -496,11 +512,11 @@ def call_gemini_fallback(topic: str, api_key: str) -> Dict[str, Any]:
     return parsed
 
 
-def generate_content_pack(topic: str) -> Dict[str, Any]:
+def generate_content_pack(topic: str, lang: Optional[str] = None) -> Dict[str, Any]:
     if MODELS_TOKEN:
         try:
             print("[1/4] Calling GitHub Models (free gpt-4o-mini)...")
-            raw_pack = call_github_models(topic, MODELS_TOKEN)
+            raw_pack = call_github_models(topic, MODELS_TOKEN, lang)
             return enforce_ethics_and_schema(raw_pack, topic)
         except Exception as exc:  # noqa: BLE001
             print(f"  ! GitHub Models fallback triggered: {exc}")
@@ -508,7 +524,7 @@ def generate_content_pack(topic: str) -> Dict[str, Any]:
     if GEMINI_API_KEY:
         try:
             print("[1/4] Trying optional Gemini free-tier fallback...")
-            raw_pack = call_gemini_fallback(topic, GEMINI_API_KEY)
+            raw_pack = call_gemini_fallback(topic, GEMINI_API_KEY, lang)
             return enforce_ethics_and_schema(raw_pack, topic)
         except Exception as exc:  # noqa: BLE001
             print(f"  ! Gemini fallback failed: {exc}")
@@ -1065,13 +1081,15 @@ STAGE 6 — HONEST PUBLISHING HANDOFF CHECKLIST:
     return txt_path
 
 
-def build_one_day(topic: str, out_dir: Path) -> Dict[str, Any]:
+def build_one_day(topic: str, out_dir: Path, lang: Optional[str] = None) -> Dict[str, Any]:
     """Build a full carousel + reel pack for one topic into out_dir."""
     safe_topic = assert_public_topic_only(topic)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    pack = generate_content_pack(safe_topic)
-    print(f"  · {safe_topic}")
+    post_lang = (lang or "").strip() or auto_language()
+    pack = generate_content_pack(safe_topic, post_lang)
+    pack["language"] = post_lang
+    print(f"  · [{post_lang.split(' ')[0]}] {safe_topic}")
 
     slide_paths = render_carousel_slides(pack, out_dir, HANDLE)
     bg_path = render_reel_background(pack, out_dir, HANDLE)
@@ -1132,8 +1150,9 @@ def batch_main() -> None:
     for i, topic in enumerate(topics, start=1):
         day = root / f"day-{i:02d}"
         print(f"[{i}/{days}] {topic}")
-        pack = build_one_day(topic, day)
-        built.append({"n": i, "topic": pack.get("topic") or topic, "pack": pack})
+        day_lang = "Hinglish (Roman script, natural code-mix)" if i % 2 == 0 else "English"
+        pack = build_one_day(topic, day, day_lang)
+        built.append({"n": i, "topic": pack.get("topic") or topic, "pack": pack, "lang": day_lang})
 
     # Captions in one file: pasting 7 captions into Meta Business Suite is the
     # whole job, so make that one copy-paste rather than seven file opens.
@@ -1158,15 +1177,19 @@ def batch_main() -> None:
             "",
         ]
     md += [
-        "| # | Topic | Files |",
-        "|---|---|---|",
+        "| # | Language | Topic | Files |",
+        "|---|---|---|---|",
     ]
     for item in built:
         pack = item["pack"]
         cap = " ".join(str(pack.get("caption", "")).split())
         marker = "[TEMPLATE — REWRITE BEFORE POSTING]\n" if item["pack"].get("is_template") else ""
-        cap_lines.append(f"--- Day {item['n']} — {item['topic']} ---\n{marker}{cap}\n")
-        md.append(f"| {item['n']} | {item['topic']} | `day-{item['n']:02d}/` |")
+        cap_lines.append(
+            f"--- Day {item['n']} — {item['lang'].split(' ')[0]} — {item['topic']} ---\n{marker}{cap}\n"
+        )
+        md.append(
+            f"| {item['n']} | {item['lang'].split(' ')[0]} | {item['topic']} | `day-{item['n']:02d}/` |"
+        )
 
     md += [
         "",
