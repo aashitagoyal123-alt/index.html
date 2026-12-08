@@ -371,6 +371,70 @@
       </div>
 
       <div class="card">
+        <h3>📒 What Actually Happened (Session Ledger &amp; Month Money)</h3>
+        <p class="muted" style="margin-top:0;">
+          A session is not "Done" just because the clock passed. Record the real outcome here, and the money panel stops guessing.
+          <strong>Nothing auto-charges and nothing auto-sends</strong> — the app only applies <em>your own stated policy</em> to the amount and offers you a 1-tap receipt.
+        </p>
+
+        <div class="task-form-grid" style="grid-template-columns:1fr 1fr auto;">
+          <div>
+            <label class="field-label" for="lfCancelHours">Your free-cancellation window (hours before session)</label>
+            <input id="lfCancelHours" type="number" min="0" max="168" step="1" placeholder="24" />
+          </div>
+          <div>
+            <label class="field-label" for="lfNoShowPct">Fee you charge for no-show / late cancel</label>
+            <select id="lfNoShowPct">
+              <option value="0">0% — I don't charge</option>
+              <option value="50">50% of session fee</option>
+              <option value="100">100% of session fee</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">&nbsp;</label>
+            <button type="button" class="btn" onclick="saveBillingPolicy()">💾 Save Policy</button>
+          </div>
+        </div>
+        <p class="muted" id="lfPolicyLine" style="margin:8px 0 12px;"></p>
+
+        <div class="task-form-grid" style="grid-template-columns:1fr 1fr auto auto;">
+          <div>
+            <label class="field-label" for="lfMonth">Month</label>
+            <input id="lfMonth" type="month" onchange="renderLedger()" />
+          </div>
+          <div>
+            <label class="field-label" for="lfMoveTo">Move a session to (optional)</label>
+            <input id="lfMoveTo" type="datetime-local" />
+          </div>
+          <div>
+            <label class="field-label">&nbsp;</label>
+            <button type="button" class="btn btn-outline" onclick="exportLedgerCsv()">⬇️ Coded CSV for CA</button>
+          </div>
+          <div>
+            <label class="field-label">&nbsp;</label>
+            <button type="button" class="btn btn-outline" onclick="toggleArchived()" id="btnArchived">🗄️ Show archived (<span id="archCount">0</span>)</button>
+          </div>
+        </div>
+
+        <div id="lfSummary" class="grid" style="margin-top:12px;"></div>
+
+        <h4 style="margin:16px 0 6px;font-size:0.92rem;">Record an outcome</h4>
+        <p class="muted" style="margin:0 0 8px;">Showing sessions from <strong>14 days ago → 14 days ahead</strong> with no outcome recorded yet. Past sessions you never marked stay visible here on purpose.</p>
+        <div id="lfPendingList"></div>
+
+        <h4 style="margin:16px 0 6px;font-size:0.92rem;">Audit trail (append-only notes; nothing leaves this device)</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>When (IST)</th><th>Code</th><th>What happened</th><th>₹</th><th></th></tr></thead>
+            <tbody id="ledgerTableBody"></tbody>
+          </table>
+        </div>
+        <p class="muted" style="margin-bottom:0;">
+          <strong>Honest limits:</strong> money is counted on a cash basis by the date you mark it paid (IST), so a session in November paid in December lands in December. Deleting a session does not erase its trail — it writes a <em>deleted</em> entry, because a clinical practice should be able to show that a record was removed. The CSV contains codes and amounts only, never names.
+        </p>
+      </div>
+
+      <div class="card">
         <h3>🕰️ Waitlist &amp; Slot-Offer (uses Consent #4 you already collect)</h3>
         <p class="muted" style="margin-top:0;">
           People who asked to be told when a slot opens. Adding someone here does <strong>not</strong> give you permission to message them — the 1-tap link only appears after Consent #4 is ticked. Nothing is auto-sent.
@@ -528,6 +592,8 @@
           <li><strong>Local data dies if Brave clears site data.</strong> Uncheck "clear on exit" for this site and export a vault weekly — the Doctor tracks how stale your last backup is.</li>
           <li><strong>Phone ↔ Laptop sync is a file, not a live sync.</strong> Encrypted <code>.onewell</code> via WhatsApp-to-self / Anytype / Syncthing.</li>
           <li><strong>Not a clinical record system.</strong> No HIPAA/DPDP certification is claimed. Clinical notes stay in Anytype; this app holds coded logistics only.</li>
+          <li><strong>The ledger cannot see your bank.</strong> "Paid" means <em>you said so</em> — no UPI message, bank SMS, or payment gateway is read. Money numbers are only as honest as your taps.</li>
+          <li><strong>No GST/tax computation.</strong> The CSV gives your CA codes, dates and amounts; it is not an invoice series, not a GST return, and not advice. Confirm applicability with your CA.</li>
           <li><strong>No AI in the clinical loop.</strong> No diagnosis, risk scoring, or crisis detection — the triage tool flags language for <em>you</em> to read, nothing auto-replies.</li>
         </ul>
       </div>
@@ -682,6 +748,12 @@ function defaultDateTimeLocal() {
   return d.toISOString().slice(0, 16);
 }
 
+function defaultDateTimeLocalPlusDays(days) {
+  const d = new Date(Date.now() + days * 86400000);
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0, 16);
+}
+
 function esc(str) {
   return String(str ?? '')
     .replace(/&/g, '&amp;')
@@ -712,7 +784,8 @@ const DEFAULT_STATE = {
       code: 'CL-001',
       name: 'Sample Client',
       phone: '919876543210',
-      time: defaultDateTimeLocal(),
+      time: defaultDateTimeLocalPlusDays(1),
+      outcome: 'scheduled',
       fee: 1500,
       status: 'Draft',
       consentPolicy: true,
@@ -723,6 +796,7 @@ const DEFAULT_STATE = {
   ],
   dispatches: [],
   waitlist: [],
+  ledger: [],
   telos: {
     mission: '',
     season: '',
@@ -747,7 +821,9 @@ const DEFAULT_STATE = {
     token: '',
     upi: 'therapist@upi',
     phone: '919876543210',
-    resourceUrl: ''
+    resourceUrl: '',
+    cancelWindowHours: 24,
+    noShowFeePct: 100
   }
 };
 
@@ -784,6 +860,7 @@ function loadState() {
       })) : DEFAULT_STATE.clients,
       dispatches: Array.isArray(parsed.dispatches) ? parsed.dispatches : [],
       waitlist: Array.isArray(parsed.waitlist) ? parsed.waitlist : [],
+      ledger: Array.isArray(parsed.ledger) ? parsed.ledger : [],
       telos: { ...DEFAULT_STATE.telos, ...(parsed.telos || {}) },
       reviews: Array.isArray(parsed.reviews) ? parsed.reviews : [],
       meta: { ...DEFAULT_STATE.meta, ...(parsed.meta || {}) },
@@ -886,12 +963,15 @@ function addClientSession() {
     phone,
     time,
     fee,
+    feeCharged: fee,
     status: 'Draft',
+    outcome: 'scheduled',
     consentPolicy,
     consentRemind,
     consentAi,
     consentWaitlist
   });
+  logLedger(code, 'scheduled', { fee, note: time.replace('T', ' ') });
 
   if (!consentPolicy) {
     state.tasks.push({
@@ -915,16 +995,33 @@ function addClientSession() {
 }
 
 function deleteClientSession(id) {
-  if (!confirm('Remove this session entry from local device storage?')) return;
-  state.clients = state.clients.filter(c => c.id !== id);
+  const c = state.clients.find(x => x.id === id);
+  if (!c) return;
+  if (!confirm(`Remove ${c.code} from the tracker?\n\nIf the session happened, use Archive instead — deleting also writes a "deleted" line to your audit trail, because silently erasing a record is exactly what a practice should be able to prove it didn't do.`)) return;
+  logLedger(c.code, 'deleted', { fee: feeOf(c), note: 'outcome was ' + (c.outcome || 'not recorded') });
+  state.clients = state.clients.filter(x => x.id !== id);
   save();
 }
 
 function cyclePayStatus(id) {
   const order = ['Draft', 'Invoice Sent', 'Paid'];
   const c = state.clients.find(x => x.id === id);
-  if (c) c.status = order[(order.indexOf(c.status) + 1) % order.length];
+  if (!c) return;
+  c.status = order[(order.indexOf(c.status) + 1) % order.length];
+  if (c.status === 'Invoice Sent') {
+    c.invoicedAt = new Date().toISOString();
+    delete c.paidAt;
+    logLedger(c.code, 'invoiced', { fee: feeOf(c) });
+  } else if (c.status === 'Paid') {
+    c.paidAt = new Date().toISOString();
+    logLedger(c.code, 'paid', { fee: feeOf(c) });
+  } else {
+    delete c.paidAt;
+    delete c.invoicedAt;
+    logLedger(c.code, 'status-reset', { fee: feeOf(c) });
+  }
   save();
+  toast(`${c.code}: ${c.status}${c.status === 'Paid' ? ' — ₹' + feeOf(c) + ' counted as collected on the date you mark it.' : ''}`);
 }
 
 function downloadICS(id) {
@@ -1179,6 +1276,7 @@ async function importEncryptedVault(ev) {
       clients: Array.isArray(restored.clients) ? restored.clients : [],
       dispatches: Array.isArray(restored.dispatches) ? restored.dispatches : [],
       waitlist: Array.isArray(restored.waitlist) ? restored.waitlist : [],
+      ledger: Array.isArray(restored.ledger) ? restored.ledger : [],
       telos: { ...DEFAULT_STATE.telos, ...(restored.telos || {}) },
       reviews: Array.isArray(restored.reviews) ? restored.reviews : [],
       meta: { ...DEFAULT_STATE.meta, ...(restored.meta || {}) },
@@ -1211,9 +1309,18 @@ function exportAllToAnytype() {
   state.tasks.filter(t => !t.done).forEach(t => {
     md += `- [ ] [P${t.priority}] ${t.title} (${t.dept}) — Due: ${t.due}\n`;
   });
+  md += `\n## 📒 Month Ledger (what actually happened)\n`;
+  const lmonth = currentIstMonth();
+  const lrows = state.clients.filter(c => String(c.time || '').slice(0, 7) === lmonth);
+  md += `Month ${lmonth}: ${lrows.length} record(s); ` +
+    `attended ${lrows.filter(c => c.outcome === 'attended').length}, ` +
+    `no-show ${lrows.filter(c => c.outcome === 'no-show').length}, ` +
+    `cancelled ${lrows.filter(c => (c.outcome || '').indexOf('cancelled') === 0).length}; ` +
+    `collected ₹${lrows.filter(c => c.status === 'Paid').reduce((a, c) => a + feeOf(c), 0)}, ` +
+    `pending ₹${lrows.filter(c => c.status === 'Invoice Sent').reduce((a, c) => a + feeOf(c), 0)}.\n`;
   md += `\n## 🛋️ Coded Practice Sessions (Logistics Only)\n`;
   state.clients.forEach(c => {
-    md += `- **${c.code}** | ${c.time} | ₹${c.fee} | Status: ${c.status} | Policy:${c.consentPolicy ? 'Yes' : 'No'} Remind:${c.consentRemind ? 'Yes' : 'No'}\n`;
+    md += `- **${c.code}** | ${c.time} | ₹${feeOf(c)} | ${c.outcome || 'scheduled'} | Status: ${c.status} | Policy:${c.consentPolicy ? 'Yes' : 'No'} Remind:${c.consentRemind ? 'Yes' : 'No'}${c.archived ? ' | ARCHIVED' : ''}\n`;
   });
   const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
   const a = document.createElement('a');
@@ -1231,6 +1338,282 @@ function exportBackupJson() {
   a.click();
   state.meta.lastBackupAt = new Date().toISOString();
   save();
+}
+
+/* ============================================================
+   SESSION LEDGER: what actually happened + month money
+   ============================================================ */
+const OUTCOME_LABEL = {
+  'scheduled': 'Scheduled',
+  'attended': 'Attended',
+  'no-show': 'No-show',
+  'cancelled-late': 'Cancelled late',
+  'cancelled-in-time': 'Cancelled in time'
+};
+
+function feeOf(c) {
+  const n = Number(c && (c.feeCharged !== undefined && c.feeCharged !== null ? c.feeCharged : c.fee) || 0);
+  return isNaN(n) ? 0 : Math.round(n);
+}
+
+function logLedger(code, type, extra) {
+  state.ledger.unshift(Object.assign({
+    id: Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+    at: new Date().toISOString(),
+    code: String(code || 'CL-???'),
+    type
+  }, extra || {}));
+  state.ledger = state.ledger.slice(0, 400);
+}
+
+function istMonthKey(isoOrLocal) {
+  const d = new Date(isoOrLocal);
+  if (isNaN(d.getTime())) return String(isoOrLocal || '').slice(0, 7);
+  const ist = new Date(d.getTime() + 5.5 * 3600 * 1000);
+  return ist.toISOString().slice(0, 7);
+}
+
+function currentIstMonth() {
+  return istMonthKey(new Date().toISOString());
+}
+
+function lfStat(label, value, hint, tone) {
+  return `<div style="background:var(--soft);border-radius:10px;padding:10px 12px;">
+    <div class="muted" style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.04em;">${esc(label)}</div>
+    <div style="font-size:1.22rem;font-weight:650;color:${tone || 'var(--text)'};">${value}</div>
+    <div class="muted" style="font-size:0.72rem;line-height:1.3;">${hint || ''}</div>
+  </div>`;
+}
+
+function saveBillingPolicy() {
+  const hours = Math.max(0, Math.min(168, Number(document.getElementById('lfCancelHours').value || 24)));
+  const pct = Number(document.getElementById('lfNoShowPct').value);
+  state.settings.cancelWindowHours = hours;
+  state.settings.noShowFeePct = [0, 50, 100].indexOf(pct) >= 0 ? pct : 100;
+  save();
+  toast(`Policy saved: free cancellation up to ${hours}h before, ${state.settings.noShowFeePct}% fee for no-show / late cancel. Applied to new outcomes only.`);
+}
+
+function renderLedger() {
+  const monthEl = document.getElementById('lfMonth');
+  if (!monthEl) return;
+  if (!monthEl.value) monthEl.value = currentIstMonth();
+  const month = monthEl.value || currentIstMonth();
+  const hours = Number(state.settings.cancelWindowHours ?? 24);
+  const pct = Number(state.settings.noShowFeePct ?? 100);
+
+  const hEl = document.getElementById('lfCancelHours');
+  const pEl = document.getElementById('lfNoShowPct');
+  if (hEl && document.activeElement !== hEl) hEl.value = hours;
+  if (pEl && document.activeElement !== pEl) pEl.value = String(pct);
+
+  document.getElementById('lfPolicyLine').innerHTML =
+    `Your stated policy: free cancellation up to <strong>${hours}h</strong> before; <strong>${pct}%</strong> fee for no-show or later cancellation. The app never charges anyone — it just fills the amount and gives you a 1-tap UPI receipt.`;
+
+  // ---- money for the selected month ----
+  const live = state.clients.filter(c => !c.archived);
+  const inMonth = dt => dt && String(dt).slice(0, 7) === month;
+
+  const attended = live.filter(c => c.outcome === 'attended' && inMonth(c.time)).length;
+  const noShows = live.filter(c => c.outcome === 'no-show' && inMonth(c.time)).length;
+  const cancelled = live.filter(c => (c.outcome === 'cancelled-late' || c.outcome === 'cancelled-in-time') && inMonth(c.time)).length;
+  const collected = live.filter(c => c.status === 'Paid' && inMonth(c.paidAt || c.time)).reduce((a, c) => a + feeOf(c), 0);
+  const pending = live.filter(c => c.status === 'Invoice Sent' && inMonth(c.invoicedAt || c.time)).reduce((a, c) => a + feeOf(c), 0);
+  const unbilled = live.filter(c => c.outcome === 'attended' && c.status === 'Draft' && inMonth(c.time)).reduce((a, c) => a + feeOf(c), 0);
+  const waived = live.filter(c => (c.outcome === 'no-show' || c.outcome === 'cancelled-late') && feeOf(c) < Number(c.fee || 0) && inMonth(c.time))
+    .reduce((a, c) => a + (Number(c.fee || 0) - feeOf(c)), 0);
+
+  document.getElementById('lfSummary').innerHTML =
+    lfStat('Sessions attended', attended, 'outcome marked in this month') +
+    lfStat('Collected', '₹' + collected, 'cash basis, by paid date', 'var(--accent-dark)') +
+    lfStat('Invoiced, unpaid', '₹' + pending, pending ? 'one tap to mark paid' : 'nothing outstanding', pending ? 'var(--warn)' : 'var(--muted)') +
+    lfStat('Attended but unbilled', '₹' + unbilled, unbilled ? 'send the receipt' : 'all invoiced', unbilled ? 'var(--urgent)' : 'var(--muted)') +
+    lfStat('No-shows / cancels', noShows + ' / ' + cancelled, waived ? '₹' + waived + ' not charged by your choice' : 'per your policy');
+
+  // ---- pending outcomes list ----
+  const now = Date.now();
+  const windowMs = 14 * 86400000;
+  const pendingRows = live.filter(c => {
+    if (c.outcome && c.outcome !== 'scheduled') return false;
+    const t = new Date(c.time).getTime();
+    if (isNaN(t)) return true;
+    return t >= now - windowMs && t <= now + windowMs;
+  });
+
+  document.getElementById('lfPendingList').innerHTML = pendingRows.map(c => {
+    const when = isNaN(new Date(c.time).getTime()) ? c.time : new Date(c.time).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+    const late = new Date(c.time).getTime() < now;
+    return `<div class="inbox-item">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap;">
+        <strong>${esc(c.code)}</strong>
+        <span class="pill ${late ? 'pill-warn' : ''}">${esc(when)}${late ? ' · past' : ''}</span>
+      </div>
+      <div class="muted" style="margin:4px 0 8px;">Fee ₹${esc(Number(c.fee || 0))} · ${esc(c.status)} · outcome not recorded</div>
+      <button type="button" class="btn btn-sm" onclick="recordOutcome(${Number(c.id)}, 'attended')">✅ Attended</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="recordOutcome(${Number(c.id)}, 'no-show')">🚫 No-show</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="recordOutcome(${Number(c.id)}, 'cancelled-in-time')">❌ Cancel (in time)</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="recordOutcome(${Number(c.id)}, 'cancelled-late')">⏰ Cancel (late)</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="moveSession(${Number(c.id)})">📅 Move</button>
+    </div>`;
+  }).join('') || '<p class="muted" style="margin:0;">Nothing pending — every session in this window has an outcome recorded. (An empty list is the only honest way to show "up to date".)</p>';
+
+  // ---- audit trail ----
+  const labelFor = {
+    'scheduled': 'Session scheduled', 'attended': 'Attended', 'no-show': 'No-show',
+    'cancelled-late': 'Cancelled late', 'cancelled-in-time': 'Cancelled in time',
+    'moved': 'Moved to new time', 'paid': 'Marked paid', 'invoiced': 'Invoice sent',
+    'status-reset': 'Status reset to draft', 'archived': 'Archived', 'deleted': 'Deleted from tracker',
+    'restored': 'Restored', 'policy': 'Policy changed', 'fee-adjusted': 'Fee adjusted'
+  };
+  document.getElementById('ledgerTableBody').innerHTML = state.ledger.slice(0, 25).map(e => {
+    const when = new Date(e.at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+    const money = e.fee ? '₹' + e.fee : (e.fee === 0 ? '₹0' : '—');
+    const detail = e.note ? ' <span class="muted">(' + esc(e.note) + ')</span>' : '';
+    return `<tr>
+      <td>${esc(when)}</td>
+      <td><strong>${esc(e.code)}</strong></td>
+      <td>${esc(labelFor[e.type] || e.type)}${detail}</td>
+      <td>${esc(money)}</td>
+      <td><button type="button" class="btn btn-outline btn-sm" title="Remove this audit line" onclick="removeLedgerEvent('${esc(e.id)}')">✕</button></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="5" class="muted">No events recorded yet. Nothing is inferred — this table only shows what you marked.</td></tr>';
+
+  const archEl = document.getElementById('archCount');
+  if (archEl) archEl.textContent = state.clients.filter(c => c.archived).length;
+
+  if (showArchived) {
+    const arch = state.clients.filter(c => c.archived);
+    document.getElementById('lfPendingList').innerHTML += arch.length
+      ? `<h4 style="margin:14px 0 6px;font-size:0.9rem;">🗄️ Archived records</h4>` + arch.map(c => `<div class="inbox-item">
+          <div style="display:flex;justify-content:space-between;gap:8px;">
+            <strong>${esc(c.code)}</strong><span class="pill">${esc(OUTCOME_LABEL[c.outcome] || 'archived')}</span>
+          </div>
+          <div class="muted" style="margin:4px 0 8px;">${esc(c.time || '')} · ₹${esc(feeOf(c))}</div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="restoreSession(${Number(c.id)})">↩ Restore</button>
+        </div>`).join('')
+      : '';
+  }
+}
+
+let showArchived = false;
+
+function toggleArchived() {
+  showArchived = !showArchived;
+  const btn = document.getElementById('btnArchived');
+  if (btn) btn.innerHTML = showArchived ? '🙈 Hide archived' : `🗄️ Show archived (<span id="archCount">${state.clients.filter(c => c.archived).length}</span>)`;
+  renderLedger();
+}
+
+function recordOutcome(id, outcome) {
+  const c = state.clients.find(x => x.id === id);
+  if (!c) return;
+  const pct = Number(state.settings.noShowFeePct ?? 100);
+  const base = Number(c.fee || 0);
+
+  c.outcome = outcome;
+  if (outcome === 'no-show' || outcome === 'cancelled-late') {
+    c.feeCharged = Math.round(base * pct / 100);
+    c.status = 'Draft';
+    delete c.paidAt;
+    delete c.invoicedAt;
+  } else if (outcome === 'cancelled-in-time') {
+    c.feeCharged = 0;
+    c.status = 'Draft';
+    delete c.paidAt;
+    delete c.invoicedAt;
+  } else {
+    c.feeCharged = base;
+  }
+
+  logLedger(c.code, outcome, {
+    fee: c.feeCharged,
+    note: (outcome === 'no-show' || outcome === 'cancelled-late')
+      ? (pct === 0 ? 'your policy: no fee' : pct + '% of ₹' + base + ' per your policy')
+      : (outcome === 'cancelled-in-time' ? 'within your free-cancellation window' : undefined)
+  });
+  save();
+
+  if (outcome === 'no-show' || outcome === 'cancelled-late') {
+    toast(pct === 0
+      ? `${c.code} marked ${OUTCOME_LABEL[outcome].toLowerCase()}. Your policy says no fee, so ₹0 was applied — nothing was charged.`
+      : `${c.code} marked ${OUTCOME_LABEL[outcome].toLowerCase()}. ₹${c.feeCharged} applied per your ${pct}% policy — nothing has been charged or sent.`, 6500);
+  } else if (outcome === 'attended') {
+    toast(`${c.code} marked attended. Now invoice it (UPI receipt) or mark it paid when the money lands.`);
+  } else {
+    toast(`${c.code} marked ${OUTCOME_LABEL[outcome].toLowerCase()} — ₹0 applied.`);
+  }
+}
+
+function moveSession(id) {
+  const c = state.clients.find(x => x.id === id);
+  if (!c) return;
+  const input = document.getElementById('lfMoveTo');
+  let target = input && input.value ? new Date(input.value) : null;
+  if (!target || isNaN(target.getTime())) {
+    const old = new Date(c.time);
+    target = isNaN(old.getTime()) ? new Date(Date.now() + 7 * 86400000) : new Date(old.getTime() + 7 * 86400000);
+  }
+  const from = c.time;
+  const stamp = new Date(target.getTime() - target.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  c.time = stamp;
+  c.outcome = 'scheduled';
+  c.feeCharged = Number(c.fee || 0);   // a moved session is a fresh session, not the old fee decision
+  if (c.status === 'Paid') c.status = 'Draft';
+  delete c.paidAt;
+  delete c.invoicedAt;
+  logLedger(c.code, 'moved', { note: 'from ' + String(from).replace('T', ' ') + ' to ' + stamp.replace('T', ' ') });
+  if (input) input.value = '';
+  save();
+  toast(`${c.code} moved to ${new Date(stamp).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}. Same code, same consents — a reschedule is not a new client.`);
+}
+
+function archiveSession(id) {
+  const c = state.clients.find(x => x.id === id);
+  if (!c) return;
+  c.archived = true;
+  logLedger(c.code, 'archived', { fee: feeOf(c), note: 'kept, not deleted' });
+  save();
+  toast(`${c.code} archived — the record and its trail stay on this device. Restore it from "Show archived".`);
+}
+
+function restoreSession(id) {
+  const c = state.clients.find(x => x.id === id);
+  if (!c) return;
+  c.archived = false;
+  logLedger(c.code, 'restored');
+  save();
+}
+
+function removeLedgerEvent(eventId) {
+  if (!confirm('Remove this audit line from your local ledger?\n\nOnly do this for a mistake you made in this app. Do not use it to hide a real session.')) return;
+  state.ledger = state.ledger.filter(e => String(e.id) !== String(eventId));
+  save();
+}
+
+function exportLedgerCsv() {
+  const month = document.getElementById('lfMonth').value || currentIstMonth();
+  const rows = [['client_code', 'session_datetime', 'outcome', 'fee_entered', 'fee_applied', 'payment_status', 'invoiced_at', 'paid_at']];
+  state.clients
+    .filter(c => String(c.time || '').slice(0, 7) === month)
+    .forEach(c => {
+      rows.push([
+        c.code,
+        c.time || '',
+        c.outcome || 'scheduled',
+        Number(c.fee || 0),
+        feeOf(c),
+        c.status || 'Draft',
+        c.invoicedAt || '',
+        c.paidAt || ''
+      ]);
+    });
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `onewell-ledger-${month}.csv`;
+  a.click();
+  toast(`Exported ${rows.length - 1} row(s) for ${month}. Codes and amounts only — no names, no clinical content.`);
 }
 
 /* ============================================================
@@ -1728,15 +2111,16 @@ async function runDoctor() {
       : `Last export ${bkDays} day(s) ago.`,
     bkDays !== null && bkDays <= 7 ? '' : '📲 Install & Sync → download an encrypted .onewell vault.');
 
-  // 13. Consent hygiene
-  const noPolicy = state.clients.filter(c => !c.consentPolicy);
-  const noWa = state.clients.filter(c => c.consentPolicy && !c.consentRemind);
+  // 13. Consent hygiene (archived records excluded — they are history, not workload)
+  const liveClients = state.clients.filter(c => !c.archived);
+  const noPolicy = liveClients.filter(c => !c.consentPolicy);
+  const noWa = liveClients.filter(c => c.consentPolicy && !c.consentRemind);
   push('Consent gates (default-off)', noPolicy.length ? 'fail' : (noWa.length ? 'warn' : 'ok'),
-    `${state.clients.length} record(s). ${noPolicy.length} missing signed policy consent; ${noWa.length} without WhatsApp opt-in.`,
+    `${liveClients.length} active record(s)${state.clients.length - liveClients.length ? ' (+' + (state.clients.length - liveClients.length) + ' archived)' : ''}. ${noPolicy.length} missing signed policy consent; ${noWa.length} without WhatsApp opt-in.`,
     noPolicy.length ? 'Open 🛋️ Practice, tick the consent only after the client actually signs, then save.' : (noWa.length ? 'Those clients cannot get a reminder link until they opt in — that is deliberate.' : ''));
 
   // 14. Duplicate client codes
-  const codes = state.clients.map(c => c.code);
+  const codes = liveClients.map(c => c.code);
   const dupes = codes.filter((c, i) => codes.indexOf(c) !== i);
   push('Unique client codes (couples split)', dupes.length ? 'fail' : 'ok',
     dupes.length ? `Duplicated: ${[...new Set(dupes)].join(', ')}. Two people sharing one code breaks the firewall.` : 'Every record has its own code (e.g. CL-014A / CL-014B for couples).',
@@ -1754,7 +2138,34 @@ async function runDoctor() {
     `${state.waitlist.length} on the waitlist; ${wlNoConsent.length} without Consent #4, so their "Offer slot" button stays locked.`,
     wlNoConsent.length ? 'Only tick Consent #4 after they actually said "tell me when a slot opens".' : '');
 
-  // 17. Crisis boundary on the public page
+  // 17. Outcomes recorded for sessions that already happened
+  const unrecorded = liveClients.filter(c => {
+    const t = new Date(c.time).getTime();
+    return !isNaN(t) && t < Date.now() - 6 * 3600 * 1000 && (!c.outcome || c.outcome === 'scheduled');
+  });
+  push('Session outcomes recorded', unrecorded.length ? 'warn' : 'ok',
+    unrecorded.length
+      ? `${unrecorded.length} session(s) already passed with no outcome marked: ${unrecorded.slice(0, 4).map(c => c.code).join(', ')}${unrecorded.length > 4 ? '…' : ''}.`
+      : 'Every past session has an outcome (attended / no-show / cancelled).',
+    unrecorded.length ? '📒 Session Ledger → mark what actually happened. Until then the month money is incomplete by design.' : '');
+
+  // 18. Attended but never invoiced
+  const unbilledNow = liveClients.filter(c => c.outcome === 'attended' && c.status === 'Draft');
+  push('Attendance invoiced', unbilledNow.length ? 'warn' : 'ok',
+    unbilledNow.length
+      ? `${unbilledNow.length} attended session(s) still at "Draft" — ₹${unbilledNow.reduce((a, c) => a + feeOf(c), 0)} not billed: ${unbilledNow.slice(0, 4).map(c => c.code).join(', ')}.`
+      : 'No attended session is sitting unbilled.',
+    unbilledNow.length ? '🛋️ Practice → tap the status pill to reach "Invoice Sent", then 🧾 PDF for the UPI receipt.' : '');
+
+  // 19. Old unpaid invoices
+  const stale = liveClients.filter(c => c.status === 'Invoice Sent' && c.invoicedAt && (Date.now() - new Date(c.invoicedAt).getTime()) > 30 * 86400000);
+  push('Invoices older than 30 days', stale.length ? 'warn' : 'ok',
+    stale.length
+      ? `${stale.length} invoice(s) unpaid for over a month: ${stale.slice(0, 4).map(c => c.code).join(', ')}.`
+      : 'Nothing is sitting unpaid past 30 days.',
+    stale.length ? 'This is a nudge, not an instruction — some clients pay late for good reasons. Only you decide whether to chase it.' : '');
+
+  // 20. Crisis boundary on the public page
   push('Tele-MANAS 14416 on public page', 'ok', 'Shown on the client bio view (?mode=client) and inside WhatsApp reminder drafts.',
     '');
 
@@ -1840,17 +2251,21 @@ function render() {
   const todayStr = todayISTDateStr();
   let todayHtml = '';
 
-  document.getElementById('clientTableBody').innerHTML = state.clients.map(c => {
+  renderLedger();
+
+  const visibleClients = state.clients.filter(c => !c.archived);
+  document.getElementById('clientTableBody').innerHTML = visibleClients.map(c => {
     const feeNum = Number(c.fee || 0);
     if (c.status === 'Paid') paid += feeNum;
     if (c.status === 'Invoice Sent') unpaid += feeNum;
 
+    const cancelHours = Number(state.settings.cancelWindowHours ?? 24);
     const greetingName = c.name ? c.name : 'there';
     const timeFormatted = isNaN(new Date(c.time).getTime()) ? c.time : new Date(c.time).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
     const phoneDigits = cleanPhone(c.phone);
 
     const waRemind = `https://wa.me/${phoneDigits}?text=${encodeURIComponent(
-      `Hi ${greetingName}, gentle reminder for our scheduled session on ${timeFormatted} (IST). Please let me know at least 24 hours ahead if we need to reschedule. (Logistics message only — for 24/7 crisis support in India, call Tele-MANAS at 14416.)`
+      `Hi ${greetingName}, gentle reminder for our scheduled session on ${timeFormatted} (IST). Please let me know at least ${cancelHours} hours ahead if we need to reschedule. (Logistics message only — for 24/7 crisis support in India, call Tele-MANAS at 14416.)`
     )}`;
     const waHomework = `https://wa.me/${phoneDigits}?text=${encodeURIComponent(
       `Hi ${greetingName}, thank you for today's session. Sharing your reflection practice & session invoice (Ref ${c.code}: ₹${feeNum} via UPI ${state.settings.upi}). Please note this number is checked during work hours for logistics only; for 24/7 crisis support call Tele-MANAS 14416.`
@@ -1880,9 +2295,9 @@ function render() {
     return `<tr>
       <td><strong>${esc(c.code)}</strong>${c.name ? '<br/><span class="muted">' + esc(c.name) + '</span>' : ''}${c.coupleOf ? '<br/><span class="muted">couple ' + esc(c.coupleOf) + '</span>' : ''}<br/>${sentBadge}</td>
       <td>${esc(timeFormatted)}</td>
-      <td>${consentBadges}</td>
+      <td>${consentBadges}<br/><span class="pill ${c.outcome && c.outcome !== 'attended' ? 'pill-warn' : ''}" style="margin-top:4px;">${esc(OUTCOME_LABEL[c.outcome] || 'outcome not recorded')}</span></td>
       <td>
-        <strong>₹${esc(feeNum)}</strong><br/>
+        <strong>₹${esc(feeNum)}</strong>${feeOf(c) !== feeNum ? '<br/><span class="muted">billed ₹' + esc(feeOf(c)) + ' per policy</span>' : ''}<br/>
         <span class="pill ${c.status === 'Invoice Sent' ? 'pill-warn' : ''}" style="cursor:pointer;margin-top:4px;" onclick="cyclePayStatus(${Number(c.id)})">${esc(c.status)} ↻</span>
       </td>
       <td>
@@ -1893,7 +2308,8 @@ function render() {
         }
         <button type="button" class="btn btn-outline btn-sm" onclick="printInvoice(${Number(c.id)})">🧾 PDF</button>
         <button type="button" class="btn btn-outline btn-sm" onclick="downloadICS(${Number(c.id)})">📅 .ics</button>
-        <button type="button" class="btn btn-outline btn-sm" onclick="deleteClientSession(${Number(c.id)})">✕</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="archiveSession(${Number(c.id)})" title="Keep the record, remove it from active work">🗄️</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="deleteClientSession(${Number(c.id)})" title="Delete (writes an audit line)">✕</button>
       </td>
     </tr>`;
   }).join('') || '<tr><td colspan="5" class="muted">No coded sessions logged yet.</td></tr>';

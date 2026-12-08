@@ -1,7 +1,7 @@
 {
   "name": "Onewell Therapist OS",
   "short_name": "Onewell",
-  "description": "Installable Therapist OS for one practitioner: Life HQ, coded practice manager (consents, 1-tap WhatsApp, UPI receipts), TELOS context brain, honest Doctor check, and a 6-Agent content studio.",
+  "description": "Installable Therapist OS for one practitioner: Life HQ, coded practice manager with a session ledger (outcomes, no-shows, month money), consents, 1-tap WhatsApp, UPI receipts, TELOS context brain, honest Doctor check, and a 6-Agent content studio.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
