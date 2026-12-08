@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
-  <title>Onewell — Installable AI Agent & Practice OS</title>
+  <title>PsychTales Studio — Trainee content + practice OS</title>
   <style>
     :root {
       --bg: #f5f3ed;
@@ -228,7 +228,7 @@
     <!-- 1-CLICK INSTALL BANNER (Appears automatically when not yet installed as standalone app) -->
     <div id="pwaInstallBanner" class="install-strip hidden">
       <div>
-        <strong>📲 Install Onewell on this device:</strong> Put this app on your Phone Home Screen &amp; Laptop Dock—opens full-screen like a native app, works offline for tasks/practice.
+        <strong>📲 Install PsychTales on this device:</strong> Put this app on your Phone Home Screen &amp; Laptop Dock—opens full-screen like a native app, works offline for tasks/practice.
       </div>
       <div>
         <button id="btnOneClickInstall" type="button" class="btn hidden" style="background:#f5f3ed;color:#2f4a3e;border-color:#f5f3ed;margin:0;" onclick="promptNativeInstall()">⬇️ Install App Now</button>
@@ -258,11 +258,11 @@
         </div>
 
         <div class="card">
-          <h3>🛋️ Today's Patients &amp; Finance (IST)</h3>
+          <h3 id="hqPracticeTitle">🛋️ Today's Patients &amp; Finance (IST)</h3>
           <div id="todayPatientsList" style="margin-bottom:12px;"></div>
           <hr style="border:none;border-top:1px solid var(--border);margin:10px 0;" />
           <div id="hqTelosNudge" class="muted" style="margin-bottom:10px;"></div>
-          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:0.9rem;">
+          <div data-money="1" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:0.9rem;">
             <span><strong>Paid:</strong> ₹<span id="statPaid">0</span></span>
             <span><strong>Unpaid (Sent):</strong> ₹<span id="statUnpaid">0</span></span>
             <span><strong>Needs Tap:</strong> <span id="statNeedsTap">0</span></span>
@@ -365,7 +365,7 @@
       </div>
 
       <div class="card">
-        <h3>📋 Coded Client Tracker, 1-Tap WhatsApp &amp; UPI Invoices</h3>
+        <h3 id="trackerTitle">📋 Coded Client Tracker, 1-Tap WhatsApp &amp; UPI Invoices</h3>
         <p class="muted" style="margin-top:0;">
           <strong>Honest status legend:</strong> <em>Not marked sent</em> means this app has no idea whether a message went out — only you do. Tapping a WhatsApp link marks it <em>Sent manually ✓</em> (a note to yourself, not proof of delivery). Payment status is separate and cycles Draft → Invoice Sent → Paid.
         </p>
@@ -436,9 +436,7 @@
             <tbody id="ledgerTableBody"></tbody>
           </table>
         </div>
-        <p class="muted" style="margin-bottom:0;">
-          <strong>Honest limits:</strong> money is counted on a cash basis by the date you mark it paid (IST), so a session in November paid in December lands in December. Deleting a session does not erase its trail — it writes a <em>deleted</em> entry, because a clinical practice should be able to show that a record was removed. The CSV contains codes and amounts only, never names.
-        </p>
+        <p class="muted" id="ledgerLimits" style="margin-bottom:0;"></p>
       </div>
 
       <div class="card">
@@ -1652,6 +1650,19 @@ function applyBillingMode() {
   if (lt) lt.textContent = on
     ? '📒 What Actually Happened (Session Ledger & Month Money)'
     : '📒 What Actually Happened (Session Ledger)';
+
+  const tt = document.getElementById('trackerTitle');
+  if (tt) tt.textContent = on
+    ? '📋 Coded Client Tracker, 1-Tap WhatsApp & UPI Invoices'
+    : '📋 Client Tracker & 1-Tap WhatsApp';
+
+  const hp = document.getElementById('hqPracticeTitle');
+  if (hp) hp.textContent = on ? "🛋️ Today's Patients & Finance (IST)" : "🛋️ Today's Sessions (IST)";
+
+  const lim = document.getElementById('ledgerLimits');
+  if (lim) lim.innerHTML = on
+    ? '<strong>Honest limits:</strong> money is counted on a cash basis by the date you mark it paid (IST), so a session in November paid in December lands in December. Deleting a session does not erase its trail — it writes a <em>deleted</em> entry, because a clinical practice should be able to show that a record was removed. The CSV contains codes and amounts only, never names.'
+    : '<strong>Honest limits:</strong> you are working pro bono, so nothing here is money — this ledger only records whether a session happened, was missed, or was moved. Deleting a session does not erase its trail: it writes a <em>deleted</em> entry, because a practice should be able to show that a record was removed. Marking an outcome is still your decision, not an inference.';
 }
 
 function feeOf(c) {
