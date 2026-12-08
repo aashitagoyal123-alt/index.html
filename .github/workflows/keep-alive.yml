@@ -1,4 +1,4 @@
-name: Onewell Cron Keep-Alive (Prevents 60-Day Schedule Pause)
+name: Cron Keep-Alive (prevents the 60-day schedule pause)
 
 on:
   # Runs every Sunday at 03:15 UTC (08:45 AM IST) to keep scheduled workflows active
