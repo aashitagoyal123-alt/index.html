@@ -410,11 +410,13 @@
                 <summary style="cursor:pointer;font-size:0.85rem;"><strong>First time? Three lines in a terminal.</strong></summary>
                 <div style="margin-top:8px;font-size:0.84rem;line-height:1.6;">
                   <p style="margin:0 0 6px;">Ollama refuses to talk to a web page unless it is told to allow it. That is the whole difficulty.</p>
-                  <pre style="white-space:pre-wrap;background:var(--panel,#f7f7f5);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:0.78rem;margin:0 0 8px;">sudo systemctl edit ollama.service
-# in the editor that opens, between [Service] and the end:
+                  <pre style="white-space:pre-wrap;background:var(--panel,#f7f7f5);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:0.78rem;margin:0 0 8px;">sudo mkdir -p /etc/systemd/system/ollama.service.d
+sudo tee /etc/systemd/system/ollama.service.d/override.conf >/dev/null &lt;&lt;'EOF'
+[Service]
 Environment="OLLAMA_ORIGINS=https://aashitagoyal123-alt.github.io"
-# save, then:
-sudo systemctl daemon-reload && sudo systemctl restart ollama</pre>
+EOF
+sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart ollama</pre>
+                  <p style="margin:0 0 6px;">Pastable as one block, no editor involved. <code>systemctl edit</code> also works, but its template throws away anything typed below its commented-out units — that is how this goes wrong silently.</p>
                   <p style="margin:0 0 6px;">No systemd service? Then <code>OLLAMA_ORIGINS=https://aashitagoyal123-alt.github.io ollama serve</code> and leave that terminal open.</p>
                   <p style="margin:0 0 6px;">Then pick a model. <code>ollama pull qwen2.5:3b</code> (about 2 GB) suits an 8 GB laptop; <code>ollama pull qwen2.5:7b</code> (about 5 GB) is noticeably better if you have 16 GB. One download, then it is offline for good.</p>
                   <p style="margin:0;">Tired of typing? <a href="https://raw.githubusercontent.com/aashitagoyal123-alt/index.html/main/ai/ollama-linux.sh" target="_blank" rel="noopener">ai/ollama-linux.sh</a> does all of it in one go: download it, then <code>bash ollama-linux.sh</code>.</p>
@@ -3120,17 +3122,22 @@ function setOllamaStatus(lines) {
 }
 
 function ollamaFixText() {
+  // The editor route is offered second on purpose: `systemctl edit` opens a file whose
+  // comments discard everything typed below them, which is the single most common way
+  // this fails silently. The heredoc cannot be got wrong.
   return [
-    'Ollama will not answer a web page it has not been told about. Fix, once:',
+    'Ollama will not answer a web page it has not been told about. Fix, once — paste this as it is:',
     '',
-    '  sudo systemctl edit ollama.service',
-    '',
+    '  sudo mkdir -p /etc/systemd/system/ollama.service.d',
+    '  sudo tee /etc/systemd/system/ollama.service.d/override.conf >/dev/null <<\'EOF\'',
     '  [Service]',
     '  Environment="OLLAMA_ORIGINS=' + OLLAMA_ORIGIN + '"',
-    '',
+    '  EOF',
     '  sudo systemctl daemon-reload && sudo systemctl restart ollama',
     '',
-    'Started by hand instead? OLLAMA_ORIGINS=' + OLLAMA_ORIGIN + ' ollama serve',
+    'Check it took: systemctl show ollama -p Environment   (look for OLLAMA_ORIGINS)',
+    '',
+    'Not a systemd install? OLLAMA_ORIGINS=' + OLLAMA_ORIGIN + ' ollama serve',
     'Brave: click the lion icon and lower Shields for this page too — it blocks localhost.'
   ].join('\n');
 }
