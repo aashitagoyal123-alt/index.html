@@ -1,0 +1,79 @@
+name: Publish through Postiz
+
+# The only way this repo can publish anything. GitHub runs it, not the browser:
+# no CORS, no key in the app, and it fires at the scheduled time whether her laptop
+# is open or shut. ₹0 on a public repo, and the key lives in Secrets where a page
+# on the internet cannot read it.
+on:
+  repository_dispatch:
+    types: [postiz_schedule]
+  workflow_dispatch:
+    inputs:
+      day:
+        description: 'Bank day number (1-30)'
+        required: true
+        default: '1'
+      type:
+        description: 'draft, schedule, or now'
+        required: true
+        default: 'draft'
+      date:
+        description: 'Optional YYYY-MM-DD instead of a day number'
+        required: false
+        default: ''
+      images:
+        description: 'Optional comma-separated public image URLs (needed for Instagram/TikTok/YouTube)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Check the key is where it should be
+        env:
+          POSTIZ_URL: ${{ secrets.POSTIZ_URL }}
+          POSTIZ_API_KEY: ${{ secrets.POSTIZ_API_KEY }}
+        run: |
+          if [ -z "$POSTIZ_API_KEY" ] || [ -z "$POSTIZ_URL" ]; then
+            echo "::error::POSTIZ_URL and POSTIZ_API_KEY must both be set in Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+          echo "Key present. Nothing is deleted, and this run only adds one post."
+
+      - name: Schedule the piece
+        env:
+          POSTIZ_URL: ${{ secrets.POSTIZ_URL }}
+          POSTIZ_API_KEY: ${{ secrets.POSTIZ_API_KEY }}
+          IN_DAY: ${{ github.event.client_payload.day || github.event.inputs.day }}
+          IN_TYPE: ${{ github.event.client_payload.type || github.event.inputs.type }}
+          IN_DATE: ${{ github.event.client_payload.date || github.event.inputs.date }}
+          IN_IMAGES: ${{ github.event.client_payload.images || github.event.inputs.images }}
+        run: |
+          ARGS=()
+          [ -n "$IN_DAY" ] && ARGS+=(--day "$IN_DAY")
+          [ -n "$IN_DATE" ] && ARGS+=(--date "$IN_DATE")
+          [ -n "$IN_TYPE" ] && ARGS+=(--type "$IN_TYPE")
+          [ -n "$IN_IMAGES" ] && ARGS+=(--images "$IN_IMAGES")
+          python3 postiz/publish.py "${ARGS[@]}"
+
+      - name: Say what happened, in the issue thread
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh label create publish --color b87a14 --description "Postiz publishing runs" --force || true
+          gh issue create --label publish \
+            --title "Postiz: day ${IN_DAY:-$IN_DATE} — ${{ job.status }}" \
+            --body "Workflow ${{ job.status }}. Log: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            || true
