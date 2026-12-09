@@ -1212,6 +1212,8 @@
 
           <button type="button" class="btn" onclick="exportEncryptedVault()">🔒 Download Encrypted Vault (.onewell)</button>
           <button type="button" class="btn btn-outline" onclick="testVaultRoundTrip()">🧪 Test the vault (encrypt → decrypt, no file written)</button>
+          <label class="btn btn-outline" for="backupFile" style="cursor:pointer;">↩️ Restore a .json backup</label>
+          <input id="backupFile" type="file" accept=".json,application/json" style="display:none;" onchange="importBackupJson(event)" />
           <label class="btn btn-outline" style="cursor:pointer;">
             🔓 Unlock &amp; Restore .onewell File
             <input type="file" accept=".onewell,.json" style="display:none;" onchange="importEncryptedVault(event)" />
@@ -1346,9 +1348,27 @@ async function promptNativeInstall() {
   }
 }
 
+// The old version added 5h30m to the *local* clock. On a device already in IST that
+// shifts twice, so after 6:30 pm the app believed it was already tomorrow — wrong dates
+// on notes, sessions and filenames every evening. Ask the browser for the date in
+// Asia/Kolkata instead of doing arithmetic on an unknown timezone.
+function istDateParts(date) {
+  const d = date || new Date(Date.now());
+  try {
+    const fmt = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit'
+    });
+    const [y, m, day] = fmt.format(d).split('-');
+    return { y: Number(y), m: Number(m), d: Number(day) };
+  } catch (_) {
+    const shifted = new Date(d.getTime() + 5.5 * 60 * 60 * 1000);
+    return { y: shifted.getUTCFullYear(), m: shifted.getUTCMonth() + 1, d: shifted.getUTCDate() };
+  }
+}
+
 function todayISTDateStr() {
-  const ist = new Date(Date.now() + (5.5 * 60 * 60 * 1000));
-  return ist.toISOString().slice(0, 10);
+  const { y, m, d } = istDateParts();
+  return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 }
 
 function defaultDateTimeLocal() {
@@ -1361,6 +1381,19 @@ function defaultDateTimeLocalPlusDays(days) {
   const d = new Date(Date.now() + days * 86400000);
   d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
   return d.toISOString().slice(0, 16);
+}
+
+// Inline handlers are HTML attributes containing JavaScript strings. esc() is wrong for
+// that job: it escapes for HTML but leaves a quote able to close the string. This escapes
+// for both, so an id that arrives from a restored file cannot break the page.
+function attrJs(value) {
+  return String(value == null ? '' : value)
+    .replace(/\\/g, '\\\\')
+    .replace(/'/g, "\\'")
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\n/g, ' ');
 }
 
 function esc(str) {
@@ -1455,6 +1488,9 @@ const DEFAULT_STATE = {
   },
   reviews: [],
   meta: {
+    // Bump this when a stored shape changes, and handle the old value in loadState.
+    // Without it, a future change to state has no way to know what it is reading.
+    schemaVersion: 2,
     lastBackupAt: '',
     lastReviewAt: '',
     lastInboxFetch: '',
@@ -1522,6 +1558,20 @@ function toast(msg, ms = 4200) {
 
 let state = loadState();
 
+// One place to upgrade an old stored file. Every future shape change gets a branch here
+// instead of a silent guess about what was on her device.
+function migrateMeta(meta) {
+  const raw = meta || {};
+  const version = Number(raw.schemaVersion) || 1;
+  const next = { ...DEFAULT_STATE.meta, ...raw };
+  if (version < 2) {
+    // v1 files predate the Life OS rename and the credentials block.
+    next.schemaVersion = 2;
+  }
+  next.schemaVersion = Math.max(2, Number(raw.schemaVersion) || 2);
+  return next;
+}
+
 function loadState() {
   try {
     let raw = localStorage.getItem(DB_KEY);
@@ -1551,7 +1601,7 @@ function loadState() {
       notes: Array.isArray(parsed.notes) ? parsed.notes : [],
       telos: { ...DEFAULT_STATE.telos, ...(parsed.telos || {}) },
       reviews: Array.isArray(parsed.reviews) ? parsed.reviews : [],
-      meta: { ...DEFAULT_STATE.meta, ...(parsed.meta || {}) },
+      meta: migrateMeta(parsed.meta),
       settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) }
     };
     if (migrated) {
@@ -1566,9 +1616,38 @@ function loadState() {
   }
 }
 
+let storageBroken = false;
+
 function save() {
-  localStorage.setItem(DB_KEY, JSON.stringify(state));
-  render();
+  try {
+    localStorage.setItem(DB_KEY, JSON.stringify(state));
+    storageBroken = false;
+  } catch (err) {
+    // Quota, or a private window that refuses writes. Silence here means she types a
+    // clinical note, sees it on screen, and loses it on reload without ever being told.
+    storageBroken = true;
+    showStorageWarning(err);
+  }
+  try {
+    render();
+  } catch (err) {
+    // A screen failing to draw must not stop the save that already succeeded.
+    console.error('render failed', err);
+    toast('Saved, but this screen failed to draw. Switch tabs and come back.');
+  }
+}
+
+function showStorageWarning(err) {
+  const id = 'storageWarnBanner';
+  let banner = document.getElementById(id);
+  if (!banner) {
+    banner = document.createElement('div');
+    banner.id = id;
+    banner.className = 'crisis-box';
+    banner.style.cssText = 'position:sticky;top:0;z-index:9999;margin:0 0 8px;';
+    document.body.insertBefore(banner, document.body.firstChild);
+  }
+  banner.innerHTML = `<strong>⚠️ This device is not saving.</strong> ${esc(err && err.name === 'QuotaExceededError' ? 'Browser storage is full.' : 'Storage was refused, which often means a private window.')} Everything on screen is real but <strong>will disappear when you close the app</strong>. Export the encrypted vault now, then free space and reload.`;
 }
 
 function showTab(id, btnEl) {
@@ -2062,6 +2141,7 @@ async function importEncryptedVault(ev) {
     });
     ['tasks', 'clients', 'dispatches', 'waitlist', 'ledger', 'drafts', 'disclosures', 'notes', 'reviews']
       .forEach(key => { next[key] = Array.isArray(restored[key]) ? restored[key] : []; });
+    next.meta = migrateMeta(restored.meta);
     state = next;
     save();
     status.textContent = '✅ Vault unlocked & synced onto this device!';
@@ -2129,6 +2209,52 @@ function exportAllToAnytype() {
   a.click();
 }
 
+// The .json export existed with no way back in: you could make a backup you could never
+// restore. This is that missing half. The vault is still the right tool; this is for
+// moving on a machine you own.
+function importBackupJson(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result || '{}'));
+      if (parsed && parsed.format === 'onewell-encrypted-vault-v1') {
+        return alert('That is an encrypted vault, not a JSON backup. Use “Unlock & Merge Vault” below instead — it will ask for your password.');
+      }
+      if (!parsed || typeof parsed !== 'object' || (!parsed.clients && !parsed.notes && !parsed.tasks)) {
+        return alert('That file does not look like a Life OS backup. Nothing was changed.');
+      }
+      const counts = `clients ${(parsed.clients || []).length}, notes ${(parsed.notes || []).length}, tasks ${(parsed.tasks || []).length}`;
+      const replace = confirm(
+        `Restore this backup?\n\nIt contains ${counts}.\n\nOK replaces everything currently on this device. Cancel leaves it alone.` +
+        (parsed.notes && parsed.notes.length ? '\n\nThis backup is NOT encrypted. Delete it once the restore is done.' : '')
+      );
+      if (!replace) return;
+      const next = { ...DEFAULT_STATE, ...parsed };
+      ['scope', 'telos', 'meta', 'settings', 'dissertation', 'credentials'].forEach(key => {
+        if (key === 'credentials') return;
+        next[key] = { ...(DEFAULT_STATE[key] || {}), ...(parsed[key] || {}) };
+      });
+      // Older files have no schemaVersion; they are version 1 by definition.
+      next.meta = { ...DEFAULT_STATE.meta, ...(parsed.meta || {}), schemaVersion: Number((parsed.meta || {}).schemaVersion) || 1 };
+      if (!next.settings.credentials && parsed.credentials) next.settings.credentials = parsed.credentials;
+      ['tasks', 'clients', 'dispatches', 'waitlist', 'ledger', 'drafts', 'disclosures', 'notes', 'reviews']
+        .forEach(key => { next[key] = Array.isArray(parsed[key]) ? parsed[key] : []; });
+      state = next;
+      save();
+      render();
+      toast(`Restored: ${counts}. Check one client and one note before you trust it.`);
+    } catch (err) {
+      alert('Could not read that file: ' + err.message + '\n\nNothing was changed.');
+    } finally {
+      ev.target.value = '';
+    }
+  };
+  reader.onerror = () => alert('The browser could not read that file.');
+  reader.readAsText(file);
+}
+
 function exportBackupJson() {
   if ((state.notes || []).length) {
     const ok = confirm(`This .json is NOT encrypted and it now includes ${state.notes.length} clinical note(s).\n\nThat is fine on your own device. It is not fine in a shared folder, an email, or WhatsApp.\n\nUse the encrypted vault instead unless you are moving to a machine you own. Continue anyway?`);
@@ -2138,7 +2264,7 @@ function exportBackupJson() {
   const blob = new Blob([JSON.stringify(copy, null, 2)], { type: 'application/json;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `psychtales-backup-${todayISTDateStr()}${(state.notes || []).length ? '-UNENCRYPTED-CLINICAL' : ''}.json`;
+  a.download = `life-os-backup-${todayISTDateStr()}${(state.notes || []).length ? '-UNENCRYPTED-CLINICAL' : ''}.json`;
   a.click();
   state.meta.lastBackupAt = new Date().toISOString();
   save();
@@ -2224,9 +2350,9 @@ function renderSlots() {
         ${src ? '' : ' · source client was deleted (uses the consents it had)'}
       </div>
       <input type="datetime-local" id="draftTime-${esc(dr.id)}" value="${esc(String(dr.time).slice(0, 16))}" style="max-width:230px;display:inline-block;" />
-      <button type="button" class="btn btn-outline btn-sm" onclick="editDraftTime('${esc(dr.id)}')">🕒 Use that time</button>
-      <button type="button" class="btn btn-sm" onclick="confirmDraft('${esc(dr.id)}')">✅ Confirm this date</button>
-      <button type="button" class="btn btn-outline btn-sm" onclick="discardDraft('${esc(dr.id)}')">✕ Discard</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="editDraftTime('${attrJs(dr.id)}')">🕒 Use that time</button>
+      <button type="button" class="btn btn-sm" onclick="confirmDraft('${attrJs(dr.id)}')">✅ Confirm this date</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="discardDraft('${attrJs(dr.id)}')">✕ Discard</button>
     </div>`;
   }).join('');
 }
@@ -2565,7 +2691,7 @@ function renderLedger() {
       <td><strong>${esc(e.code)}</strong></td>
       <td>${esc(labelFor[e.type] || e.type)}${detail}</td>
       <td>${esc(money)}</td>
-      <td><button type="button" class="btn btn-outline btn-sm" title="Remove this audit line" onclick="removeLedgerEvent('${esc(e.id)}')">✕</button></td>
+      <td><button type="button" class="btn btn-outline btn-sm" title="Remove this audit line" onclick="removeLedgerEvent('${attrJs(e.id)}')">✕</button></td>
     </tr>`;
   }).join('') || '<tr><td colspan="5" class="muted">No events recorded yet. Nothing is inferred — this table only shows what you marked.</td></tr>';
 
@@ -3182,8 +3308,8 @@ function renderSkills() {
           </summary>
           <pre style="white-space:pre-wrap;font-size:0.82rem;line-height:1.5;max-height:320px;overflow:auto;padding:10px;border-radius:8px;border:1px solid var(--line);">${esc(sk.body)}</pre>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-sm" onclick="copySkill('${esc(sk.id)}')">📋 Copy</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="downloadSkill('${esc(sk.id)}')">📥 .md</button>
+            <button type="button" class="btn btn-sm" onclick="copySkill('${attrJs(sk.id)}')">📋 Copy</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="downloadSkill('${attrJs(sk.id)}')">📥 .md</button>
           </div>
           <p class="muted" style="margin:8px 0 0;font-size:0.8rem;">On the laptop: <code>bash ai/install.sh</code> puts all of these in <code>~/.hermes/skills</code>.</p>
         </details>`).join('');
@@ -3334,10 +3460,10 @@ function renderNotes() {
       <td>${n.risk === 'none' ? '<span class="muted">—</span>' : `<span class="pill pill-warn">${esc((NOTE_RISK[n.risk] || {}).label || String(n.risk))}</span>`}</td>
       <td>${n.signed ? '<span class="pill pill-ok">Signed</span>' : '<span class="pill pill-urgent">Draft</span>'}</td>
       <td style="white-space:nowrap;">
-        <button type="button" class="btn btn-outline btn-sm" onclick="openNote('${esc(n.id)}')">Open</button>
-        <button type="button" class="btn btn-outline btn-sm" onclick="toggleNoteSigned('${esc(n.id)}')">${n.signed ? 'Unsign' : 'Sign'}</button>
-        <button type="button" class="btn btn-outline btn-sm" onclick="exportNote('${esc(n.id)}')">📥</button>
-        <button type="button" class="btn btn-outline btn-sm" onclick="deleteNote('${esc(n.id)}')">✕</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="openNote('${attrJs(n.id)}')">Open</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="toggleNoteSigned('${attrJs(n.id)}')">${n.signed ? 'Unsign' : 'Sign'}</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="exportNote('${attrJs(n.id)}')">📥</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="deleteNote('${attrJs(n.id)}')">✕</button>
       </td>
     </tr>`).join('') || '<tr><td colspan="6" class="muted">No notes yet. The first one starts with what they actually said.</td></tr>';
 
@@ -3648,7 +3774,7 @@ function selectDay(dayIso, silent) {
     if (e.kind === 'milestone') {
       return `<div class="inbox-item" style="font-size:0.87rem;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
         <span>🎓 <strong>${esc(e.detail)}</strong> ${e.done ? '<span class="pill pill-ok">done</span>' : ''}</span>
-        <span><button type="button" class="btn btn-outline btn-sm" onclick="toggleMilestone('${esc(e.id)}')">${e.done ? 'Untick' : '✓ Tick'}</button></span>
+        <span><button type="button" class="btn btn-outline btn-sm" onclick="toggleMilestone('${attrJs(e.id)}')">${e.done ? 'Untick' : '✓ Tick'}</button></span>
       </div>`;
     }
     if (e.kind === 'task') {
@@ -3674,11 +3800,18 @@ function dissState() {
   return state.dissertation;
 }
 
+// Calendar days in IST, not "milliseconds until 23:59". The old version used ceil on a
+// moving remainder, so a due date of TODAY reported 1 and every threshold moved by one:
+// a seven-day warning fired at eight, and "due in 3 days" was really four.
 function daysUntil(dateStr) {
   if (!dateStr) return null;
-  const d = new Date(dateStr + 'T23:59:59');
-  if (isNaN(d.getTime())) return null;
-  return Math.ceil((d.getTime() - Date.now()) / 86400000);
+  const match = String(dateStr).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!match) return null;
+  const due = Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  if (isNaN(due)) return null;
+  const today = istDateParts();
+  const now = Date.UTC(today.y, today.m - 1, today.d);
+  return Math.round((due - now) / 86400000);
 }
 
 // The earliest unfinished milestone decides everything. Not the most
@@ -3787,7 +3920,7 @@ function renderDissertation() {
       <td style="${m.done ? 'text-decoration:line-through;opacity:0.6;' : ''}">${esc(m.title)}</td>
       <td><input type="date" value="${esc(m.due || '')}" onchange="setMilestoneDue('${esc(m.id)}', this.value)" style="padding:4px 6px;font-size:0.82rem;" /></td>
       <td>${dissStatusPill(m)}</td>
-      <td><button type="button" class="btn btn-outline btn-sm" onclick="deleteMilestone('${esc(m.id)}')">✕</button></td>
+      <td><button type="button" class="btn btn-outline btn-sm" onclick="deleteMilestone('${attrJs(m.id)}')">✕</button></td>
     </tr>`).join('') || '<tr><td colspan="5" class="muted">No milestones. Add one above — even “decide the topic by Friday” counts.</td></tr>';
 
   // brake banner
@@ -4529,6 +4662,19 @@ async function runDoctor() {
   push('Scope of practice', scopeCount >= 3 ? 'ok' : 'warn',
     `${scopeCount} area(s) excluded from content generation. ${state.clients.length ? 'Applies to every pack the agent builds.' : ''}`,
     scopeCount >= 3 ? '' : 'Open 🛟 Safety and list what you do not cover yet — the generator blocks those topics.');
+
+  // 19a-quater. Storage health
+  let used = 0;
+  try {
+    const raw = localStorage.getItem(DB_KEY) || '';
+    used = Math.round((raw.length * 2) / 1024);
+  } catch (_) { used = -1; }
+  const schema = Number((state.meta || {}).schemaVersion) || 1;
+  push('Storage health', storageBroken ? 'fail' : (used > 3500 ? 'warn' : 'ok'),
+    storageBroken
+      ? 'Saving is failing on this device — export the vault now. Nothing is being kept.'
+      : `${used} KB stored locally (browsers allow roughly 5,000 KB). Data format v${schema}.`,
+    storageBroken ? 'Free space or leave the private window, then reload.' : (used > 3500 ? 'Getting full: export a vault and prune old dispatches.' : ''));
 
   // 19a-ter. Chat model
   const ai = aiSetup();
