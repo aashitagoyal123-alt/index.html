@@ -408,7 +408,8 @@
             <div>
               <div data-money="1">
                 <label class="field-label" for="clFee">Fee (INR ₹)</label>
-                <input type="number" id="clFee" placeholder="1500" value="1500" />
+                <input type="number" id="clFee" min="0" step="50" placeholder="0" value="" />
+                <p class="muted" style="margin:4px 0 0;font-size:0.78rem;">Leave empty for a free session. Nothing here charges anyone.</p>
               </div>
               <p class="muted" data-probono="1" style="margin:0 0 8px;">Pro bono mode: no fee is recorded for this client.</p>
             </div>
@@ -539,7 +540,7 @@
           </div>
           <div>
             <label class="field-label">&nbsp;</label>
-            <button type="button" class="btn btn-outline" onclick="toggleArchived()" id="btnArchived">🗄️ Show archived (<span id="archCount">0</span>)</button>
+            <button type="button" class="btn btn-outline" onclick="toggleArchived()" id="btnArchived">🗄️ <span id="archLabel">Show</span> archived (<span id="archCount">0</span>)</button>
           </div>
         </div>
 
@@ -552,7 +553,7 @@
         <h4 style="margin:16px 0 6px;font-size:0.92rem;">Audit trail (append-only notes; nothing leaves this device)</h4>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>When (IST)</th><th>Code</th><th>What happened</th><th>₹</th><th></th></tr></thead>
+            <thead><tr><th>When (IST)</th><th>Code</th><th>What happened</th><th id="thLedgerMoney">₹</th><th></th></tr></thead>
             <tbody id="ledgerTableBody"></tbody>
           </table>
         </div>
@@ -1551,7 +1552,11 @@ function addClientSession() {
   const name = document.getElementById('clName').value.trim();
   const phone = cleanPhone(document.getElementById('clPhone').value);
   const time = document.getElementById('clTime').value || defaultDateTimeLocal();
-  const fee = Math.max(0, Number(document.getElementById('clFee').value || 1500));
+  // Pro bono is the default and the truth: with billing off no fee is stored at all.
+  // A number left sitting in a field is how "free" quietly becomes an invoice.
+  const fee = billingOn()
+    ? Math.max(0, Number(document.getElementById('clFee').value || 0))
+    : 0;
 
   const consentPolicy = document.getElementById('clConsentPolicy').checked;
   const consentRemind = document.getElementById('clConsentRemind').checked;
@@ -1676,46 +1681,6 @@ function printInvoice(id) {
       <script>window.print();<\/script>
 </body></html>`);
   w.document.close();
-}
-
-function structureSoapNote() {
-  const code = (document.getElementById('noteCode').value.trim() || 'CL-XXX').toUpperCase();
-  const raw = document.getElementById('noteRaw').value.trim();
-  const hw = document.getElementById('noteHomework').value.trim() || '10-second somatic pause & boundary check-in';
-  if (!raw) return alert('Enter coded session shorthand first.');
-  if (raw.startsWith('[DRAFT — REQUIRES CLINICIAN SIGNATURE]')) return;
-
-  document.getElementById('noteRaw').value =
-`[DRAFT — REQUIRES CLINICIAN SIGNATURE]
-CLIENT CODE: ${code} (Pseudonymized — No Identifying PII)
-DATE (IST): ${new Date().toLocaleDateString('en-IN')}
-
-S — SUBJECTIVE & SESSION THEMES:
-- ${raw}
-
-O — OBJECTIVE / CLINICAL OBSERVATIONS:
-- [Clinician to verify affect, regulation, orientation, and engagement]
-
-A — ASSESSMENT / FORMULATION (Non-automated):
-- [Clinician formulation — edit before signing]
-
-P — PLAN & HOMEWORK:
-- Assigned Reflection / Practice: ${hw}
-- Emergency Boundary Included: Not a 24/7 crisis line (Tele-MANAS 14416)
-
-CLINICIAN SIGNATURE & DATE: _______________________`;
-}
-
-function exportNoteToAnytype() {
-  const code = (document.getElementById('noteCode').value.trim() || 'CL-NOTE').toUpperCase().replace(/[^A-Z0-9_-]/g, '');
-  const body = document.getElementById('noteRaw').value.trim();
-  if (!body) return alert('Nothing in SOAP note box to export.');
-  const md = `# Stillwell Clinical Note — ${code}\n\n${body}\n`;
-  const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `Anytype-SOAP-${code}-${todayISTDateStr()}.md`;
-  a.click();
 }
 
 function triageComment() {
@@ -2148,7 +2113,7 @@ function renderSlots() {
         <span class="pill pill-warn">Proposal</span>
       </div>
       <div class="muted" style="margin:4px 0 8px;">
-        ₹${esc(Number(dr.fee || 0))} ·
+        ${billingOn() ? `₹${esc(Number(dr.fee || 0))} ·` : 'pro bono ·'}
         ${consentNow ? 'policy consent on file' : 'NO signed policy consent'} ·
         ${waNow ? 'WhatsApp opt-in on file' : 'WhatsApp will be locked'}
         ${clash ? ' · <strong style="color:var(--urgent)">already a session at this exact time</strong>' : ''}
@@ -2354,6 +2319,9 @@ function applyBillingMode() {
   const hp = document.getElementById('hqPracticeTitle');
   if (hp) hp.textContent = on ? "🛋️ Today's Patients & Finance (IST)" : "🛋️ Today's Sessions (IST)";
 
+  const lm = document.getElementById('thLedgerMoney');
+  if (lm) lm.textContent = on ? '₹' : 'Fee';
+
   const lim = document.getElementById('ledgerLimits');
   if (lim) lim.innerHTML = on
     ? '<strong>Honest limits:</strong> money is counted on a cash basis by the date you mark it paid (IST), so a session in November paid in December lands in December. Deleting a session does not erase its trail — it writes a <em>deleted</em> entry, because a clinical practice should be able to show that a record was removed. The CSV contains codes and amounts only, never names.'
@@ -2463,7 +2431,7 @@ function renderLedger() {
         <strong>${esc(c.code)}</strong>
         <span class="pill ${late ? 'pill-warn' : ''}">${esc(when)}${late ? ' · past' : ''}</span>
       </div>
-      <div class="muted" style="margin:4px 0 8px;">Fee ₹${esc(Number(c.fee || 0))} · ${esc(c.status)} · outcome not recorded</div>
+      <div class="muted" style="margin:4px 0 8px;">${billingOn() ? 'Fee ₹' + esc(Number(c.fee || 0)) : 'Pro bono'} · ${esc(c.status)} · outcome not recorded</div>
       <button type="button" class="btn btn-sm" onclick="recordOutcome(${Number(c.id)}, 'attended')">✅ Attended</button>
       <button type="button" class="btn btn-outline btn-sm" onclick="recordOutcome(${Number(c.id)}, 'no-show')">🚫 No-show</button>
       <button type="button" class="btn btn-outline btn-sm" onclick="recordOutcome(${Number(c.id)}, 'cancelled-in-time')">❌ Cancel (in time)</button>
@@ -2484,7 +2452,9 @@ function renderLedger() {
   };
   document.getElementById('ledgerTableBody').innerHTML = state.ledger.slice(0, 25).map(e => {
     const when = fmtWhen(e.at);
-    const money = e.fee ? '₹' + e.fee : (e.fee === 0 ? '₹0' : '—');
+    // Pro bono means there is no amount to show. Printing ₹0 was technically true and
+    // read as a price, which is the one thing this practice must never look like.
+    const money = !billingOn() ? '—' : e.fee ? '₹' + e.fee : (e.fee === 0 ? '₹0' : '—');
     const detail = e.note ? ' <span class="muted">(' + esc(e.note) + ')</span>' : '';
     return `<tr>
       <td>${esc(when)}</td>
@@ -2517,7 +2487,12 @@ let showArchived = false;
 function toggleArchived() {
   showArchived = !showArchived;
   const btn = document.getElementById('btnArchived');
-  if (btn) btn.innerHTML = showArchived ? '🙈 Hide archived' : `🗄️ Show archived (<span id="archCount">${state.clients.filter(c => c.archived).length}</span>)`;
+  // Rewriting the button's innerHTML recreated #archCount, so the cached reference
+  // went stale and the count stopped updating. Update the two spans in place.
+  const label = document.getElementById('archLabel');
+  if (label) label.textContent = showArchived ? 'Hide' : 'Show';
+  const countEl = document.getElementById('archCount');
+  if (countEl) countEl.textContent = String(state.clients.filter(c => c.archived).length);
   renderLedger();
 }
 
@@ -2764,9 +2739,13 @@ function copyText(text, okMessage) {
     area.value = text;
     document.body.appendChild(area);
     area.select();
-    try { document.execCommand('copy'); done(); }
-    catch (_) { toast('Copy failed — select the text and copy by hand.'); }
+    let ok = false;
+    try {
+      ok = typeof document.execCommand === 'function' && document.execCommand('copy');
+    } catch (_) { ok = false; }
     document.body.removeChild(area);
+    if (ok) done();
+    else toast('Copy failed — select the text and copy it by hand.');
   };
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(done).catch(fallback);
@@ -3528,26 +3507,8 @@ function copyFrom(id) {
   const el = document.getElementById(id);
   if (!el) return;
   const text = (el.innerText || el.textContent || '').trim();
-  const done = () => toast('Copied. Change the wording so it sounds like you — a pasted script reads like one.');
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(done).catch(() => {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-      done();
-    });
-  } else {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    ta.remove();
-    done();
-  }
+  if (!text) return toast('Nothing here to copy yet.');
+  copyText(text, 'Copied. Change the wording so it sounds like you — a pasted script reads like one.');
 }
 
 function scopeList() {
@@ -3902,7 +3863,11 @@ function addCoupleSessions() {
   const cleanBase = base.replace(/[^A-Z0-9-]/g, '');
   const phone = cleanPhone(document.getElementById('clPhone').value);
   const time = document.getElementById('clTime').value || defaultDateTimeLocal();
-  const fee = Math.max(0, Number(document.getElementById('clFee').value || 1500));
+  // Pro bono is the default and the truth: with billing off no fee is stored at all.
+  // A number left sitting in a field is how "free" quietly becomes an invoice.
+  const fee = billingOn()
+    ? Math.max(0, Number(document.getElementById('clFee').value || 0))
+    : 0;
 
   ['A', 'B'].forEach(suffix => {
     const code = `${cleanBase}${suffix}`;
