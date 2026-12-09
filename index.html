@@ -851,6 +851,37 @@ ollama run lifeos</pre>
         </p>
       </div>
 
+      <div class="card" id="postizCard">
+        <h3>🚀 Publish through Postiz</h3>
+        <p class="muted" style="margin-top:0;">
+          This is the only thing in the app that can put a post out without you. It runs on GitHub, not in this page: your Postiz key lives in the repo's Secrets, the browser never touches it, and the run happens whether your laptop is open or shut.
+        </p>
+        <div class="warn-box" style="margin-bottom:10px;">
+          <strong>Two things have to be true before it works.</strong>
+          <code>POSTIZ_URL</code> and <code>POSTIZ_API_KEY</code> in <em>Settings → Secrets and variables → Actions</em>, and a Postiz that is awake at the time it posts. Cloud is a paid plan; self-hosted on your own laptop is not awake when the laptop is shut.
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
+          <div>
+            <label class="field-label" for="postizDay">Which day</label>
+            <input id="postizDay" type="number" min="1" max="30" value="1" style="width:92px;" />
+          </div>
+          <div>
+            <label class="field-label" for="postizType">As</label>
+            <select id="postizType">
+              <option value="draft">A draft — you approve it in Postiz</option>
+              <option value="schedule">Scheduled at its own time</option>
+            </select>
+          </div>
+          <button type="button" class="btn" onclick="postizSend()">Send to Postiz</button>
+          <a class="btn btn-outline" id="postizSecretsLink" target="_blank" rel="noopener">🔑 Open secrets</a>
+          <a class="btn btn-outline" id="postizRunsLink" target="_blank" rel="noopener">📦 See the runs</a>
+        </div>
+        <div id="postizStatus" style="margin-top:10px;font-size:0.86rem;"></div>
+        <p class="muted" style="margin:10px 0 0;font-size:0.8rem;">
+          It sends your caption, her hashtags (three to five, <code>#psychtales</code> always) and the credential line. <strong>Instagram, YouTube, TikTok and Pinterest need an image or a video</strong> — without the rendered slides it skips those and says why in the run log, instead of letting the post fail quietly. Threads, LinkedIn, Facebook and X take the text.
+        </p>
+      </div>
+
       <div class="grid">
         <div class="card">
           <h3>🤖 Give Your 24/7 Cloud Agent a Topic (₹0)</h3>
@@ -4518,6 +4549,14 @@ function renderBank() {
       ? `next: ${bankLabel(bankDate(nextUp.day, startIso))} - "${nextUp.topic}"`
       : 'every piece is made.';
     head.innerHTML = `<strong>${done} of ${total} made.</strong> ${esc(nextText)}`;
+
+    const repo = (state.settings.repo || 'aashitagoyal123-alt/index.html').trim();
+    const secretsLink = document.getElementById('postizSecretsLink');
+    if (secretsLink) secretsLink.href = `https://github.com/${repo}/settings/secrets/actions`;
+    const runsLink = document.getElementById('postizRunsLink');
+    if (runsLink) runsLink.href = `https://github.com/${repo}/actions/workflows/postiz.yml`;
+    const dayInput = document.getElementById('postizDay');
+    if (dayInput && nextUp && !dayInput.dataset.touched) dayInput.value = String(nextUp.day);
   }
 
   let html = '';
@@ -4578,6 +4617,55 @@ function bankCopy(day, what) {
   if (what === 'talecaption') {
     if (!d.tale || !d.tale.caption) return toast('No caption for this one.');
     return copyText(`${d.tale.caption}\n\n#psychtales`, 'Caption copied.');
+  }
+}
+
+// Sends the day to GitHub, which calls Postiz. The key never comes near this page.
+async function postizSend() {
+  const statusEl = document.getElementById('postizStatus');
+  const day = Number((document.getElementById('postizDay') || {}).value || 1);
+  const kind = (document.getElementById('postizType') || {}).value || 'draft';
+  const repo = (state.settings.repo || 'aashitagoyal123-alt/index.html').trim();
+  const token = (state.settings.token || '').trim();
+  const say = html => { if (statusEl) statusEl.innerHTML = html; };
+
+  if (!Number.isFinite(day) || day < 1 || day > 30) {
+    return say('<div class="warn-box">Pick a day between 1 and 30.</div>');
+  }
+  const piece = bankDay(day);
+  if (!piece) {
+    return say('<div class="warn-box">The bank has not loaded, so it does not know day ' + day + '.</div>');
+  }
+  if (!token) {
+    return say(`<div class="warn-box">Sending it from here needs a GitHub token in <b>Settings</b> — the same one the content agent uses. Without it, open <a target="_blank" rel="noopener" href="https://github.com/${esc(repo)}/actions/workflows/postiz.yml">the workflow</a> and press Run workflow: day <b>${day}</b>, type <b>${kind}</b>.</div>`);
+  }
+
+  say('Sending day ' + day + ' to GitHub…');
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repo}/dispatches`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Accept': 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28'
+      },
+      body: JSON.stringify({
+        event_type: 'postiz_schedule',
+        client_payload: { day: String(day), type: kind }
+      })
+    });
+    if (res.status === 204) {
+      say(`<div class="warn-box" style="border-left-color:var(--accent);background:var(--soft);"><strong>Sent.</strong> GitHub is running it now. Day ${day} — “${esc(piece.topic)}” — as a <b>${esc(kind)}</b>.<br>
+        <a target="_blank" rel="noopener" href="https://github.com/${esc(repo)}/actions/workflows/postiz.yml">Watch the run</a> — it takes about 20 seconds, and it opens an issue with the result either way.</div>`);
+    } else if (res.status === 401 || res.status === 403) {
+      say('<div class="warn-box">GitHub rejected the token. It needs <code>repo</code> (or fine-grained <code>Actions: write</code>) scope. Nothing was sent.</div>');
+    } else if (res.status === 404) {
+      say(`<div class="warn-box">GitHub could not find <code>${esc(repo)}</code>, or the token cannot see it. Nothing was sent.</div>`);
+    } else {
+      say(`<div class="warn-box">GitHub answered HTTP ${res.status}. Nothing was sent.</div>`);
+    }
+  } catch (err) {
+    say('<div class="warn-box">That did not reach GitHub: ' + esc(err.message || String(err)) + '</div>');
   }
 }
 
