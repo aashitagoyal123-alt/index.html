@@ -199,11 +199,42 @@ class Handler(BaseHTTPRequestHandler):
         path = parsed.path
         query = urllib.parse.parse_qs(parsed.query)
 
-        if path in ("/", "/index.html"):
-            page = ROOT / "index.html"
+        # The website is the front door; the app lives one step behind it at /app.
+        if path in ("/", "/website", "/website/"):
+            page = ROOT / "website" / "index.html"
             if not page.exists():
-                return self._send(500, {"error": "index.html not found"})
+                return self._send(500, {"error": "website/index.html not found"})
             return self._send(200, page.read_bytes(), "text/html; charset=utf-8")
+
+        if path in ("/app", "/app/", "/app.html"):
+            app = ROOT / "index.html"
+            if not app.exists():
+                return self._send(500, {"error": "index.html not found"})
+            return self._send(200, app.read_bytes(), "text/html; charset=utf-8")
+
+        # Everything else that looks like a page or an asset, looked up in the website first
+        # and the repo root second, with no path traversal: the name must be a plain filename.
+        if path.endswith((".html", ".css", ".svg", ".png", ".jpg", ".ico", ".webmanifest")):
+            name = path.lstrip("/").split("/")[-1]
+            if name and "/" not in name and not name.startswith(".") and ".." not in name:
+                for base, ctype in (
+                    (ROOT / "website", "text/html; charset=utf-8" if name.endswith(".html") else None),
+                    (ROOT, "text/html; charset=utf-8" if name.endswith(".html") else None),
+                ):
+                    candidate = base / name
+                    if candidate.is_file():
+                        if name.endswith(".css"):
+                            kind = "text/css; charset=utf-8"
+                        elif name.endswith(".svg"):
+                            kind = "image/svg+xml"
+                        elif name.endswith((".png", ".jpg", ".ico")):
+                            kind = "image/" + name.rsplit(".", 1)[1].replace("jpg", "jpeg")
+                        elif name.endswith(".webmanifest"):
+                            kind = "application/manifest+json"
+                        else:
+                            kind = ctype or "application/octet-stream"
+                        return self._send(200, candidate.read_bytes(), kind)
+            return self._send(404, {"error": "no such file", "path": path})
 
         if path == "/health":
             conn = db()
