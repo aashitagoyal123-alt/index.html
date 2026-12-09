@@ -927,6 +927,8 @@ ollama run lifeos</pre>
         <div id="postizStatus" style="margin-top:10px;font-size:0.86rem;"></div>
         <p class="muted" style="margin:10px 0 0;font-size:0.8rem;">
           It sends your caption, her hashtags (three to five, <code>#psychtales</code> always) and the credential line. <strong>Instagram, YouTube, TikTok and Pinterest need an image or a video</strong> — without the rendered slides it skips those and says why in the run log, instead of letting the post fail quietly. Threads, LinkedIn, Facebook and X take the text.
+          <br><br>
+          <strong>And a file can now go with it.</strong> Give the run a video or an image — a local path with <code>--media</code>, or a link in the <em>media_url</em> box — and it downloads it, uploads it to Postiz, and attaches what Postiz hands back. That is the whole trick in the workflow you sent me: Postiz keeps media and refuses URLs, so a post with a link in it looks scheduled and goes out blank.
         </p>
       </div>
 
