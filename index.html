@@ -1132,6 +1132,7 @@
           <input id="syncPass" type="password" placeholder="Choose a strong password you remember..." />
 
           <button type="button" class="btn" onclick="exportEncryptedVault()">🔒 Download Encrypted Vault (.onewell)</button>
+          <button type="button" class="btn btn-outline" onclick="testVaultRoundTrip()">🧪 Test the vault (encrypt → decrypt, no file written)</button>
           <label class="btn btn-outline" style="cursor:pointer;">
             🔓 Unlock &amp; Restore .onewell File
             <input type="file" accept=".onewell,.json" style="display:none;" onchange="importEncryptedVault(event)" />
@@ -1815,11 +1816,16 @@ async function triggerGitHubFactory() {
 }
 
 // AES-256-GCM Encrypted Vault for safe Phone <-> Laptop transfer
-async function deriveVaultKey(password, salt) {
+// 600k iterations: this vault holds clinical records behind a password a person
+// chose, so the KDF is the only thing between a stolen file and its contents.
+// The count is written into each vault, so a file made with the old 120k still opens.
+const VAULT_ITERATIONS = 600000;
+
+async function deriveVaultKey(password, salt, iterations) {
   const enc = new TextEncoder();
   const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey(
-    { name: 'PBKDF2', salt, iterations: 120000, hash: 'SHA-256' },
+    { name: 'PBKDF2', salt, iterations: iterations || VAULT_ITERATIONS, hash: 'SHA-256' },
     keyMaterial,
     { name: 'AES-GCM', length: 256 },
     false,
@@ -1874,6 +1880,8 @@ async function exportEncryptedVault() {
     const payload = {
       format: 'onewell-encrypted-vault-v1',
       created: new Date().toISOString(),
+      kdf: 'PBKDF2-SHA256',
+      iterations: VAULT_ITERATIONS,
       salt: bufToB64(salt),
       iv: bufToB64(iv),
       ciphertext: bufToB64(cipher)
@@ -1897,6 +1905,45 @@ async function exportEncryptedVault() {
   }
 }
 
+async function testVaultRoundTrip() {
+  const pass = document.getElementById('syncPass').value;
+  const status = document.getElementById('vaultStatus');
+  if (!pass || pass.length < 6) return alert('Type your vault password first — the test uses it.');
+  if (!(window.crypto && window.crypto.subtle)) {
+    return alert('This browser build has no WebCrypto, so the vault cannot work here.\n\nOpen the https:// Pages address or the installed app, never a local file:// copy.');
+  }
+  status.textContent = 'Testing…';
+  try {
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveVaultKey(pass, salt);
+    const source = JSON.stringify(state);
+    const cipher = await crypto.subtle.encrypt(
+      { name: 'AES-GCM', iv }, key, new TextEncoder().encode(source)
+    );
+    const back = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv }, key, cipher
+    );
+    const decoded = new TextDecoder().decode(back);
+    const same = decoded === source;
+    let wrongPassRefused = false;
+    try {
+      const otherKey = await deriveVaultKey(pass + 'x', salt);
+      await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, otherKey, cipher);
+    } catch (_) {
+      wrongPassRefused = true;
+    }
+    const notes = (state.notes || []).length;
+    if (same && wrongPassRefused) {
+      status.textContent = `✅ Vault test passed. ${notes} note(s) survived encrypt and decrypt, and a wrong password was refused. Nothing was written to disk.`;
+    } else {
+      status.textContent = '⚠️ Vault test FAILED — do not rely on this vault yet. Tell the developer.';
+    }
+  } catch (err) {
+    status.textContent = '⚠️ Vault test could not run: ' + err.message;
+  }
+}
+
 async function importEncryptedVault(ev) {
   const file = ev.target.files && ev.target.files[0];
   if (!file) return;
@@ -1912,29 +1959,23 @@ async function importEncryptedVault(ev) {
     if (parsed.format !== 'onewell-encrypted-vault-v1') {
       throw new Error('Not an encrypted .onewell vault file.');
     }
-    const key = await deriveVaultKey(pass, b64ToBuf(parsed.salt));
+    const key = await deriveVaultKey(pass, b64ToBuf(parsed.salt), Number(parsed.iterations) || 120000);
     const plainBuf = await crypto.subtle.decrypt(
       { name: 'AES-GCM', iv: b64ToBuf(parsed.iv) },
       key,
       b64ToBuf(parsed.ciphertext)
     );
     const restored = JSON.parse(new TextDecoder().decode(plainBuf));
-    state = {
-      tasks: Array.isArray(restored.tasks) ? restored.tasks : [],
-      clients: Array.isArray(restored.clients) ? restored.clients : [],
-      dispatches: Array.isArray(restored.dispatches) ? restored.dispatches : [],
-      waitlist: Array.isArray(restored.waitlist) ? restored.waitlist : [],
-      ledger: Array.isArray(restored.ledger) ? restored.ledger : [],
-      drafts: Array.isArray(restored.drafts) ? restored.drafts : [],
-      disclosures: Array.isArray(restored.disclosures) ? restored.disclosures : [],
-      scope: { ...DEFAULT_STATE.scope, ...(restored.scope || {}) },
-      dissertation: { ...DEFAULT_STATE.dissertation, ...(restored.dissertation || {}) },
-      notes: Array.isArray(restored.notes) ? restored.notes : [],
-      telos: { ...DEFAULT_STATE.telos, ...(restored.telos || {}) },
-      reviews: Array.isArray(restored.reviews) ? restored.reviews : [],
-      meta: { ...DEFAULT_STATE.meta, ...(restored.meta || {}) },
-      settings: { ...DEFAULT_STATE.settings, ...(restored.settings || {}) }
-    };
+    // Merge over the defaults instead of listing keys by hand: a key added to
+    // DEFAULT_STATE later must never be silently dropped on restore. Object-shaped
+    // keys still merge, so a missing sub-field cannot blank a whole section.
+    const next = { ...DEFAULT_STATE, ...restored };
+    ['scope', 'telos', 'meta', 'settings', 'dissertation'].forEach(key => {
+      next[key] = { ...(DEFAULT_STATE[key] || {}), ...(restored[key] || {}) };
+    });
+    ['tasks', 'clients', 'dispatches', 'waitlist', 'ledger', 'drafts', 'disclosures', 'notes', 'reviews']
+      .forEach(key => { next[key] = Array.isArray(restored[key]) ? restored[key] : []; });
+    state = next;
     save();
     status.textContent = '✅ Vault unlocked & synced onto this device!';
   } catch (_) {
