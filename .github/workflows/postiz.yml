@@ -42,14 +42,15 @@ jobs:
 
       - name: Check the key is where it should be
         env:
-          POSTIZ_URL: ${{ secrets.POSTIZ_URL }}
           POSTIZ_API_KEY: ${{ secrets.POSTIZ_API_KEY }}
+          POSTIZ_URL: ${{ secrets.POSTIZ_URL }}
         run: |
-          if [ -z "$POSTIZ_API_KEY" ] || [ -z "$POSTIZ_URL" ]; then
-            echo "::error::POSTIZ_URL and POSTIZ_API_KEY must both be set in Settings → Secrets and variables → Actions."
+          if [ -z "$POSTIZ_API_KEY" ]; then
+            echo "::error::POSTIZ_API_KEY is missing. Add it in Settings → Secrets and variables → Actions. Postiz → Settings → Developers → API key."
             exit 1
           fi
-          echo "Key present. Nothing is deleted, and this run only adds one post."
+          echo "Key present. Target: ${POSTIZ_URL:-https://api.postiz.com (default, cloud)}"
+          echo "This run only adds one post. Nothing is deleted."
 
       - name: Schedule the piece
         env:
