@@ -418,7 +418,8 @@ EOF
 sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart ollama</pre>
                   <p style="margin:0 0 6px;">Pastable as one block, no editor involved. <code>systemctl edit</code> also works, but its template throws away anything typed below its commented-out units — that is how this goes wrong silently.</p>
                   <p style="margin:0 0 6px;">No systemd service? Then <code>OLLAMA_ORIGINS=https://aashitagoyal123-alt.github.io ollama serve</code> and leave that terminal open.</p>
-                  <p style="margin:0 0 6px;">Then pick a model. <code>ollama pull qwen2.5:3b</code> (about 2 GB) suits an 8 GB laptop; <code>ollama pull qwen2.5:7b</code> (about 5 GB) is noticeably better if you have 16 GB. One download, then it is offline for good.</p>
+                  <p style="margin:0 0 6px;">Then pick a model. On 8 GB: <code>ollama pull qwen3.5:4b</code> (about 3.4 GB) — the current best at that size, and a real step up from the 3B models of 2025. If it feels heavy, <code>ollama pull phi4-mini</code> (about 2.5 GB) reasons well for its size. On 16 GB: <code>ollama pull qwen3.5:9b</code>. One download, then it is offline for good.</p>
+                  <p style="margin:0 0 6px;">A 3B model still works and still answers — it is just thinner at reasoning and at following a long set of rules. Keep asks short and single-task with it.</p>
                   <p style="margin:0;">Tired of typing? <a href="https://raw.githubusercontent.com/aashitagoyal123-alt/index.html/main/ai/ollama-linux.sh" target="_blank" rel="noopener">ai/ollama-linux.sh</a> does all of it in one go: download it, then <code>bash ollama-linux.sh</code>.</p>
                 </div>
               </details>
@@ -3619,6 +3620,9 @@ async function sendOllama(cfg, text) {
         model,
         messages: [{ role: 'system', content: chatSystemPrompt(!!cfg.localDetail) }, ...history],
         stream: true,
+        // Five minutes is Ollama's default, which means the model is unloaded between
+        // two questions on the same evening and the second ask pays the load again.
+        keep_alive: '30m',
         options: { temperature: 0.7, num_ctx: 8192 }
       })
     });
@@ -3647,6 +3651,7 @@ async function sendOllama(cfg, text) {
       });
       let buf = '';
       let finished = false;
+      let stats = null;
       while (!finished) {
         const chunk = await Promise.race([reader.read(), aborted]);
         if (chunk.done) break;
@@ -3664,10 +3669,17 @@ async function sendOllama(cfg, text) {
             msg.text += piece;
             paint();
           }
-          if (obj.done) finished = true;
+          if (obj.done) { finished = true; stats = obj; }
         }
       }
       if (!msg.text.trim()) msg.text = 'An empty answer came back. Try a shorter ask, or a different model.';
+      // Speed is the number that tells her whether a bigger model is worth the wait.
+      // Without it, "slow" and "too big for this laptop" are the same feeling.
+      if (stats && stats.eval_count && stats.eval_duration) {
+        const rate = Math.round(stats.eval_count / (stats.eval_duration / 1e9));
+        const secs = (stats.eval_duration / 1e9).toFixed(1);
+        msg.text += `\n\n— ${rate} tok/s, ${secs} s on this laptop${stats.load_duration > 1e9 ? ' (plus model load)' : ''}`;
+      }
     }
   } catch (err) {
     const aborted = err.name === 'AbortError';
