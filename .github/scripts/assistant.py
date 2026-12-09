@@ -196,6 +196,65 @@ def gh(*args: str) -> str:
     return result.stdout.strip() if result.returncode == 0 else ""
 
 
+BANK = ROOT / "content" / "bank.json"
+
+
+def content_today(today: dt.date) -> list[str]:
+    """What the 30-day bank expects of her today.
+
+    The app knows what she has *made*; this knows what is *scheduled*, because that only
+    needs the start date and the file. That is enough for the brief to name the piece at
+    7:15 am, which is the one thing a static page can never do for her on its own.
+    """
+    try:
+        bank = json.loads(BANK.read_text(encoding="utf-8"))
+        start = dt.date.fromisoformat(str(bank.get("start", "")))
+    except (OSError, ValueError, json.JSONDecodeError):
+        return []
+    days = bank.get("days") or []
+    slots = bank.get("slots") or {}
+    if not days:
+        return []
+
+    def when_of(day: dict) -> dt.date | None:
+        try:
+            return start + dt.timedelta(days=int(day["day"]) - 1)
+        except (KeyError, TypeError, ValueError):
+            return None
+
+    hit = next((d for d in days if when_of(d) == today), None)
+    out: list[str] = []
+
+    if hit:
+        out.append(f"📣 Content today: **{hit['topic']}** — day {hit['day']} of {len(days)}")
+        if hit.get("format"):
+            out.append(f"- carousel at {slots.get('carousel', '12:45 pm')} · {hit['format']}")
+        tale = hit.get("tale") or {}
+        if tale.get("title"):
+            out.append(f"- PsychTale at {slots.get('tale', '7:00 pm')} · **{tale['title']}**")
+        if hit.get("lang") == "hinglish":
+            out.append("- in Hinglish: Roman script, and the caption in the same language")
+    else:
+        future = [(when_of(d), d) for d in days]
+        future = [(w, d) for w, d in future if w and w > today]
+        if future:
+            w, d = min(future, key=lambda x: x[0])
+            out.append(f"📣 Content: the plan resumes {(w.strftime('%a %d %b'))} — “{d['topic']}”.")
+        elif any(w and w < today for w, _ in ((when_of(d), d) for d in days)):
+            out.append("📣 Content: the 30-day bank has run out. Set a new start date in the app.")
+
+    # Her two working windows. Naming them on the day is the difference between a plan
+    # and a plan she remembers.
+    if today.weekday() == 2:
+        out.append("- **Wednesday: your content window, 4–8 pm.** Make today's and tomorrow's.")
+    elif today.weekday() == 5:
+        out.append("- **Saturday: your content window, 4–8 pm.** Make Sunday and Monday now.")
+    if out:
+        out.append("- open the plan: the app → 📣 Content → Content plan")
+        out.append("")
+    return out
+
+
 def build_brief() -> str:
     today = now_ist().date()
     tasks = [t for t in load(TASKS, "tasks") if not t.get("done")]
@@ -238,6 +297,8 @@ def build_brief() -> str:
         lines.append("**Next up**")
         lines += [f"- [ ] {t['text']} — {t['due']}" for t in upcoming]
         lines.append("")
+
+    lines += content_today(today)
 
     packs = gh("issue", "list", "--label", "content", "--state", "open", "--limit", "3",
                "--json", "number,title", "--jq", '.[] | "- #\\(.number) \\(.title)"')
