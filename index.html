@@ -379,6 +379,7 @@
           <div style="margin-top:10px;">
             <label class="field-label" for="aiProvider">Provider</label>
             <select id="aiProvider" onchange="onProviderChange()">
+              <option value="ollama">Ollama — this laptop, no key, nothing leaves home</option>
               <option value="openrouter">OpenRouter — has free models</option>
               <option value="groq">Groq — free tier, very fast</option>
               <option value="custom">Custom — any OpenAI-compatible URL</option>
@@ -388,13 +389,48 @@
             <input id="aiModel" placeholder="meta-llama/llama-3.3-70b-instruct:free" />
             <p class="muted" style="margin:4px 0 10px;font-size:0.78rem;">Free model ids are renamed often. If you get a 404, copy a current id from your provider's model list.</p>
 
+            <div id="ollamaBox" class="hidden">
+              <div class="warn-box" style="margin:0 0 12px;">
+                <strong>This one is yours.</strong> The model is a file on your laptop. Your prompts go to it over a wire that does not leave the machine — no key, no account, no monthly bill, and no company reading your questions. The catch: it only works <em>on the laptop</em>, not on the phone, and a small model is a good deal less capable than a big one. Trade it for the privacy.
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+                <button type="button" class="btn" onclick="findOllamaModels()">🔍 Find my models</button>
+                <button type="button" class="btn btn-outline" onclick="testOllama()">Test the connection</button>
+              </div>
+              <div id="ollamaModelsRow" class="hidden">
+                <label class="field-label" for="ollamaModelPick">Installed on this laptop</label>
+                <select id="ollamaModelPick" onchange="pickOllamaModel()"></select>
+              </div>
+              <div id="ollamaStatus" class="muted" style="font-size:0.82rem;white-space:pre-wrap;margin:8px 0 0;"></div>
+              <label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:0.84rem;">
+                <input type="checkbox" id="ollamaLocalDetail" onchange="saveOllamaDetail()" style="margin-top:3px;" />
+                <span>Let me type real clinical detail here. Nothing leaves this laptop, so a note can stay a note. Off by default — turn it on only while the model is local.</span>
+              </label>
+              <details style="margin-top:12px;">
+                <summary style="cursor:pointer;font-size:0.85rem;"><strong>First time? Three lines in a terminal.</strong></summary>
+                <div style="margin-top:8px;font-size:0.84rem;line-height:1.6;">
+                  <p style="margin:0 0 6px;">Ollama refuses to talk to a web page unless it is told to allow it. That is the whole difficulty.</p>
+                  <pre style="white-space:pre-wrap;background:var(--panel,#f7f7f5);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:0.78rem;margin:0 0 8px;">sudo systemctl edit ollama.service
+# in the editor that opens, between [Service] and the end:
+Environment="OLLAMA_ORIGINS=https://aashitagoyal123-alt.github.io"
+# save, then:
+sudo systemctl daemon-reload && sudo systemctl restart ollama</pre>
+                  <p style="margin:0 0 6px;">No systemd service? Then <code>OLLAMA_ORIGINS=https://aashitagoyal123-alt.github.io ollama serve</code> and leave that terminal open.</p>
+                  <p style="margin:0 0 6px;">Then pick a model. <code>ollama pull qwen2.5:3b</code> (about 2 GB) suits an 8 GB laptop; <code>ollama pull qwen2.5:7b</code> (about 5 GB) is noticeably better if you have 16 GB. One download, then it is offline for good.</p>
+                  <p style="margin:0;">Tired of typing? <a href="https://raw.githubusercontent.com/aashitagoyal123-alt/index.html/main/ai/ollama-linux.sh" target="_blank" rel="noopener">ai/ollama-linux.sh</a> does all of it in one go: download it, then <code>bash ollama-linux.sh</code>.</p>
+                </div>
+              </details>
+            </div>
+
             <div id="aiBaseRow">
-              <label class="field-label" for="aiBaseUrl">Base URL (custom only)</label>
+              <label class="field-label" for="aiBaseUrl" id="aiBaseLabel">Base URL (custom only)</label>
               <input id="aiBaseUrl" placeholder="https://your-host/v1/chat/completions" />
             </div>
 
-            <label class="field-label" for="aiKey">API key</label>
-            <input id="aiKey" type="password" placeholder="sk-… (stored on this device only)" autocomplete="off" />
+            <div id="aiKeyRow">
+              <label class="field-label" for="aiKey">API key</label>
+              <input id="aiKey" type="password" placeholder="sk-… (stored on this device only)" autocomplete="off" />
+            </div>
 
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
               <button type="button" class="btn" onclick="saveAISetup()">Save on this device</button>
@@ -412,6 +448,7 @@
         <textarea id="chatInput" rows="3" placeholder="Ask for a pack, a plan, an explanation, or what to do next…"></textarea>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
           <button type="button" class="btn" id="chatSendBtn" onclick="sendChat()">Send</button>
+          <button type="button" class="btn btn-outline hidden" id="chatStopBtn" onclick="stopChat()">Stop</button>
           <button type="button" class="btn btn-outline" onclick="clearChat()">Clear</button>
           <button type="button" class="btn btn-outline" onclick="copyRouterPrompt()">📋 Copy the rules instead</button>
         </div>
@@ -3007,8 +3044,17 @@ function renderCredentials() {
 const AI_STORE = 'lifeos.ai.v1';
 let chatMessages = [];
 let chatBusy = false;
+let chatAbort = null;   // the in-flight request, so Stop can actually stop it
 
 const AI_PROVIDERS = {
+  ollama: {
+    // Runs on her own laptop. No key, no account, no bill, and the prompt never leaves
+    // the machine — which is the only reason clinical text is allowed in this box at all.
+    url: 'http://localhost:11434/api/chat',
+    model: '',
+    local: true,
+    signup: 'nothing — it is already on your laptop'
+  },
   openrouter: {
     url: 'https://openrouter.ai/api/v1/chat/completions',
     model: 'meta-llama/llama-3.3-70b-instruct:free',
@@ -3022,12 +3068,220 @@ const AI_PROVIDERS = {
   custom: { url: '', model: '', signup: 'your own endpoint' }
 };
 
+const OLLAMA_DEFAULT = 'http://localhost:11434';
+// The exact origin Ollama has to be told to allow. A wildcard works too but lets every
+// site you visit run prompts on your laptop, so this stays scoped to one page.
+const OLLAMA_ORIGIN = 'https://aashitagoyal123-alt.github.io';
+
 function aiSetup() {
   try {
     return JSON.parse(localStorage.getItem(AI_STORE) || '{}');
   } catch (_) {
     return {};
   }
+}
+
+// A local model needs no key, so "is it connected?" is not the same question for both.
+function aiReady(cfg) {
+  const c = cfg || aiSetup();
+  if (c.provider === 'ollama') return !!(c.model || '').trim();
+  return !!c.key;
+}
+
+function ollamaRoot() {
+  let base = '';
+  const field = document.getElementById('aiBaseUrl');
+  const cfg = aiSetup();
+  base = String((field && field.value) || cfg.ollamaBase || '').trim() || OLLAMA_DEFAULT;
+  base = base.replace(/\/+$/, '');
+  // Someone will paste the full endpoint instead of the root. Accept both.
+  base = base.replace(/\/api\/chat\/?$/, '').replace(/\/v1\/chat\/completions\/?$/, '')
+             .replace(/\/api\/?$/, '').replace(/\/v1\/?$/, '');
+  if (!/^https?:\/\//i.test(base)) base = 'http://' + base;
+  return base;
+}
+
+function abortError() {
+  const err = new Error('aborted');
+  err.name = 'AbortError';
+  return err;
+}
+
+function fetchWithTimeout(url, opts, ms) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  return fetch(url, { ...(opts || {}), signal: controller.signal })
+    .finally(() => clearTimeout(timer));
+}
+
+function setOllamaStatus(lines) {
+  const box = document.getElementById('ollamaStatus');
+  if (box) box.textContent = (lines || []).join('\n');
+}
+
+function ollamaFixText() {
+  return [
+    'Ollama will not answer a web page it has not been told about. Fix, once:',
+    '',
+    '  sudo systemctl edit ollama.service',
+    '',
+    '  [Service]',
+    '  Environment="OLLAMA_ORIGINS=' + OLLAMA_ORIGIN + '"',
+    '',
+    '  sudo systemctl daemon-reload && sudo systemctl restart ollama',
+    '',
+    'Started by hand instead? OLLAMA_ORIGINS=' + OLLAMA_ORIGIN + ' ollama serve',
+    'Brave: click the lion icon and lower Shields for this page too — it blocks localhost.'
+  ].join('\n');
+}
+
+// A request that fails and a request that is forbidden look identical to fetch().
+// A no-cors request still tells us whether anything answered at all, which is enough
+// to point at the right cause instead of guessing.
+async function ollamaAnswers(root) {
+  try {
+    await fetchWithTimeout(root + '/api/tags', { method: 'GET', mode: 'no-cors', cache: 'no-store' }, 5000);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+async function readOllamaModels(root) {
+  const res = await fetchWithTimeout(root + '/api/tags', { method: 'GET', cache: 'no-store' }, 8000);
+  if (!res.ok) {
+    const err = new Error('HTTP ' + res.status);
+    err.status = res.status;
+    throw err;
+  }
+  const data = await res.json();
+  const list = Array.isArray(data && data.models) ? data.models : [];
+  return list.map(m => ({
+    name: m.name || m.model || '',
+    size: Number(m.size) || 0
+  })).filter(m => m.name);
+}
+
+function renderOllamaModels(models) {
+  const row = document.getElementById('ollamaModelsRow');
+  const pick = document.getElementById('ollamaModelPick');
+  if (!row || !pick) return;
+  if (!models.length) {
+    row.classList.add('hidden');
+    return;
+  }
+  pick.innerHTML = models.map(m => {
+    const gb = m.size ? ` (${(m.size / 1e9).toFixed(1)} GB)` : '';
+    return `<option value="${attrJs(m.name)}">${esc(m.name + gb)}</option>`;
+  }).join('');
+  const current = (document.getElementById('aiModel') || {}).value || aiSetup().model || '';
+  const match = models.find(m => m.name === current) || models.find(m => m.name.split(':')[0] === current.split(':')[0]);
+  pick.value = match ? match.name : models[0].name;
+  row.classList.remove('hidden');
+}
+
+function pickOllamaModel() {
+  const pick = document.getElementById('ollamaModelPick');
+  const field = document.getElementById('aiModel');
+  if (pick && field) field.value = pick.value;
+}
+
+async function findOllamaModels() {
+  const root = ollamaRoot();
+  setOllamaStatus(['Looking for models on ' + root + ' …']);
+  let models = [];
+  try {
+    models = await readOllamaModels(root);
+  } catch (err) {
+    const lines = [];
+    if (err.status === 403) {
+      lines.push('✗ Ollama is running and refused this page (403).');
+    } else if (err.status) {
+      lines.push('✗ Ollama answered ' + (err.status ? 'HTTP ' + err.status : '') + '. Check the version: ollama --version');
+    } else if (await ollamaAnswers(root)) {
+      lines.push('✓ Something is running on ' + root + ', but the browser will not let this page read the answer — that is the origin rule.');
+      lines.push('');
+      lines.push(ollamaFixText());
+      setOllamaStatus(lines);
+      return null;
+    } else {
+      lines.push('✗ Nothing answered on ' + root + '. Ollama is not running, or it is on another port.');
+      lines.push('');
+      lines.push('  Terminal:  ollama serve');
+      lines.push('  Then press Find my models again.');
+      setOllamaStatus(lines);
+      return null;
+    }
+    lines.push('');
+    lines.push(ollamaFixText());
+    setOllamaStatus(lines);
+    return null;
+  }
+
+  renderOllamaModels(models);
+  if (!models.length) {
+    setOllamaStatus([
+      '✓ Ollama is running. It has no models yet — that is the whole problem, and it is one command.',
+      '',
+      '  ollama pull qwen2.5:3b     (about 2 GB, fine on 8 GB of RAM)',
+      '  ollama pull qwen2.5:7b     (about 5 GB, better if you have 16 GB)',
+      '',
+      'Then press Find my models again.'
+    ]);
+    return [];
+  }
+  const pick = document.getElementById('ollamaModelPick');
+  if (pick) pickOllamaModel();
+  setOllamaStatus(['✓ ' + models.length + ' model' + (models.length === 1 ? '' : 's') + ' on this laptop: ' + models.map(m => m.name).join(', ') + '. Press Save, then ask it something.']);
+  return models;
+}
+
+async function testOllama() {
+  const root = ollamaRoot();
+  const models = await findOllamaModels();
+  if (!models || !models.length) return;
+  const model = (document.getElementById('aiModel') || {}).value || models[0].name;
+  const lines = ['✓ Connected to Ollama at ' + root + '.', '… loading ' + model + ' and asking it one question (the first load is slow).'];
+  setOllamaStatus(lines);
+  const started = Date.now();
+  try {
+    const res = await fetchWithTimeout(root + '/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model,
+        messages: [{ role: 'user', content: 'Reply with exactly: ready' }],
+        stream: false,
+        options: { num_predict: 12 }
+      })
+    }, 180000);
+    if (!res.ok) {
+      const body = await res.text().catch(() => '');
+      lines.push('✗ The model did not answer: HTTP ' + res.status + (body ? ' — ' + body.slice(0, 140) : ''));
+      if (res.status === 404) lines.push('  That name is not installed. Run: ollama list');
+      setOllamaStatus(lines);
+      return;
+    }
+    const data = await res.json();
+    const said = data && data.message ? String(data.message.content || '').trim() : '';
+    const secs = Math.round((Date.now() - started) / 1000);
+    lines[1] = '✓ It answered in ' + secs + ' s: “' + (said || '(empty)').slice(0, 80) + '”';
+    lines.push('');
+    lines.push(secs > 20 ? 'A slow first answer is normal — the model is being read from disk. The next one is quicker.' : 'Ask it something real.');
+    setOllamaStatus(lines);
+    saveAISetup(true);
+  } catch (err) {
+    lines.push('✗ ' + (err.name === 'AbortError' ? 'The model did not finish in three minutes. It may be too big for this laptop — try a smaller one (qwen2.5:3b).' : (err.message || String(err))));
+    setOllamaStatus(lines);
+  }
+}
+
+function saveOllamaDetail() {
+  const box = document.getElementById('ollamaLocalDetail');
+  const cfg = aiSetup();
+  cfg.localDetail = !!(box && box.checked);
+  try { localStorage.setItem(AI_STORE, JSON.stringify(cfg)); } catch (_) {}
+  renderChat();
 }
 
 function renderAISetup() {
@@ -3037,76 +3291,118 @@ function renderAISetup() {
   const key = document.getElementById('aiKey');
   const base = document.getElementById('aiBaseUrl');
   if (!provider) return;
-  provider.value = cfg.provider || 'openrouter';
+  provider.value = cfg.provider || 'ollama';
   model.value = cfg.model || (AI_PROVIDERS[provider.value] || {}).model || '';
-  model.placeholder = (AI_PROVIDERS[provider.value] || {}).model || 'model id';
+  model.placeholder = provider.value === 'ollama' ? 'press Find my models' : ((AI_PROVIDERS[provider.value] || {}).model || 'model id');
   key.value = cfg.key || '';
-  base.value = cfg.baseUrl || '';
+  base.value = provider.value === 'ollama' ? (cfg.ollamaBase || '') : (cfg.baseUrl || '');
+  const detail = document.getElementById('ollamaLocalDetail');
+  if (detail) detail.checked = !!cfg.localDetail;
   syncProviderFields();
 
   const stateEl = document.getElementById('aiSetupState');
   if (stateEl) {
-    stateEl.textContent = cfg.key
-      ? `· connected: ${cfg.provider || 'custom'}${cfg.model ? ' / ' + cfg.model : ''}`
+    stateEl.textContent = aiReady(cfg)
+      ? (cfg.provider === 'ollama'
+          ? `· ${cfg.model} on this laptop${cfg.localDetail ? ' · full detail allowed' : ''}`
+          : `· connected: ${cfg.provider || 'custom'}${cfg.model ? ' / ' + cfg.model : ''}`)
       : '· no model connected';
   }
   const box = document.getElementById('aiSetupBox');
-  if (box) box.open = !cfg.key;
+  if (box) box.open = !aiReady(cfg);
 }
 
 // Changing the provider updates what depends on it. It must never rewrite the
 // selection back to the saved value, which is what made the custom URL row unreachable.
-let shownProvider = 'openrouter';
+let shownProvider = 'ollama';
 
 function onProviderChange() {
   const provider = document.getElementById('aiProvider').value;
   const model = document.getElementById('aiModel');
   const preset = AI_PROVIDERS[provider] || {};
   const previousPreset = AI_PROVIDERS[shownProvider] || {};
-  model.placeholder = preset.model || 'model id';
+  model.placeholder = provider === 'ollama' ? 'press Find my models' : (preset.model || 'model id');
   // Replace the model only when the field still holds the previous provider's default,
   // or nothing at all: a model the user typed herself is never overwritten.
   if (!model.value || model.value === previousPreset.model) {
     model.value = preset.model || '';
   }
+  const base = document.getElementById('aiBaseUrl');
+  const cfg = aiSetup();
+  if (base) base.value = provider === 'ollama' ? (cfg.ollamaBase || '') : (cfg.baseUrl || '');
   shownProvider = provider;
   syncProviderFields();
+  if (provider === 'ollama' && !model.value) findOllamaModels();
 }
 
 function syncProviderFields() {
   const provider = document.getElementById('aiProvider');
   const baseRow = document.getElementById('aiBaseRow');
-  if (baseRow && provider) {
-    baseRow.style.display = provider.value === 'custom' ? '' : 'none';
-  }
+  const baseLabel = document.getElementById('aiBaseLabel');
+  const baseInput = document.getElementById('aiBaseUrl');
+  const keyRow = document.getElementById('aiKeyRow');
+  const box = document.getElementById('ollamaBox');
+  if (!provider) return;
+  const isOllama = provider.value === 'ollama';
+  if (baseRow) baseRow.style.display = (provider.value === 'custom' || isOllama) ? '' : 'none';
+  if (baseLabel) baseLabel.textContent = isOllama ? 'Address on this laptop' : 'Base URL (custom only)';
+  if (baseInput) baseInput.placeholder = isOllama ? OLLAMA_DEFAULT : 'https://your-host/v1/chat/completions';
+  if (keyRow) keyRow.style.display = isOllama ? 'none' : '';
+  if (box) box.classList.toggle('hidden', !isOllama);
 }
 
-function saveAISetup() {
+function saveAISetup(quiet) {
   const provider = document.getElementById('aiProvider').value;
-  const cfg = {
-    provider,
-    model: document.getElementById('aiModel').value.trim() || (AI_PROVIDERS[provider] || {}).model,
-    baseUrl: document.getElementById('aiBaseUrl').value.trim(),
-    key: document.getElementById('aiKey').value.trim()
-  };
-  if (!cfg.key) return toast('Paste an API key first — the chat cannot invent one.');
-  localStorage.setItem(AI_STORE, JSON.stringify(cfg));
+  const model = document.getElementById('aiModel').value.trim() || (AI_PROVIDERS[provider] || {}).model || '';
+  const baseValue = document.getElementById('aiBaseUrl').value.trim();
+  const cfg = provider === 'ollama'
+    ? {
+        provider,
+        model,
+        ollamaBase: baseValue,
+        localDetail: document.getElementById('ollamaLocalDetail').checked,
+        key: ''
+      }
+    : {
+        provider,
+        model,
+        baseUrl: baseValue,
+        key: document.getElementById('aiKey').value.trim()
+      };
+  if (provider === 'ollama') {
+    if (!model) {
+      findOllamaModels();
+      return toast('Press Find my models first — then it knows what you have.');
+    }
+  } else if (!cfg.key) {
+    return toast('Paste an API key first — the chat cannot invent one.');
+  }
+  try {
+    localStorage.setItem(AI_STORE, JSON.stringify(cfg));
+  } catch (err) {
+    return toast('This device will not store the setting. Nothing was saved.');
+  }
   renderAISetup();
   renderChat();
-  toast('Saved on this device. It is not in any backup, because it is not in the app data.');
+  if (!quiet) {
+    toast(provider === 'ollama'
+      ? 'Saved. It runs on this laptop — no key, no bill, nothing sent anywhere.'
+      : 'Saved on this device. It is not in any backup, because it is not in the app data.');
+  }
 }
 
 function forgetAISetup() {
   localStorage.removeItem(AI_STORE);
-  document.getElementById('aiKey').value = '';
+  const key = document.getElementById('aiKey');
+  if (key) key.value = '';
   renderAISetup();
   renderChat();
-  toast('Key forgotten.');
+  toast('Forgotten.');
 }
 
-function chatBubble(role, text) {
+function chatBubble(role, text, streaming) {
   const mine = role === 'user';
-  return `<div style="align-self:${mine ? 'flex-end' : 'flex-start'};max-width:92%;padding:10px 12px;border-radius:12px;font-size:0.88rem;line-height:1.55;white-space:pre-wrap;border:1px solid var(--line);background:${mine ? 'var(--accent-soft, #eef2ed)' : 'var(--panel, #fff)'};">${esc(text)}</div>`;
+  return `<div${streaming ? ' data-stream="1"' : ''} style="align-self:${mine ? 'flex-end' : 'flex-start'};max-width:92%;padding:10px 12px;border-radius:12px;font-size:0.88rem;line-height:1.55;white-space:pre-wrap;border:1px solid var(--line);background:${mine ? 'var(--accent-soft, #eef2ed)' : 'var(--panel, #fff)'};">${esc(text)}</div>`;
 }
 
 function renderChat() {
@@ -3115,19 +3411,31 @@ function renderChat() {
   renderAISetup();
   const cfg = aiSetup();
   let html = '';
-  if (!cfg.key) {
-    html += `<div class="warn-box"><strong>No model connected yet.</strong> Two honest options: connect a free provider above, or tap <em>Copy the rules instead</em> and paste them into Arena or Hermes. The second one costs nothing and knows your practice better.</div>`;
+  if (!aiReady(cfg)) {
+    html += `<div class="warn-box"><strong>No model connected yet.</strong> Three honest options: <em>Ollama</em> if it is already on your laptop — free, private, works offline; a free provider key above; or tap <em>Copy the rules instead</em> and paste them into Arena or Hermes.</div>`;
+  } else if (cfg.provider === 'ollama') {
+    const onPhone = /Android|iPhone|iPad/i.test(navigator.userAgent || '');
+    html += `<div class="warn-box" style="background:var(--panel,#f7f7f5);"><strong>Local.</strong> ${esc(cfg.model)} runs on the laptop. Nothing you type here leaves the machine.${onPhone ? ' <em>You are on the phone</em> — it will not answer from here; use the laptop, or switch to a hosted model for this conversation.' : ''}</div>`;
   }
   if (!chatMessages.length) {
     html += `<p class="muted" style="margin:0;">Try: “write Wednesday's carousel about exam-season comparison”, “what does my week look like”, or “explain learned helplessness like I'm 16 — then tell me where my explanation breaks”.</p>`;
   }
-  chatMessages.forEach(m => { html += chatBubble(m.role, m.text); });
-  if (chatBusy) html += `<p class="muted" style="margin:0;">…thinking</p>`;
+  chatMessages.forEach((m, i) => {
+    html += chatBubble(m.role, m.text, m.streaming && i === chatMessages.length - 1);
+  });
+  if (chatBusy && !chatMessages.some(m => m.streaming)) {
+    html += `<p class="muted" style="margin:0;">${cfg.provider === 'ollama' ? '…thinking (a local model can take a minute the first time)' : '…thinking'}</p>`;
+  }
   log.innerHTML = html;
+  const send = document.getElementById('chatSendBtn');
+  const stop = document.getElementById('chatStopBtn');
+  if (send) send.textContent = chatBusy ? 'Sending…' : 'Send';
+  if (stop) stop.classList.toggle('hidden', !chatBusy);
   log.scrollTop = log.scrollHeight;
 }
 
 function clearChat() {
+  stopChat(true);
   chatMessages = [];
   renderChat();
   toast('Cleared. It was never saved, so nothing else to erase.');
@@ -3135,12 +3443,28 @@ function clearChat() {
 
 function chatFirewall(text) {
   if (/\bCL-\d{2,4}[A-Z]?\b/i.test(text)) {
-    return 'That contains a client code. Codes never leave this device — not to GitHub, not to a model. Describe the pattern instead: “a client who …”.';
+    return 'That contains a client code. Codes never leave this device — not to GitHub, not to a model you did not run yourself. Describe the pattern instead: “a client who …”.';
   }
   if (/(\+?91[\s-]?)?[6-9]\d{9}\b/.test(text)) {
     return 'That looks like a phone number. Remove it — nothing here should carry an identifier.';
   }
   return '';
+}
+
+function chatSystemPrompt(local) {
+  return `${skillsLibrary().prompt || ''}
+
+YOU ARE ANSWERING INSIDE HER APP. Keep replies short: she is on a phone, or tired at a laptop.${local
+    ? ' You are running on her own machine, so she may describe a case in real terms — but still use a code if she prefers, and never repeat identifying detail back to her.'
+    : ' If she pastes anything that looks like client detail, refuse and tell her to use the encrypted notes.'} End with the three lines: Did / Need / Next, where Next names a day and a 12-hour time.`;
+}
+
+function stopChat(silent) {
+  if (chatAbort) {
+    try { chatAbort.abort(); } catch (_) {}
+    chatAbort = null;
+  }
+  if (!silent && chatBusy) toast('Stopped.');
 }
 
 async function sendChat() {
@@ -3149,11 +3473,14 @@ async function sendChat() {
   if (!text) return;
   if (chatBusy) return toast('Still waiting on the last answer.');
 
-  const blocked = chatFirewall(text);
-  if (blocked) return toast(blocked);
-
   const cfg = aiSetup();
-  if (!cfg.key) {
+  const localOnly = cfg.provider === 'ollama' && cfg.localDetail;
+  if (!localOnly) {
+    const blocked = chatFirewall(text);
+    if (blocked) return toast(blocked);
+  }
+
+  if (!aiReady(cfg)) {
     renderChat();
     return toast('No model connected. Copy the rules instead — it works right now.');
   }
@@ -3163,6 +3490,11 @@ async function sendChat() {
   chatBusy = true;
   renderChat();
 
+  if (cfg.provider === 'ollama') return sendOllama(cfg, text);
+  return sendRemote(cfg);
+}
+
+async function sendRemote(cfg) {
   const provider = AI_PROVIDERS[cfg.provider] || AI_PROVIDERS.custom;
   const url = cfg.provider === 'custom' ? cfg.baseUrl : provider.url;
   const model = cfg.model || provider.model;
@@ -3172,9 +3504,9 @@ async function sendChat() {
     return renderChat();
   }
 
-  const system = `${skillsLibrary().prompt || ''}\n\nYOU ARE ANSWERING INSIDE HER APP. Keep replies short: she is on a phone. If she pastes anything that looks like client detail, refuse and tell her to use the encrypted notes. End with the three lines: Did / Need / Next, where Next names a day and a 12-hour time.`;
-
+  const system = chatSystemPrompt(false);
   const controller = new AbortController();
+  chatAbort = controller;
   const timer = setTimeout(() => controller.abort(), 60000);
   try {
     const res = await fetch(url, {
@@ -3213,6 +3545,112 @@ async function sendChat() {
     chatMessages.push({ role: 'assistant', text: 'That did not work: ' + msg });
   } finally {
     clearTimeout(timer);
+    chatAbort = null;
+    chatBusy = false;
+    renderChat();
+  }
+}
+
+// Ollama streams newline-delimited JSON, one object per piece of the answer. Reading it
+// as it arrives is the difference between "waiting 40 seconds" and watching it type.
+async function sendOllama(cfg, text) {
+  const root = ollamaRoot();
+  const model = cfg.model;
+  const controller = new AbortController();
+  chatAbort = controller;
+  const timer = setTimeout(() => controller.abort(), 300000);
+  const msg = { role: 'assistant', text: '', streaming: true };
+  chatMessages.push(msg);
+  renderChat();
+
+  const paint = () => {
+    const log = document.getElementById('chatLog');
+    if (!log) return;
+    const el = log.querySelector('[data-stream="1"]');
+    if (el) {
+      el.textContent = msg.text;
+      log.scrollTop = log.scrollHeight;
+    } else {
+      renderChat();
+    }
+  };
+
+  const history = chatMessages
+    .filter(m => m !== msg)
+    .map(m => ({ role: m.role, content: m.text }));
+
+  try {
+    const res = await fetch(root + '/api/chat', {
+      method: 'POST',
+      signal: controller.signal,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model,
+        messages: [{ role: 'system', content: chatSystemPrompt(!!cfg.localDetail) }, ...history],
+        stream: true,
+        options: { temperature: 0.7, num_ctx: 8192 }
+      })
+    });
+    if (!res.ok) {
+      let detail = await res.text().catch(() => '');
+      detail = detail.slice(0, 180);
+      throw new Error(res.status === 404
+        ? `“${model}” is not on this laptop. Press Find my models, or run: ollama pull ${model}`
+        : res.status === 403
+          ? 'Ollama refused this page (403). ' + ollamaFixText()
+          : 'HTTP ' + res.status + (detail ? ' — ' + detail : ''));
+    }
+
+    if (!res.body || !res.body.getReader) {
+      // No streaming available: take the whole answer at once.
+      const data = await res.json();
+      msg.text = String((data && data.message && data.message.content) || '').trim() || 'An empty answer came back.';
+    } else {
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      // A local model can stall mid-answer. Racing every read against the abort signal
+      // means Stop works even then, instead of leaving the box locked forever.
+      const aborted = new Promise((_, reject) => {
+        if (controller.signal.aborted) return reject(abortError());
+        controller.signal.addEventListener('abort', () => reject(abortError()), { once: true });
+      });
+      let buf = '';
+      let finished = false;
+      while (!finished) {
+        const chunk = await Promise.race([reader.read(), aborted]);
+        if (chunk.done) break;
+        buf += decoder.decode(chunk.value, { stream: true });
+        let nl;
+        while ((nl = buf.indexOf('\n')) >= 0) {
+          const line = buf.slice(0, nl).trim();
+          buf = buf.slice(nl + 1);
+          if (!line) continue;
+          let obj;
+          try { obj = JSON.parse(line); } catch (_) { continue; }
+          if (obj.error) throw new Error(String(obj.error).slice(0, 180));
+          const piece = obj.message && obj.message.content;
+          if (piece) {
+            msg.text += piece;
+            paint();
+          }
+          if (obj.done) finished = true;
+        }
+      }
+      if (!msg.text.trim()) msg.text = 'An empty answer came back. Try a shorter ask, or a different model.';
+    }
+  } catch (err) {
+    const aborted = err.name === 'AbortError';
+    const partial = msg.text.trim();
+    msg.text = aborted
+      ? (partial ? partial + '\n\n(stopped)' : 'Stopped before it answered.')
+      : 'That did not work: ' + (err.message || String(err)) +
+        (String(err.message || '').includes('Failed to fetch')
+          ? '\n\nThat usually means Ollama is not running, or this page is not allowed yet.\n\n' + ollamaFixText()
+          : '');
+  } finally {
+    clearTimeout(timer);
+    msg.streaming = false;
+    chatAbort = null;
     chatBusy = false;
     renderChat();
   }
@@ -4678,10 +5116,14 @@ async function runDoctor() {
 
   // 19a-ter. Chat model
   const ai = aiSetup();
-  push('Chat model connected', ai.key ? 'ok' : 'warn', ai.key
-    ? `Using ${esc(ai.provider || 'custom')}${ai.model ? ' · ' + esc(ai.model) : ''}. The key is stored outside the app data, so it never enters a backup or the vault.`
-    : 'No model connected. The Chat tab will offer to copy the rules instead — that costs nothing and works offline.',
-    ai.key ? '' : 'Connect a free provider in 💬 Chat, or keep using the copy-prompt route.');
+  const aiLocal = ai.provider === 'ollama';
+  push('Chat model connected', aiReady(ai) ? 'ok' : 'warn',
+    aiLocal
+      ? `Using ${esc(ai.model || 'nothing yet')} on your own laptop via Ollama. No key, and the prompt does not leave the machine${ai.localDetail ? '; full clinical detail is allowed in that box' : ''}.`
+      : aiReady(ai)
+        ? `Using ${esc(ai.provider || 'custom')}${ai.model ? ' · ' + esc(ai.model) : ''}. The key is stored outside the app data, so it never enters a backup or the vault.`
+        : 'No model connected. Ollama on this laptop costs nothing; or copy the rules instead, which also costs nothing.',
+    aiReady(ai) ? '' : 'In 💬 Chat, pick Ollama and press Find my models.');
 
   // 19a-bis. Clinical notes
   const noteCount = (state.notes || []).length;
