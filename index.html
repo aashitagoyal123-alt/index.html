@@ -737,6 +737,25 @@ sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart ollama</pre>
 
     <!-- TAB 3: CONTENTOS 6-AGENT STUDIO -->
     <section id="tab-studio" class="hidden">
+      <div class="card" id="bankCard">
+        <h3>📅 The 30-day bank, dated</h3>
+        <p class="muted" style="margin-top:0;">
+          Your own bank, 30 carousels and 30 PsychTales, starting <strong>Sunday 13 December 2026</strong>.
+          Two pieces a day: a carousel at <strong>12:45 pm</strong>, a PsychTale at <strong>7:00 pm</strong>.
+          You make them in your two windows and queue them; <strong>Sunday stays empty of work</strong> — Saturday's sitting covers it.
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+          <label class="field-label" for="bankStart" style="margin:0;">Day 1 starts on</label>
+          <input id="bankStart" type="date" style="max-width:170px;" onchange="setBankStart()" />
+          <button type="button" class="btn btn-outline" onclick="bankJump()">Go to today's piece</button>
+        </div>
+        <div id="bankHead" class="muted" style="font-size:0.85rem;"></div>
+        <div id="bankList" style="margin-top:10px;"></div>
+        <p class="muted" style="font-size:0.78rem;margin:10px 0 0;">
+          Read from <code>content/bank.json</code>, saved offline with the app. Nothing here is published by this page — it tells you what is next and copies the words.
+        </p>
+      </div>
+
       <div class="grid">
         <div class="card">
           <h3>🤖 Give Your 24/7 Cloud Agent a Topic (₹0)</h3>
@@ -1354,6 +1373,13 @@ const LEGACY_DB_KEY = 'onewell.therapist.os.v1';
 let deferredInstallPrompt = null;
 
 // Register Service Worker so Chrome/Edge/Android/iOS recognize Life OS as an installable offline-capable app
+// The bank is its own file; ask for it once the page is up. On 'load' rather than here,
+// because this line runs before the bank functions are declared (a temporal dead zone,
+// which throws) — the browser has the whole script by then.
+window.addEventListener('load', () => {
+  if (document.getElementById('bankList')) loadContentBank();
+});
+
 if ('serviceWorker' in navigator && !window.location.search.includes('mode=client')) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -1527,6 +1553,9 @@ const DEFAULT_STATE = {
     guardrails: 'Never diagnose, label, or imply a mental-health condition about any real person in public content\nNever invent statistics, client examples, or research claims\nNever use fear, urgency, scarcity or shame to sell a session\nNo "toxic family" verdicts — describe patterns, not villains\nCrisis-adjacent content must point to Tele-MANAS 14416'
   },
   reviews: [],
+  // Which of the 30 bank pieces are actually made. Dates are computed from `start`,
+  // so moving the plan never rewrites what is already done.
+  contentPlan: { start: '', done: {} },
   meta: {
     // Bump this when a stored shape changes, and handle the old value in loadState.
     // Without it, a future change to state has no way to know what it is reading.
@@ -1641,6 +1670,8 @@ function loadState() {
       notes: Array.isArray(parsed.notes) ? parsed.notes : [],
       telos: { ...DEFAULT_STATE.telos, ...(parsed.telos || {}) },
       reviews: Array.isArray(parsed.reviews) ? parsed.reviews : [],
+      contentPlan: { ...DEFAULT_STATE.contentPlan, ...(parsed.contentPlan || {}),
+        done: { ...((parsed.contentPlan || {}).done || {}) } },
       meta: migrateMeta(parsed.meta),
       settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) }
     };
@@ -1706,6 +1737,7 @@ function showTab(id, btnEl) {
   if (id === 'telos') renderTelos();
   if (id === 'skills') renderSkills();
   if (id === 'chat') renderChat();
+  if (id === 'studio') renderBank();
 }
 
 // Live Agent Inbox: reads open GitHub Issues created by the 8 AM ContentOS workflow (works with zero token on public repo!)
@@ -2272,7 +2304,7 @@ function importBackupJson(ev) {
       );
       if (!replace) return;
       const next = { ...DEFAULT_STATE, ...parsed };
-      ['scope', 'telos', 'meta', 'settings', 'dissertation', 'credentials'].forEach(key => {
+      ['scope', 'telos', 'meta', 'settings', 'dissertation', 'credentials', 'contentPlan'].forEach(key => {
         if (key === 'credentials') return;
         next[key] = { ...(DEFAULT_STATE[key] || {}), ...(parsed[key] || {}) };
       });
@@ -3697,6 +3729,286 @@ async function sendOllama(cfg, text) {
     chatBusy = false;
     renderChat();
   }
+}
+
+/* ============================================================
+   THE 30-DAY BANK, DATED
+   content/bank.json is her own 30-carousel + 30-PsychTale bank, taken from the PDF she
+   wrote. Dates are computed from a start date rather than stored, so "start again next
+   week" never rewrites what is already made. Progress lives in the app data, so it
+   survives a reload, a backup and the vault.
+   ============================================================ */
+let contentBankCache = null;
+let bankError = '';
+let bankOpenDay = 0;
+
+const BANK_DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const BANK_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function bankPlan() {
+  if (!state.contentPlan || typeof state.contentPlan !== 'object') state.contentPlan = { start: '', done: {} };
+  if (!state.contentPlan.done || typeof state.contentPlan.done !== 'object') state.contentPlan.done = {};
+  return state.contentPlan;
+}
+
+function bankStartIso() {
+  const plan = bankPlan();
+  const fromState = String(plan.start || '').trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(fromState)) return fromState;
+  const fromFile = contentBankCache && contentBankCache.start;
+  if (fromFile && /^\d{4}-\d{2}-\d{2}$/.test(fromFile)) return fromFile;
+  return '2026-12-13';
+}
+
+// Pure calendar arithmetic on the parts, so the plan never shifts by a day depending on
+// the time of evening it is opened.
+function bankDate(day, startIso) {
+  const [y, m, d] = String(startIso || bankStartIso()).split('-').map(Number);
+  return new Date(y, m - 1, d + (Number(day) - 1), 12, 0, 0);
+}
+
+function bankIso(dt) {
+  const p2 = n => String(n).padStart(2, '0');
+  return `${dt.getFullYear()}-${p2(dt.getMonth() + 1)}-${p2(dt.getDate())}`;
+}
+
+function bankDoneKey(day, which) { return 'd' + day + which; }
+
+function bankIsDone(day, which) {
+  return !!bankPlan().done[bankDoneKey(day, which)];
+}
+
+function bankToggle(day, which) {
+  const plan = bankPlan();
+  const key = bankDoneKey(day, which);
+  if (plan.done[key]) delete plan.done[key];
+  else plan.done[key] = todayISTDateStr();
+  save();
+  renderBank();
+}
+
+function bankOpen(day) {
+  bankOpenDay = Number(bankOpenDay) === Number(day) ? 0 : Number(day);
+  renderBank();
+  const el = document.getElementById('bankDetail-' + day);
+  if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
+}
+
+function setBankStart() {
+  const input = document.getElementById('bankStart');
+  if (!input) return;
+  const value = String(input.value || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return;
+  bankPlan().start = value;
+  save();
+  renderBank();
+  toast('Day 1 now falls on ' + bankLabel(bankDate(1)) + '. Nothing already made is affected.');
+}
+
+function bankLabel(dt) {
+  return `${BANK_DOW[dt.getDay()]} ${dt.getDate()} ${BANK_MON[dt.getMonth()]}`;
+}
+
+function bankJump() {
+  const bank = contentBankCache;
+  if (!bank) return toast('The bank is still loading.');
+  const today = todayISTDateStr();
+  const hit = bank.days.find(d => bankIso(bankDate(d.day)) >= today) || bank.days[bank.days.length - 1];
+  bankOpenDay = hit.day;
+  renderBank();
+  const el = document.getElementById('bankRow-' + hit.day);
+  if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' });
+}
+
+function bankSlotTime(bank, key) {
+  return (bank && bank.slots && bank.slots[key]) || (key === 'carousel' ? '12:45 pm' : '7:00 pm');
+}
+
+function bankField(label, value) {
+  if (!value) return '';
+  return `<div style="margin:0 0 8px;"><div class="muted" style="font-size:0.72rem;letter-spacing:0.04em;text-transform:uppercase;">${esc(label)}</div><div style="font-size:0.86rem;line-height:1.55;white-space:pre-wrap;">${esc(value)}</div></div>`;
+}
+
+function bankTag(label) {
+  if (!label) return '';
+  return `<span style="display:inline-block;font-size:0.72rem;padding:2px 8px;border:1px solid var(--line);border-radius:999px;margin:0 5px 5px 0;color:var(--muted,#666);">${esc(label)}</span>`;
+}
+
+function bankDetailHtml(d, bank) {
+  const carDone = bankIsDone(d.day, 'c');
+  const taleDone = bankIsDone(d.day, 't');
+  const hang = d.lang === 'hinglish';
+  let html = `<div id="bankDetail-${d.day}" style="margin-top:10px;border-top:1px dashed var(--line);padding-top:10px;">`;
+
+  html += `<div style="margin-bottom:8px;">${bankTag(d.format)}${bankTag(d.series)}${bankTag(d.pillar)}${bankTag(d.tone)}${hang ? bankTag('Hinglish - Roman script') : bankTag('English')}</div>`;
+
+  html += `<div style="font-size:0.78rem;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;margin:6px 0 6px;">Carousel - ${esc(bankSlotTime(bank, 'carousel'))}${carDone ? ' - made' : ''}</div>`;
+  html += bankField('Visual hook', d.hooks && d.hooks.visual);
+  html += bankField('Verbal hook', d.hooks && d.hooks.verbal);
+  html += bankField('Text hook', d.hooks && d.hooks.text);
+  if ((d.slides || []).length) html += bankField('Slides', d.slides.join('\n'));
+  html += bankField('Caption opener', d.caption);
+  html += bankField('Keywords for the caption', d.seo);
+  html += `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px;">
+    <button type="button" class="btn btn-outline" onclick="bankCopy(${d.day},'slides')">Copy slides</button>
+    <button type="button" class="btn btn-outline" onclick="bankCopy(${d.day},'caption')">Copy caption</button>
+    <button type="button" class="btn btn-outline" onclick="bankToAgent(${d.day})">Use as this week's topic</button>
+  </div>`;
+
+  if (d.tale && d.tale.title) {
+    html += `<div style="font-size:0.78rem;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;margin:6px 0 6px;">PsychTale #${String(d.tale.n).padStart(2, '0')} - ${esc(bankSlotTime(bank, 'tale'))}${taleDone ? ' - made' : ''}</div>`;
+    html += `<div style="font-size:0.88rem;font-weight:600;margin-bottom:6px;">${esc(d.tale.title)}</div>`;
+    html += `<div style="margin-bottom:8px;">${bankTag(d.tale.theme)}${bankTag(d.tale.length)}</div>`;
+    html += bankField('Verbal hook', d.tale.hooks && d.tale.hooks.verbal);
+    html += bankField('Visual hook', d.tale.hooks && d.tale.hooks.visual);
+    if (d.tale.story) {
+      html += `<div class="muted" style="font-size:0.72rem;letter-spacing:0.04em;text-transform:uppercase;">Beat sheet</div>
+      <pre style="white-space:pre-wrap;font-size:0.8rem;line-height:1.5;background:var(--panel,#f7f7f5);border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;max-height:260px;">${esc(d.tale.story)}</pre>`;
+    }
+    html += bankField('Caption', d.tale.caption);
+    html += `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 4px;">
+      <button type="button" class="btn btn-outline" onclick="bankCopy(${d.day},'script')">Copy the beat sheet</button>
+      <button type="button" class="btn btn-outline" onclick="bankCopy(${d.day},'talecaption')">Copy its caption</button>
+    </div>`;
+  }
+  html += `</div>`;
+  return html;
+}
+
+function renderBank() {
+  const list = document.getElementById('bankList');
+  if (!list) return;
+  const head = document.getElementById('bankHead');
+  const startInput = document.getElementById('bankStart');
+
+  if (bankError) {
+    list.innerHTML = `<div class="warn-box">${esc(bankError)}</div>`;
+    if (head) head.textContent = '';
+    return;
+  }
+  if (!contentBankCache) {
+    list.innerHTML = `<p class="muted" style="margin:0;">Loading the bank...</p>`;
+    return;
+  }
+
+  const bank = contentBankCache;
+  const startIso = bankStartIso();
+  if (startInput && startInput.value !== startIso) startInput.value = startIso;
+
+  const today = todayISTDateStr();
+  const total = bank.days.length * 2;
+  let done = 0;
+  bank.days.forEach(d => {
+    if (bankIsDone(d.day, 'c')) done++;
+    if (d.tale && d.tale.title && bankIsDone(d.day, 't')) done++;
+  });
+
+  // The next thing that is not made, counted from today rather than from day 1, so a
+  // plan that started in the past does not keep pointing at last week.
+  let nextUp = null;
+  bank.days.forEach(d => {
+    if (nextUp) return;
+    const iso = bankIso(bankDate(d.day, startIso));
+    if (iso < today) return;
+    if (!bankIsDone(d.day, 'c') || (d.tale && d.tale.title && !bankIsDone(d.day, 't'))) nextUp = d;
+  });
+
+  if (head) {
+    const nextText = nextUp
+      ? `next: ${bankLabel(bankDate(nextUp.day, startIso))} - "${nextUp.topic}"`
+      : 'every piece is made.';
+    head.innerHTML = `<strong>${done} of ${total} made.</strong> ${esc(nextText)}`;
+  }
+
+  let html = '';
+  bank.days.forEach(d => {
+    const dt = bankDate(d.day, startIso);
+    const iso = bankIso(dt);
+    const isToday = iso === today;
+    const isPast = iso < today;
+    const sunday = dt.getDay() === 0;
+    const open = Number(bankOpenDay) === Number(d.day);
+    const carDone = bankIsDone(d.day, 'c');
+    const taleDone = bankIsDone(d.day, 't');
+    const allDone = carDone && (!d.tale || !d.tale.title || taleDone);
+
+    html += `<div id="bankRow-${d.day}" style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 8px;${isToday ? 'background:var(--accent-soft,#eef2ed);border-color:var(--accent,#7a8b6f);' : ''}${isPast && !allDone ? 'opacity:1;' : ''}">
+      <div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;">
+        <div style="font-size:0.9rem;">
+          <strong>${bankLabel(dt)}</strong>
+          <span class="muted" style="font-size:0.78rem;">- day ${d.day}${isToday ? ' - today' : ''}${sunday ? ' - nothing on Sunday, queued Saturday' : ''}</span>
+        </div>
+        <button type="button" class="btn btn-outline" style="padding:4px 10px;font-size:0.78rem;" onclick="bankOpen(${d.day})">${open ? 'Close' : 'Open'}</button>
+      </div>
+      <label style="display:flex;gap:8px;align-items:flex-start;margin-top:8px;font-size:0.86rem;">
+        <input type="checkbox" ${carDone ? 'checked' : ''} onchange="bankToggle(${d.day},'c')" style="margin-top:3px;" />
+        <span>${esc(bankSlotTime(bank, 'carousel'))} - ${esc(d.topic)}</span>
+      </label>
+      ${d.tale && d.tale.title ? `<label style="display:flex;gap:8px;align-items:flex-start;margin-top:6px;font-size:0.86rem;">
+        <input type="checkbox" ${taleDone ? 'checked' : ''} onchange="bankToggle(${d.day},'t')" style="margin-top:3px;" />
+        <span>${esc(bankSlotTime(bank, 'tale'))} - ${esc(d.tale.title)}</span>
+      </label>` : ''}
+      ${open ? bankDetailHtml(d, bank) : ''}
+    </div>`;
+  });
+  list.innerHTML = html;
+}
+
+function bankDay(day) {
+  return contentBankCache ? contentBankCache.days.find(d => Number(d.day) === Number(day)) : null;
+}
+
+function bankCopy(day, what) {
+  const d = bankDay(day);
+  if (!d) return;
+  if (what === 'slides') {
+    const body = (d.slides || []).join('\n');
+    if (!body) return toast('This one has no slide text.');
+    return copyText(`SLIDE PLAN - ${d.topic}\nFormat: ${d.format}\nHook: ${d.hooks.verbal}\n\n${body}\n\nCAPTION:\n${d.caption}\n\nKeywords: ${d.seo}`,
+      'Slides and caption copied.');
+  }
+  if (what === 'caption') {
+    const tags = '#psychtales ' + d.seo.split(',').slice(0, 4).map(k => '#' + k.trim().replace(/[^a-zA-Z0-9]+/g, '')).filter(Boolean).join(' ');
+    return copyText(`${d.caption}\n\n${tags}`, 'Caption copied - hashtags go in the caption, not in a comment.');
+  }
+  if (what === 'script') {
+    if (!d.tale || !d.tale.story) return toast('No beat sheet for this one.');
+    return copyText(`PsychTale #${String(d.tale.n).padStart(2, '0')}: ${d.tale.title}\n${d.tale.length} - ${d.tale.theme}\n\n${d.tale.story}`, 'Beat sheet copied.');
+  }
+  if (what === 'talecaption') {
+    if (!d.tale || !d.tale.caption) return toast('No caption for this one.');
+    return copyText(`${d.tale.caption}\n\n#psychtales`, 'Caption copied.');
+  }
+}
+
+// The agent takes a topic, not a plan. This hands it the day's own words so the two
+// cannot drift apart.
+function bankToAgent(day) {
+  const d = bankDay(day);
+  if (!d) return;
+  const input = document.getElementById('contentTopic');
+  if (!input) return;
+  input.value = d.topic;
+  input.focus();
+  if (input.scrollIntoView) input.scrollIntoView({ block: 'center' });
+  toast('Topic filled in: "' + d.topic + '". Press Send when you want the agent to build it.');
+}
+
+async function loadContentBank() {
+  if (contentBankCache) return contentBankCache;
+  try {
+    const res = await fetch('./content/bank.json', { cache: 'no-cache' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (!data || !Array.isArray(data.days) || !data.days.length) throw new Error('no days in the file');
+    contentBankCache = data;
+    bankError = '';
+  } catch (err) {
+    contentBankCache = null;
+    bankError = 'The bank file did not load (' + (err.message || err) + '). Open the app once while online - after that it is cached and works offline.';
+  }
+  renderBank();
+  return contentBankCache;
 }
 
 /* ============================================================

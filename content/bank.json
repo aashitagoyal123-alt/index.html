@@ -1,0 +1,1242 @@
+{
+ "version": 1,
+ "title": "PsychTales 30-Day Content Bank",
+ "source": "PsychTales_30_Day_Content_Bank_Scripts_and_Hooks.pdf",
+ "start": "2026-12-13",
+ "slots": {
+  "carousel": "12:45 pm",
+  "tale": "7:00 pm"
+ },
+ "days": [
+  {
+   "day": 1,
+   "topic": "Overthinking vs Problem-Solving",
+   "series": "Sounds Similar, Feels Different",
+   "format": "This or That carousel",
+   "tone": "Casual",
+   "pillar": "Educational",
+   "triggers": "Relevance + Value",
+   "three_e": "Information + Emotion",
+   "hooks": {
+    "visual": "Split cover: left half a tangled ball of yarn (sage green), right half the same yarn neatly \nwound into a ball. Cream background, bold black serif headline.",
+    "verbal": "You're not solving it. You're just replaying it.",
+    "text": "Small cover sub-line: \"For the ones who think about one conversation for 3 days.\""
+   },
+   "slides": [
+    "Slide 1: COVER: You're not solving it. You're just replaying it. | Overthinking vs Problem-Solving",
+    "Slide 2: Both happen in your head. Both feel 'productive'. But only one moves you forward.",
+    "Slide 3: PROBLEM-SOLVING asks: \"What can I do next?\" OVERTHINKING asks: \"Why did this happen? What if it",
+    "Slide 4: Problem-solving has an END point (a decision, a step, a plan). Overthinking LOOPS - same thought, new",
+    "Slide 5: Problem-solving leaves you a little lighter. Overthinking leaves you tired, but with nothing new.",
+    "Slide 6: Try the 2-question check: 1) Is this in my control? 2) Is there ONE small step I can take today? If no to both",
+    "Slide 7: CTA: Save this for the next 2 AM replay. Send it to the friend who says \"I'm just thinking about it.\" -"
+   ],
+   "caption": "If you've rehearsed a 5-minute conversation for 3 days, this one's for you. Thinking isn't the \nproblem - looping is. Which one do you do more? Tell me below.",
+   "seo": "overthinking, how to stop overthinking, anxiety tips, mental health India, \ncounselling psychologist",
+   "tale": {
+    "n": 1,
+    "title": "The Browser With 47 Tabs Open",
+    "theme": "Overthinking |",
+    "length": "55-60 sec",
+    "tone": "Casual",
+    "hooks": {
+     "visual": "A cartoon head with a laptop browser for a brain - tabs keep popping open faster and \nfaster with a 'pop' sound until the screen is crammed. Fan noise rises.",
+     "verbal": "Your brain right now has 47 tabs open. And one of them is playing music - but you \ncan't find which.",
+     "text": "On-screen text: \"PsychTale #01 - Why you're tired after doing 'nothing'\" \n# Visual / Animation"
+    },
+    "story": "Voiceover \n0 HOOK - see Visual Hook above Your brain right now has 47 tabs open. And one of them is \nplaying music - but you can't find which. \n1 Tabs labelled: 'that thing I said in 2019', 'reply \nto Riya??', 'am I behind in life', 'what's for \ndinner'. \nEvery unfinished worry is an open tab. The text you didn't reply to. \nThe thing you said in a meeting. The future you're not sure about. \n2 Laptop fan spinning wildly, battery draining \nfrom 80% to 12%. \nEven if you're not looking at them, open tabs use energy. That's \nwhy you can feel exhausted after a day of 'doing nothing'. \n3 A hand hovers over the 'X' buttons, hesitating. You don't close them because closing feels risky. What if you \nforget? What if it matters? \n4 Character writes each tab title on a sticky note, \nthen closes the tab. Notes go into a box \nlabelled 'Tomorrow, 6 PM'. \nHere's a small trick: write each worry down. Give it a time to be \nlooked at - tomorrow, 6 PM. Your brain relaxes when it knows the \nthought is saved somewhere. \n5 Screen clears to 3 tabs. Fan slows. Character \nexhales. \nYou can't close every tab. But you can stop running all of them at \nonce. \nEND End card: PsychTales logo + handle Follow for more PsychTales. Send this to someone with 47 tabs \nopen. \nCaption: Mental tabs drain mental battery. Try the 'write it, park it' trick tonight. How many tabs do you have open \nright now?",
+    "caption": "Mental tabs drain mental battery. Try the 'write it, park it' trick tonight. How many tabs do you have open \nright now?"
+   },
+   "lang": "english"
+  },
+  {
+   "day": 2,
+   "topic": "Rest vs Avoidance",
+   "series": "Sounds Similar, Feels Different",
+   "format": "This or That carousel",
+   "tone": "Concerned",
+   "pillar": "Educational",
+   "triggers": "Curiosity + Relevance",
+   "three_e": "Information + Emotion",
+   "hooks": {
+    "visual": "Cover shows the same couch twice: left - a person curled with tea and a book (soft \nwarm light); right - same person on the couch scrolling, a glowing to-do list floating \nabove their head.",
+    "verbal": "You took the whole day off. So why do you feel worse?",
+    "text": "Sub-line: \"Not all breaks are rest.\""
+   },
+   "slides": [
+    "Slide 1: COVER: You took the whole day off. So why do you feel worse? | Rest vs Avoidance",
+    "Slide 2: Rest and avoidance can look identical from the outside: same couch, same phone, same blanket. The",
+    "Slide 3: REST: You chose it. Your body softens. You return with a little more energy.",
+    "Slide 4: AVOIDANCE: It chose you. The task sits at the back of your mind the whole time. You return more anxious",
+    "Slide 5: Avoidance isn't laziness. It's usually your brain protecting you from a feeling - fear of failing, of judgement,",
+    "Slide 6: Gentle fix: name the task, name the feeling (\"I'm avoiding this email because I'm scared of their reply\"),",
+    "Slide 7: CTA: Save this for your next 'lazy' Sunday that isn't really lazy. Which one was your last break - rest or"
+   ],
+   "caption": "Avoidance wears rest's clothes. If your 'break' left you more drained, it might not have been a break \nat all. Be kind to yourself - avoidance is protection, not a character flaw.",
+   "seo": "procrastination, avoidance, burnout, rest, self-care, psychology facts",
+   "tale": {
+    "n": 2,
+    "title": "The Phone on 1% Battery",
+    "theme": "Burnout |",
+    "length": "55-60 sec",
+    "tone": "Concerned",
+    "hooks": {
+     "visual": "Close-up of a phone at 1%, screen dimming, while a hand keeps opening heavy apps - \n'Work', 'Family', 'Fix everyone's problems'.",
+     "verbal": "You'd never run your phone on 1% all day. So why are you running yourself like that?",
+     "text": "On-screen text: \"PsychTale #02 - For the ones who are 'always tired'\" \n# Visual / Animation"
+    },
+    "story": "Voiceover \n0 HOOK - see Visual Hook above You'd never run your phone on 1% all day. So why are you \nrunning yourself like that? \n1 Phone in Low Power Mode - apps lagging, \nscreen dim. \nWhen your phone hits low battery, it slows down. Turns off \nbackground apps. Dims the screen. It protects itself. \n2 A person-shaped battery icon at 3%, still \nanswering calls and carrying bags. \nBut when we hit low battery, we do the opposite. We push harder. \nSay yes to more. Skip meals. Scroll at 2 AM. \n3 Battery character snaps at a friend, then looks \nguilty. \nThat irritation, that brain fog, that 'I can't be bothered' feeling - \nthat isn't laziness. It's your low power mode. \n4 Charger plugs in: icons for 'sleep', 'food', 'a real \nno', 'sunlight', 'talking to someone'. \nRecharging isn't one long nap. It's small things, often: sleep, food, \ndaylight, a 'no', and someone safe to talk to. \n5 Battery slowly fills to 40%, character smiles \nsoftly. \nYou're not broken. You're just running low. And you're allowed to \ncharge. \nEND End card: PsychTales logo + handle Save this for your next 1% day. Follow @psychtaleswithaashita \nfor more PsychTales. \nCaption: Low battery isn't a character flaw. What's one thing that actually recharges you?",
+    "caption": "Low battery isn't a character flaw. What's one thing that actually recharges you?"
+   },
+   "lang": "english"
+  },
+  {
+   "day": 3,
+   "topic": "Anxiety vs Intuition",
+   "series": "Sounds Similar, Feels Different",
+   "format": "This or That carousel",
+   "tone": "Serious",
+   "pillar": "Authority",
+   "triggers": "Curiosity + Novelty",
+   "three_e": "Information",
+   "hooks": {
+    "visual": "Cover: a compass with a shaky, spinning needle on the left; a steady compass needle \non the right. Soft beige background, 'Anxiety vs Intuition' in large type.",
+    "verbal": "That 'bad feeling' might not be a warning.",
+    "text": "Sub-line: \"How to tell your gut from your fear.\""
+   },
+   "slides": [
+    "Slide 1: COVER: That 'bad feeling' might not be a warning. | Anxiety vs Intuition",
+    "Slide 2: Both show up as a feeling in your body. Both say \"something's off.\" But they speak very differently.",
+    "Slide 3: ANXIETY is loud, urgent and repetitive. \"What if... what if... what if...\" It jumps to the worst case.",
+    "Slide 4: INTUITION is quiet, calm and clear. It doesn't panic - it just knows. It usually says it once.",
+    "Slide 5: Anxiety is often about the FUTURE (imagined). Intuition is often about the PRESENT (something you've",
+    "Slide 6: Ask: \"Is this feeling based on something I can actually see right now, or something I'm imagining could",
+    "Slide 7: CTA: Save this before your next big decision. Send it to the friend who always says \"I just have a bad"
+   ],
+   "caption": "Your gut deserves to be heard - but so does the difference between a gut feeling and a fear spiral. \nNeither is 'wrong'. Both are information.",
+   "seo": "anxiety, intuition, gut feeling, anxiety vs intuition, mental health tips",
+   "tale": {
+    "n": 3,
+    "title": "The Smoke Alarm That Goes Off for Toast",
+    "theme": "Anxiety |",
+    "length": "55-60 sec",
+    "tone": "Casual",
+    "hooks": {
+     "visual": "A kitchen. Someone makes toast; the smoke alarm screams red and flashes like there's \na huge fire. Character jumps.",
+     "verbal": "Your anxiety is a smoke alarm. And right now, it's going off for toast.",
+     "text": "On-screen text: \"PsychTale #03 - Why anxiety feels so real\" \n# Visual / Animation"
+    },
+    "story": "Voiceover \n0 HOOK - see Visual Hook above Your anxiety is a smoke alarm. And right now, it's going off for \ntoast. \n1 Smoke alarm close-up with a little face, very \nserious. \nA smoke alarm has one job: keep you safe. It doesn't check if it's a \nreal fire or burnt toast. It just screams. \n2 Brain illustration with a small glowing alarm \ninside. \nYour brain has an alarm too. When it senses danger, your heart \nraces, breath gets fast, your stomach tightens. \n3 Alarm screams at: an unread message, a \npresentation, a friend's 'we need to talk'. \nBut sometimes it reacts to things that aren't dangerous at all - a \ntext, a meeting, a 'we need to talk'. \n4 Character fans the alarm calmly instead of \npanicking, opens a window. \nThe goal isn't to rip the alarm out. It's to calmly check: Is this a fire, \nor is it toast? Breathe. Look around. Notice what's actually here. \n5 Alarm quiets, gives a tiny embarrassed beep. Your alarm means well. It's just a little too sensitive. And sensitive \nalarms can be retrained. \nEND End card: PsychTales logo + handle Follow for more PsychTales. Send this to your friend whose alarm \ngoes off for toast. \nCaption: Anxiety is a protective system that sometimes overreacts. Understanding it is the first step to calming it. \nFire or toast - what set yours off this week?",
+    "caption": "Anxiety is a protective system that sometimes overreacts. Understanding it is the first step to calming it. \nFire or toast - what set yours off this week?"
+   },
+   "lang": "english"
+  },
+  {
+   "day": 4,
+   "topic": "7 Signs You're Emotionally Exhausted, Not Lazy",
+   "series": "Notes from the Trainee Chair",
+   "format": "List carousel",
+   "tone": "Concerned",
+   "pillar": "Educational",
+   "triggers": "Relevance + Emotion",
+   "three_e": "Emotion + Information",
+   "hooks": {
+    "visual": "Cover: a phone battery icon at 3%, drawn as a tired face. Large headline beneath. \nMuted sage + cream.",
+    "verbal": "You're not lazy. You're running on 3%.",
+    "text": "Sub-line: \"7 signs your tiredness isn't about sleep.\""
+   },
+   "slides": [
+    "Slide 1: COVER: You're not lazy. You're running on 3%. | 7 signs of emotional exhaustion",
+    "Slide 2: 1. Small tasks feel huge (replying to one text feels like a mountain). 2. You sleep 8 hours and still wake up",
+    "Slide 3: 3. You feel numb or 'flat' instead of sad. 4. You get irritated by things that never used to bother you.",
+    "Slide 4: 5. You cancel plans you actually wanted to go to. 6. You cry at random things - or can't cry at all.",
+    "Slide 5: 7. Rest doesn't refill you anymore. You need recovery, not just a nap.",
+    "Slide 6: What helps: lower the bar for a few days, say one 'no', eat something warm, get daylight, and talk to",
+    "Slide 7: CTA: Save this for the days you call yourself lazy. Send it to someone running on 3%. Free supervised"
+   ],
+   "caption": "Calling yourself lazy won't recharge you. Understanding why you're drained might. How many of \nthese 7 did you nod at?",
+   "seo": "emotional exhaustion, burnout signs, mental fatigue, not lazy, burnout India",
+   "tale": {
+    "n": 4,
+    "title": "The Pressure Cooker",
+    "theme": "Suppressed Emotions |",
+    "length": "60 sec",
+    "tone": "Concerned",
+    "hooks": {
+     "visual": "An Indian kitchen. A pressure cooker on the stove, shaking. Labels on it: 'I'm fine', 'Not \na big deal', 'Adjust kar lo'. Whistle about to blow.",
+     "verbal": "type: Shock-based Pillar: Educational Triggers: Relevance + Emotion 3E: \nEmotion + Information",
+     "text": "On-screen text: \"PsychTale #04 - Why you 'suddenly' explode\" \n# Visual / Animation"
+    },
+    "story": "Voiceover \n0 HOOK - see Visual Hook above You're not overreacting. You're a pressure cooker that never got \nto whistle. \n1 Lid tightly shut, steam building inside, small \ncartoon feelings (hurt, anger, sadness) \nbouncing inside. \nEvery time you say \"it's fine\" when it isn't, a little more steam \nbuilds inside. \n2 The cooker shakes more with each 'Adjust kar \nlo' label added. \nWe're taught to adjust. Stay quiet. Not make a scene. So the \npressure keeps rising. \n3 WHOOSH - the lid pops off at a tiny trigger: \nsomeone asks 'Why is the bottle empty?' \nThen one tiny thing - an empty water bottle - and everything \nbursts out. And everyone says, 'Why are you so angry over \nnothing?' \n4 Rewind - the cooker releases small whistles \nregularly, calm and controlled. \nBut it was never about the bottle. A cooker needs its whistle. You \nneed small, regular ways to release: saying \"that hurt me\", \njournaling, crying, talking. \n5 Cooker on low flame, steady, a soft whistle like \na sigh. \nLet the steam out a little at a time - so you never have to explode. \nEND End card: PsychTales logo + handle Save this. Send it to someone who's been 'fine' for too long. \nCaption: Small releases prevent big explosions. What's your 'whistle' - the way you let feelings out?",
+    "caption": "Small releases prevent big explosions. What's your 'whistle' - the way you let feelings out?"
+   },
+   "lang": "english"
+  },
+  {
+   "day": 5,
+   "topic": "Sadness vs Depression",
+   "series": "Sounds Similar, Feels Different",
+   "format": "This or That carousel",
+   "tone": "Serious",
+   "pillar": "Authority",
+   "triggers": "Value + Relevance",
+   "three_e": "Information",
+   "hooks": {
+    "visual": "Cover: a single raincloud over a figure (left) vs a grey filter over an entire landscape \n(right). Calm, respectful palette - no dramatic imagery.",
+    "verbal": "Feeling sad doesn't mean you're depressed. And 'just sad' isn't always just sad.",
+    "text": "Sub-line: \"A gentle guide - not a diagnosis.\""
+   },
+   "slides": [
+    "Slide 1: COVER: Sad, or something more? | Sadness vs Depression (a gentle guide, not a diagnosis)",
+    "Slide 2: SADNESS is a normal human emotion. It usually has a reason (a loss, a fight, a disappointment) and it",
+    "Slide 3: With sadness, you can still laugh with a friend, enjoy food, feel hopeful sometimes. The sadness moves.",
+    "Slide 4: DEPRESSION is more than an emotion. It can feel like heaviness most of the day, nearly every day, for two",
+    "Slide 5: It may come with: loss of interest in things you loved, changes in sleep or appetite, low energy, feeling",
+    "Slide 6: Only a qualified professional can assess depression. If this sounds like you, you deserve support - not",
+    "Slide 7: CTA: Save this to understand yourself or someone you love. Send it to the friend who's been 'fine' for too"
+   ],
+   "caption": "Sadness is part of being human. Depression is something you don't have to carry alone. This post is \neducational - please reach out to a professional if this resonates. Tele-MANAS: 14416.",
+   "seo": "sadness vs depression, signs of depression, mental health awareness India, Tele-\nMANAS",
+   "tale": {
+    "n": 5,
+    "title": "You Are the Sky, Not the Weather",
+    "theme": "Emotions & Low Mood |",
+    "length": "55-60 sec",
+    "tone": "Serious (calm)",
+    "hooks": {
+     "visual": "A dark storm cloud fills the whole screen. Slowly the camera pulls back to reveal the \nvast blue sky around it.",
+     "verbal": "What if you're not the storm? What if you're the sky the storm is passing through?",
+     "text": "On-screen text: \"PsychTale #05 - For heavy days\" \n# Visual / Animation"
+    },
+    "story": "Voiceover \n0 HOOK - see Visual Hook above What if you're not the storm? What if you're the sky the storm is \npassing through? \n1 Rain pouring, a small figure under it saying 'I \nam sad'. \nOn heavy days, we say \"I am sad. I am anxious. I am angry.\" As if \nthe feeling is who we are. \n2 Camera pulls out - the cloud is small compared \nto the sky. \nBut think about the sky. Storms come. Clouds pass. Thunder rolls. \nAnd the sky is still there - big, steady, untouched underneath. \n3 Figure's speech bubble changes to 'I am \nnoticing sadness'. \nTry this small shift: instead of \"I am sad\", say \"I'm noticing sadness \nright now.\" It creates a little space between you and the feeling. \n4 Clouds drift across a sunrise-to-night \ntimelapse. \nFeelings are weather. They need to be felt, not fought. And they \nalways, always move. \n5 Final frame: clear sky with a gentle rainbow \nedge. \nSome days are cloudy. You're still the sky. \nEND End card: PsychTales logo + handle Save this for a heavy day. If the clouds have stayed for weeks, \nplease talk to a professional - you deserve support. \nCaption: This idea comes from acceptance-based therapy: you are the space where feelings happen, not the feelings \nthemselves. Crisis in India: Tele-MANAS 14416.",
+    "caption": "This idea comes from acceptance-based therapy: you are the space where feelings happen, not the feelings \nthemselves. Crisis in India: Tele-MANAS 14416."
+   },
+   "lang": "english"
+  },
+  {
+   "day": 6,
+   "topic": "Gussa aane par rona kyun aata hai?",
+   "series": "Ask Aashita (Hinglish)",
+   "format": "Problem vs Solution carousel (QnA)",
+   "tone": "Casual",
+   "pillar": "Educational",
+   "triggers": "Relevance +",
+   "three_e": "Emotion + Information",
+   "hooks": {
+    "visual": "Cover: a kettle boiling over - steam turns into teardrops. Hinglish headline in bold \nDevanagari-style Roman script.",
+    "verbal": "Gussa aata hai... aur phir aansu nikal aate hain?",
+    "text": "Sub-line: \"Tum weak nahi ho. Yeh science hai.\""
+   },
+   "slides": [
+    "Slide 1: COVER: Gussa aata hai... aur phir aansu nikal aate hain? | Angry tears ka sach",
+    "Slide 2: Argument ke beech mein rona aa jaata hai - aur phir log kehte hain \"itni si baat pe ro rahi/raha hai?\"",
+    "Slide 3: Jab hum bahut zyada gusse mein hote hain, body full alert mode mein chali jaati hai. Itna emotion ek",
+    "Slide 4: Aksar gusse ke neeche koi aur feeling chhupi hoti hai: hurt, helplessness, ya 'koi meri baat sun nahi raha'.",
+    "Slide 5: Toh angry tears ka matlab weakness nahi hai. Matlab hai ki tum kuch bahut deeply feel kar rahe ho.",
+    "Slide 6: Next time: 1) Pause lo - \"Mujhe 2 minute chahiye.\" 2) Paani piyo, deep breath lo. 3) Baad mein khud se",
+    "Slide 7: CTA: Save karo. Us dost ko bhejo jo gusse mein ro deti/deta hai. Free supervised session (English/Hindi,"
+   ],
+   "caption": "Gusse mein aansu = weakness? Bilkul nahi. Tumhari feelings bahut deep hain, bas. Comment karo: \ntumhare saath bhi hota hai?",
+   "seo": "angry crying, gussa, mental health Hindi, psychology in Hindi, emotional regulation",
+   "tale": {
+    "n": 6,
+    "title": "Kal Se Pakka (Hinglish)",
+    "theme": "Procrastination |",
+    "length": "55-60 sec",
+    "tone": "Casual",
+    "hooks": {
+     "visual": "A calendar where every page says 'Kal se pakka' - pages flip faster and faster. A to-do \nlist grows taller than the character.",
+     "verbal": "\"Kal se pakka.\" Yeh line tumne kitni baar boli hai?",
+     "text": "On-screen text: \"PsychTale #06 - Procrastination laziness nahi hai\" \n# Visual / Animation"
+    },
+    "story": "Voiceover \n0 HOOK - see Visual Hook above \"Kal se pakka.\" Yeh line tumne kitni baar boli hai? \n1 Character opens laptop, sees task \n'Assignment', immediately opens YouTube \ninstead. \nKaam saamne hai... aur achanak phone check karna bahut zaroori \nlagne lagta hai. \n2 A small monster labelled 'Darr' (fear) hides \nbehind the task. \nAsli baat yeh hai: hum kaam se nahi bhaagte. Hum us feeling se \nbhaagte hain jo kaam ke saath aati hai - fail hone ka darr, judge \nhone ka darr. \n3 The to-do list towers over character, guilt \nclouds forming. \nAur jitna taalte hain, utna guilt badhta hai. Aur guilt se kaam aur \nbhaari lagne lagta hai. \n4 A timer appears: '5 MIN'. Character does just \none line of the task. \nTrick: sirf 5 minute ke liye shuru karo. Bas 5. Perfect nahi - bas \nshuru. \n5 Character keeps going after the timer rings, \nsmiling slightly. \nAksar shuru karna hi sabse mushkil hota hai. Baaki dimaag khud \nsambhal leta hai. \nEND End card: PsychTales logo + handle Save karo aur us dost ko bhejo jo 'kal se pakka' bolta hai. \nCaption: Procrastination ek feeling ko avoid karna hai, kaam ko nahi. Aaj kaunsa 5-minute task shuru karoge?",
+    "caption": "Procrastination ek feeling ko avoid karna hai, kaam ko nahi. Aaj kaunsa 5-minute task shuru karoge?"
+   },
+   "lang": "hinglish"
+  },
+  {
+   "day": 7,
+   "topic": "5 Things to Tell Yourself at 3 AM",
+   "series": "Notes from the Trainee Chair",
+   "format": "List carousel (save-for-later)",
+   "tone": "Concerned",
+   "pillar": "Lead gen (NIGHT)",
+   "triggers": "Value +",
+   "three_e": "Emotion",
+   "hooks": {
+    "visual": "Cover: dark navy background, a glowing phone clock reading 3:07 AM, a crescent \nmoon. Soft white text.",
+    "verbal": "Read this when your brain won't stop at 3 AM.",
+    "text": "Sub-line: \"Save it now. You'll need it later.\""
+   },
+   "slides": [
+    "Slide 1: COVER: Read this when your brain won't stop at 3 AM.",
+    "Slide 2: 1. \"A tired brain is a terrible judge.\" Night-time thoughts feel truer than they are. Your perspective returns",
+    "Slide 3: 2. \"I don't have to solve this tonight.\" Write it down. It will still be there tomorrow - and you'll be better at",
+    "Slide 4: 3. \"This feeling is loud, not permanent.\" Feelings rise and fall like waves. This one will pass too.",
+    "Slide 5: 4. \"My body needs calm, not answers.\" Breathe in for 4, out for 6. Longer exhales tell your body it's safe.",
+    "Slide 6: 5. \"I'm allowed to rest even if things are unfinished.\" Rest is not a reward for solving everything.",
+    "Slide 7: CTA: Save this for the next sleepless night. Send it to your fellow 3 AM overthinker."
+   ],
+   "caption": "Everything feels bigger at 3 AM. Not because it is - because you're exhausted. Which line do you \nneed most tonight?",
+   "seo": "3am thoughts, can't sleep anxiety, overthinking at night, sleep anxiety, self talk",
+   "tale": {
+    "n": 7,
+    "title": "The Night Shift Brain",
+    "theme": "3 AM Thoughts |",
+    "length": "55-60 sec",
+    "tone": "Casual",
+    "hooks": {
+     "visual": "A dark bedroom. Inside a cartoon head, a sleepy security guard (labelled 'Logic') dozes \noff while a dramatic narrator (labelled 'Worry') grabs the microphone.",
+     "verbal": "At 3 AM, the wrong part of your brain is on duty.",
+     "text": "On-screen text: \"PsychTale #07 - Why everything feels worse at night\" \n# Visual / Animation"
+    },
+    "story": "Voiceover \n0 HOOK - see Visual Hook above At 3 AM, the wrong part of your brain is on duty. \n1 Day scene: Logic guard alert, managing worries \nin a neat line. \nDuring the day, the thinking part of your brain is awake - it keeps \nworries in perspective. \n2 Night: Logic yawns and falls asleep. Worry \ngrabs the mic. \nBut at night, when you're exhausted, that part gets tired too. And \nthe worry voice takes over the night shift. \n3 Worry projects dramatic movies on the ceiling: \n'Everyone hates you', 'Your future is ruined'. \nSuddenly a small mistake feels like a disaster. A late reply feels like \nrejection. Everything feels permanent. \n4 Character writes on a notepad: 'Check this in \nthe morning'. Breathing animation: in 4, out 6. \nSo don't trust the night shift. Write the thought down. Tell \nyourself: \"I'll check this in the morning.\" Breathe slowly - out \nlonger than in. \n5 Morning: Logic wakes up, reads the note, \nshrugs - 'Not that bad.' \nMost 3 AM problems look smaller in daylight. Let morning-you \ndecide. \nEND End card: PsychTales logo + handle Save this for your next sleepless night. Follow for more \nPsychTales. \nCaption: A tired brain is a terrible judge. Let your morning brain have the final say. What thought keeps you up at \nnight?",
+    "caption": "A tired brain is a terrible judge. Let your morning brain have the final say. What thought keeps you up at \nnight?"
+   },
+   "lang": "english"
+  },
+  {
+   "day": 8,
+   "topic": "Boundary vs Control",
+   "series": "Sounds Similar, Feels Different",
+   "format": "This or That carousel",
+   "tone": "Serious",
+   "pillar": "Authority",
+   "triggers": "Novelty + Relevance",
+   "three_e": "Information",
+   "hooks": {
+    "visual": "Cover: a garden fence WITH an open gate (left) vs a hand holding puppet strings \n(right). Your highest-performing topic - make it your strongest design.",
+    "verbal": "\"Don't talk to me like that\" and \"Don't talk to them\" are NOT the same thing.",
+    "text": "Sub-line: \"A boundary and control can sound similar. They're not.\""
+   },
+   "slides": [
+    "Slide 1: COVER: A boundary and an attempt to control can sound similar. Here's the difference.",
+    "Slide 2: A BOUNDARY is about what I will do. CONTROL is about what you must do.",
+    "Slide 3: Boundary: \"If you shout, I'll leave the conversation and we can talk later.\" Control: \"You're not allowed to",
+    "Slide 4: Boundary: \"I'm not comfortable sharing my phone.\" Control: \"Give me your phone, I want to check it.\"",
+    "Slide 5: Boundary: \"I need a weekend to myself this month.\" Control: \"You can't go out with your friends without",
+    "Slide 6: Quick test: Does it protect MY wellbeing, or limit YOUR freedom? Boundaries protect. Control restricts.",
+    "Slide 7: CTA: Save this before your next difficult conversation. Send it to someone who needs this clarity."
+   ],
+   "caption": "Boundaries are about protecting yourself, not managing someone else. This was one of my most-\nviewed posts, so here's the full breakdown. Which example hit home?",
+   "seo": "boundaries, healthy boundaries, controlling relationship, boundary vs control, \nrelationships psychology",
+   "tale": {
+    "n": 8,
+    "title": "The Fence With a Gate",
+    "theme": "Boundaries |",
+    "length": "55-60 sec",
+    "tone": "Serious",
+    "hooks": {
+     "visual": "Three houses side by side: one with no fence (people trampling flowers), one with a \nhuge spiked wall (lonely), one with a small fence and an open gate (garden blooming).",
+     "verbal": "A boundary isn't a wall. It's a fence with a gate.",
+     "text": "On-screen text: \"PsychTale #08 - Boundaries, explained in one picture\" \n# Visual / Animation"
+    },
+    "story": "Voiceover \n0 HOOK - see Visual Hook above A boundary isn't a wall. It's a fence with a gate. \n1 House 1: no fence, people walking in, stepping \non flowers, taking things. \nWith no boundaries, anyone walks in anytime. Your time, your \nenergy, your peace - all trampled. \n2 House 2: giant wall, owner alone inside, garden \ndry. \nSome people go the other way - build a wall. Nobody gets hurt... \nbut nobody gets close either. \n3 House 3: small fence, owner opens the gate \nwarmly for a friend, closes it gently for a \nstranger with muddy boots. \nA healthy boundary is a fence with a gate. You decide who comes \nin, when, and how. It says: \"You're welcome here - and please \nrespect the garden.\" \n4 Owner hangs a sign: 'Please call before \nvisiting'. \nBoundaries sound like: \"I can talk tomorrow, not tonight.\" \"Please \ndon't comment on my weight.\" \"I need some time alone.\" \n5 Garden in full bloom. Your garden grows best when it's protected - not when it's open to \neveryone, or closed to all. \nEND End card: PsychTales logo + handle Save this. Send it to someone who's learning to set boundaries. \nCaption: Boundaries protect connection - they don't end it. Are you more 'no fence' or 'big wall'?",
+    "caption": "Boundaries protect connection - they don't end it. Are you more 'no fence' or 'big wall'?"
+   },
+   "lang": "english"
+  },
+  {
+   "day": 9,
+   "topic": "Apologizing vs Over-apologizing",
+   "series": "Sounds Similar, Feels Different",
+   "format": "Problem vs Solution carousel (swap list)",
+   "tone": "Casual",
+   "pillar": "Educational",
+   "triggers": "Value +",
+   "three_e": "Information + Entertainment",
+   "hooks": {
+    "visual": "Cover: a chat screen filled top-to-bottom with 'sorry sorry sorry sorry' bubbles. One \nbubble highlighted in green: 'Thank you for waiting.'",
+    "verbal": "You said sorry 11 times today. For what?",
+    "text": "Sub-line: \"Swap these 'sorry's for something better.\""
+   },
+   "slides": [
+    "Slide 1: COVER: You said sorry 11 times today. For what?",
+    "Slide 2: A real apology takes responsibility for harm. Over-apologizing takes responsibility for... existing.",
+    "Slide 3: Instead of \"Sorry for being late\" -> \"Thank you for waiting.\"",
+    "Slide 4: Instead of \"Sorry for rambling\" -> \"Thanks for listening.\" Instead of \"Sorry to bother you\" -> \"Do you have",
+    "Slide 5: Instead of \"Sorry, I'm so emotional\" -> \"I'm feeling a lot right now.\"",
+    "Slide 6: Over-apologizing often comes from growing up feeling you had to keep everyone happy. Noticing it is the",
+    "Slide 7: CTA: Save this. Try one swap today. Send it to the friend who apologizes to furniture."
+   ],
+   "caption": "Your 'sorry' should mean something. Save it for when it matters - and replace the rest with \ngratitude. Which swap will you try first?",
+   "seo": "over apologizing, people pleasing, self confidence, communication tips, psychology",
+   "tale": {
+    "n": 9,
+    "title": "The Umbrella You Hold for Everyone",
+    "theme": "People-Pleasing |",
+    "length": "55-60 sec",
+    "tone": "Concerned",
+    "hooks": {
+     "visual": "Heavy rain. A character holds a big umbrella over five other people - while standing \ncompletely soaked themselves.",
+     "verbal": "You keep everyone dry. And wonder why you're always cold.",
+     "text": "On-screen text: \"PsychTale #09 - For people-pleasers\" \n# Visual / Animation"
+    },
+    "story": "Voiceover \n0 HOOK - see Visual Hook above You keep everyone dry. And wonder why you're always cold. \n1 Character stretching the umbrella further to \ncover more people; arm shaking. \nPeople-pleasers hold the umbrella for everyone. Can you help? Of \ncourse. Can you adjust? Sure. Can you stay late? No problem. \n2 Water dripping off the character; nobody And slowly, you get soaked. Tired, resentful, invisible. Because no \nnotices. one notices the person holding the umbrella. \n3 Flashback: small child making a parent smile to \navoid conflict. \nOften this started early - keeping others happy felt like the safest \nway to be loved. \n4 Character tilts umbrella to cover themselves \ntoo; hands a second umbrella to one person. \nHere's the thing: you can share the umbrella. You can also let \npeople hold their own. Saying \"I can't today\" isn't selfish - it's fair. \n5 Rain stops, everyone has umbrellas, character \ndry and smiling. \nThe people who truly love you want you dry, too. \nEND End card: PsychTales logo + handle Follow for more PsychTales. Tag the person holding everyone's \numbrella. \nCaption: You're allowed to stand under your own umbrella. What's one 'yes' you wish had been a 'no'?",
+    "caption": "You're allowed to stand under your own umbrella. What's one 'yes' you wish had been a 'no'?"
+   },
+   "lang": "english"
+  },
+  {
+   "day": 10,
+   "topic": "Caring vs Rescuing",
+   "series": "Sounds Similar, Feels Different",
+   "format": "This or That carousel",
+   "tone": "Concerned",
+   "pillar": "Educational",
+   "triggers": "Relevance + Emotion",
+   "three_e": "Emotion + Information",
+   "hooks": {
+    "visual": "Cover: two hands - one offering a hand to help someone climb up (left), one carrying \nthe other person on their back while sinking (right).",
+    "verbal": "Helping everyone is exhausting you - because it's not helping. It's rescuing.",
+    "text": "Sub-line: \"For the friend everyone calls in a crisis.\""
+   },
+   "slides": [
+    "Slide 1: COVER: You're not helping. You're rescuing. | Caring vs Rescuing",
+    "Slide 2: CARING says: \"I'm here with you.\" RESCUING says: \"I'll fix this for you.\"",
+    "Slide 3: Caring trusts the other person to handle their life. Rescuing quietly assumes they can't.",
+    "Slide 4: Caring has limits. Rescuing has no off-switch - even at your own cost (sleep, money, peace).",
+    "Slide 5: Rescuers often feel resentful later: \"I do so much, and nobody does this for me.\" That's a sign the help",
+    "Slide 6: Try: \"What do you need from me right now - advice, or just someone to listen?\" Let them choose. That's",
+    "Slide 7: CTA: Save this if you're always the 'strong friend'. Who needs to hear this?"
+   ],
+   "caption": "Love doesn't mean carrying people. Sometimes it means walking next to them. Are you a carer or a \nrescuer?",
+   "seo": "rescuer, people pleaser, strong friend, codependency, emotional boundaries",
+   "tale": {
+    "n": 10,
+    "title": "The Lifeguard Who Can't Swim",
+    "theme": "Rescuing / Helper Burnout |",
+    "length": "55-60 sec",
+    "tone": "Concerned",
+    "hooks": {
+     "visual": "A beach. A lifeguard tower with a sign 'Strong Friend'. The lifeguard jumps into the \nwater to save someone - and starts sinking too.",
+     "verbal": "You keep jumping in to save people. But who taught you to swim?",
+     "text": "On-screen text: \"PsychTale #10 - For the 'strong friend'\" \n# Visual / Animation"
+    },
+    "story": "Voiceover \n0 HOOK - see Visual Hook above You keep jumping in to save people. But who taught you to \nswim? \n1 Phone rings constantly: 'Can you talk?', 'Only \nyou understand me', 'Help!' \nYou're everyone's lifeguard. The first call in every crisis. The one \nwho always shows up. \n2 Lifeguard in water, holding someone up, both \nstruggling. \nBut if you jump in without a float, you both go under. Helping \nwithout limits doesn't save anyone - it drowns two people. \n3 Lifeguard back on the tower, throwing a ring \nfloat instead. \nReal lifeguards stay steady and throw a float. They support - they \ndon't carry. \n4 The float has labels: 'I'm here for you', 'Have \nyou thought about talking to a counsellor?', 'I \ncan call you tomorrow'. \nYou can say: \"I'm here for you. And I think a professional could \nhelp too.\" That isn't abandoning them. It's caring wisely. \n5 Lifeguard sits, drinks water, smiles. Sun sets. Even lifeguards need rest. Especially lifeguards. \nEND End card: PsychTales logo + handle Save this. Send it to the strongest friend you know - and check on \nthem. \nCaption: Caring for others includes caring for yourself. Strong friends need support too. Who checks on you?",
+    "caption": "Caring for others includes caring for yourself. Strong friends need support too. Who checks on you?"
+   },
+   "lang": "english"
+  },
+  {
+   "day": 11,
+   "topic": "Healthy Conflict vs Disrespect",
+   "series": "Sounds Similar, Feels Different",
+   "format": "This or That carousel",
+   "tone": "Serious",
+   "pillar": "Authority",
+   "triggers": "Novelty + Social psychology",
+   "three_e": "Information",
+   "hooks": {
+    "visual": "Cover: two people sitting on the same side of a table looking at a problem drawn as a \nknot (left) vs two people facing off across the table (right).",
+    "verbal": "Couples who fight aren't the problem. HOW they fight is.",
+    "text": "Sub-line: \"Healthy relationships still have arguments.\""
+   },
+   "slides": [
+    "Slide 1: COVER: Fighting isn't the red flag. This is. | Healthy Conflict vs Disrespect",
+    "Slide 2: Healthy conflict: \"I felt hurt when you cancelled.\" Disrespect: \"You always do this. You're so selfish.\"",
+    "Slide 3: Healthy conflict focuses on the ISSUE. Disrespect attacks the PERSON.",
+    "Slide 4: Healthy conflict allows breaks: \"Can we pause and talk in an hour?\" Disrespect chases, blocks, or punishes",
+    "Slide 5: Healthy conflict ends with some repair: a hug, an apology, a plan. Disrespect leaves you feeling smaller",
+    "Slide 6: Watch for these: name-calling, mockery, eye-rolling contempt, threats. If you feel unsafe in a relationship,",
+    "Slide 7: CTA: Save this. Send it to someone who thinks every argument means the relationship is failing."
+   ],
+   "caption": "No conflict at all can mean someone isn't speaking up. The goal isn't zero fights - it's fair fights with \nrepair. What's one thing that helps you repair after an argument?",
+   "seo": "healthy conflict, relationship advice, communication in relationships, couples \npsychology, red flags",
+   "tale": {
+    "n": 11,
+    "title": "Drop the Rope",
+    "theme": "Conflict & Power Struggles |",
+    "length": "55-60 sec",
+    "tone": "Casual",
+    "hooks": {
+     "visual": "Two characters in an intense tug of war over a muddy pit. Each pull makes both slide \ncloser to the mud.",
+     "verbal": "You don't win a tug of war by pulling harder.",
+     "text": "On-screen text: \"PsychTale #11 - Why the same fight keeps repeating\" \n# Visual / Animation"
+    },
+    "story": "Voiceover \n0 HOOK - see Visual Hook above You don't win a tug of war by pulling harder. \n1 Labels on rope: 'You never listen!' vs 'You \nalways overreact!' \nSome arguments feel like tug of war. You pull. They pull. Nobody \nlistens - everyone just pulls harder. \n2 Both sliding toward mud, exhausted. The longer it goes, the more it becomes about winning - not about \nunderstanding. \n3 One character gently drops the rope. The other \nstumbles, confused, then drops theirs too. \nWhat if you simply dropped the rope? Not giving up - just stepping \nout of the fight to talk differently. \n4 They sit side by side on a bench looking at the \nproblem together. \nTry: \"I don't want to fight with you. I want to understand you. Can \nwe pause and talk calmly?\" \n5 The rope lies on the ground, flowers growing \nover it. \nSometimes the bravest move is not pulling at all. \nEND End card: PsychTales logo + handle Follow for more PsychTales. Send this to someone you keep \ntugging with (gently). \nCaption: Connection > winning. If an argument feels like tug of war, try dropping the rope. What's a fight you keep \nhaving?",
+    "caption": "Connection > winning. If an argument feels like tug of war, try dropping the rope. What's a fight you keep \nhaving?"
+   },
+   "lang": "english"
+  },
+  {
+   "day": 12,
+   "topic": "Being Alone vs Being Lonely",
+   "series": "Sounds Similar, Feels Different",
+   "format": "This or That carousel",
+   "tone": "Concerned",
+   "pillar": "Educational",
+   "triggers": "Emotion + Relevance",
+   "three_e": "Emotion",
+   "hooks": {
+    "visual": "Cover: one person alone on a bench smiling at sunset (left) vs a person in a crowded \nroom, greyed out, unseen (right).",
+    "verbal": "You can feel lonely in a room full of people.",
+    "text": ""
+   },
+   "slides": [
+    "Slide 1: COVER: You can feel lonely in a room full of people. | Alone vs Lonely",
+    "Slide 2: ALONE is a physical state - no one is around. LONELY is an emotional state - no one feels close.",
+    "Slide 3: Being alone can feel peaceful, restful, even healing. Loneliness feels like being unseen.",
+    "Slide 4: You can be alone and not lonely (a quiet evening you chose). You can be surrounded and deeply lonely (a",
+    "Slide 5: Loneliness isn't about the number of people. It's about the depth of connection.",
+    "Slide 6: One small step: send one honest message today - not \"hey, what's up\" but \"I've been feeling a bit",
+    "Slide 7: CTA: Save this. Send it to someone you've been meaning to check on - that's the step."
+   ],
+   "caption": "Alone is sometimes exactly what we need. Lonely is a signal we need connection. Both are valid. \nWhich one are you feeling lately?",
+   "seo": "loneliness, feeling lonely, alone vs lonely, connection, mental health",
+   "tale": {
+    "n": 12,
+    "title": "The Crowded Train",
+    "theme": "Loneliness |",
+    "length": "55-60 sec",
+    "tone": "Concerned",
+    "hooks": {
+     "visual": "A packed Delhi Metro coach at rush hour - hundreds of people. The camera zooms \nonto one person in colour; everyone else turns grey.",
+     "verbal": "Hundreds of people around you. And not one who really knows you.",
+     "text": "On-screen text: \"PsychTale #12 - Lonely, but never alone\" \n# Visual / Animation"
+    },
+    "story": "Voiceover \n0 HOOK - see Visual Hook above Hundreds of people around you. And not one who really knows \nyou. \n1 Everyone on phones, headphones in, no eye \ncontact. \nYou can be squeezed between a hundred people and feel \ncompletely alone. \n2 Flash cuts: group chat with 200 members, \noffice lunch, family dinner - character smiling \nbut faded. \nLoneliness isn't about how many people are around you. It's about \nwhether anyone truly sees you. \n3 Character's inner thought bubble: 'Everyone \nelse has close friends'. \nAnd loneliness lies. It tells you everyone else is connected, and \nyou're the only one outside. \n4 Another greyed passenger slowly turns colour - \nthey're lonely too. They exchange a small \nsmile. \nBut many people on that train feel the same way. Connection \noften starts small: a smile, a real question, an honest message. \n5 Character types: 'Hey, I miss talking to you \nproperly. Coffee this week?' \nToday, send one message that's a little more real than 'hi'. \nEND End card: PsychTales logo + handle Save this. And text someone you've been missing - right now. \nCaption: If you feel lonely, you're not alone in feeling that. Who's one person you could reach out to today?",
+    "caption": "If you feel lonely, you're not alone in feeling that. Who's one person you could reach out to today?"
+   },
+   "lang": "english"
+  },
+  {
+   "day": 13,
+   "topic": "'Log kya kahenge' vs 'Main kya chahti/chahta hoon'",
+   "series": "Ask Aashita (Hinglish)",
+   "format": "This or That carousel",
+   "tone": "Casual",
+   "pillar": "Educational",
+   "triggers": "Social psychology +",
+   "three_e": "Emotion + Entertainment",
+   "hooks": {
+    "visual": "Cover: a person surrounded by many floating speech bubbles labelled 'Log' (relatives, \nneighbours) with one tiny bubble labelled 'Main'.",
+    "verbal": "Aakhri baar kab apne liye decision liya tha - bina socha 'log kya kahenge'?",
+    "text": "Sub-line: \"Har Indian ke dimaag mein ek committee hai.\""
+   },
+   "slides": [
+    "Slide 1: COVER: Har decision se pehle - 'log kya kahenge?' | Yeh committee kaun hai?",
+    "Slide 2: Career, kapde, shaadi, hobbies - har cheez pe ek invisible committee vote karti hai. Aur woh committee",
+    "Slide 3: Doosron ki raay sunna galat nahi hai. Problem tab hai jab unki raay tumhari apni awaaz ko poori tarah",
+    "Slide 4: Khud se poocho: 1) Yeh 'log' actually kaun hain? (Naam lo.) 2) Kya inki raay meri life ke 5 saal baad bhi",
+    "Slide 5: 3) Agar koi judge na kare - toh main kya choose karti/karta? Wahi tumhari asli awaaz hai.",
+    "Slide 6: Small practice: is hafte ek chhota decision sirf apne liye lo - bina explain kiye. Dekho kaisa feel hota hai.",
+    "Slide 7: CTA: Save karo. Us dost ko bhejo jiske dimaag mein poori society rehti hai. Comment karo 'MAIN' agar yeh"
+   ],
+   "caption": "Log toh kuch na kuch kahenge hi. Sawaal yeh hai - tum kya kahogi/kahoge? Respect for others + \nrespect for yourself, dono possible hai.",
+   "seo": "log kya kahenge, Indian family pressure, mental health Hindi, self worth, society \npressure",
+   "tale": {
+    "n": 13,
+    "title": "Tumhara Remote Kiske Haath Mein Hai?",
+    "theme": "Emotional Control & Self-Worth |",
+    "length": "55-60 sec",
+    "tone": "Casual",
+    "hooks": {
+     "visual": "A character as a TV. Different people hold remotes - a boss presses 'Stress', a relative \npresses 'Guilt', an ex presses 'Sad'. Channels flip wildly.",
+     "verbal": "Tumhara mood ka remote... kiske haath mein hai?",
+     "text": "On-screen text: \"PsychTale #13 - Apni feelings ka remote wapas lo\" \n# Visual / Animation"
+    },
+    "story": "Voiceover \n0 HOOK - see Visual Hook above Tumhara mood ka remote... kiske haath mein hai? \n1 Boss presses a button; TV switches to 'Stress \nmode'. \nBoss ne ek message kiya - poora din kharab. \n2 Relative presses 'Comparison'; ex's story \npresses 'Sad'. \nKisi rishtedaar ne comment kiya - mood off. Kisi ki story dekhi - dil \nbhaari. \n3 Character realises dozens of remotes exist, \nnone in their own hand. \nJab hamari khushi poori tarah doosron ke words aur actions pe \ndepend karti hai, toh remote unke haath mein hota hai. \n4 Character takes one remote back, presses \n'Pause'. \nFeelings aana normal hai. Par hum choose kar sakte hain kaise \nrespond karna hai: ruk ke saans lena, khud se poochna \"Kya yeh \nsach hai? Kya yeh meri value decide karta hai?\" \n5 Character holds own remote, calm channel \nplaying. \nLog button dabayenge. Par channel tum decide karo. \nEND End card: PsychTales logo + handle Save karo. Comment 'REMOTE' agar tumhe yeh chahiye tha. \nCaption: Doosron ki baatein tumhe affect karengi - tum insaan ho. Par tumhari worth unke haath mein nahi hai. Aaj \ntumhara remote kiske paas tha?",
+    "caption": "Doosron ki baatein tumhe affect karengi - tum insaan ho. Par tumhari worth unke haath mein nahi hai. Aaj \ntumhara remote kiske paas tha?"
+   },
+   "lang": "hinglish"
+  },
+  {
+   "day": 14,
+   "topic": "6 Lines for Difficult Conversations",
+   "series": "Notes from the Trainee Chair",
+   "format": "Tutorial carousel (copy-paste scripts)",
+   "tone": "Concerned",
+   "pillar": "Lead gen (TALK)",
+   "triggers": "Value + Relevance",
+   "three_e": "Information",
+   "hooks": {
+    "visual": "Cover: an unfinished bridge made of 6 planks, a person stepping onto plank 1. Text: \n'You don't need perfect words.'",
+    "verbal": "Difficult conversations don't need perfect words. Just a first line.",
+    "text": "Sub-line: \"6 starter lines you can copy word-for-word.\""
+   },
+   "slides": [
+    "Slide 1: COVER: Difficult conversations don't need perfect words. | 6 lines to start",
+    "Slide 2: 1. \"This is hard for me to say, but it matters to me.\" 2. \"I'm not trying to blame you - I want us to",
+    "Slide 3: 3. \"Can I tell you how this felt from my side?\" 4. \"I might not say this perfectly, so please bear with me.\"",
+    "Slide 4: 5. \"I want to hear your side too. What was it like for you?\" 6. \"We don't have to solve it today. Can we",
+    "Slide 5: Why these work: they lower defences, show your intention, and give the other person room to respond",
+    "Slide 6: Remember: the goal isn't to 'win'. It's to be understood - and to understand.",
+    "Slide 7: CTA: Save this before your next hard talk. Send it to someone who's been avoiding one."
+   ],
+   "caption": "You don't need a perfect script. You need a starting sentence and the courage to say it imperfectly. \nWhich line will you use first?",
+   "seo": "difficult conversations, communication skills, how to talk to parents, relationship \ncommunication, assertiveness",
+   "tale": {
+    "n": 14,
+    "title": "The Bridge, Plank by Plank",
+    "theme": "Difficult Conversations |",
+    "length": "55-60 sec",
+    "tone": "Concerned",
+    "hooks": {
+     "visual": "Two cliffs with a gap between them. One person on each side. Neither moves. Wind \nhowls. Text: 'The conversation you've been avoiding.'",
+     "verbal": "The hardest conversations aren't built in one go. They're built plank by plank.",
+     "text": "On-screen text: \"PsychTale #14 - Difficult conversations don't need perfect words\" \n# Visual / Animation"
+    },
+    "story": "Voiceover \n0 HOOK - see Visual Hook above The hardest conversations aren't built in one go. They're built \nplank by plank. \n1 Character rehearsing speeches in their head; \nthought bubbles of perfect paragraphs. \nWe wait to have the perfect words before starting a hard \nconversation. So we wait... and wait... and the gap gets wider. \n2 Character places one wobbly plank: 'This is \nhard for me to say...' \nBut bridges aren't built in one jump. They start with one plank. \nEven a wobbly one: \"This is hard for me to say.\" \n3 Other person places a plank from their side: \n'I'm listening.' \nOften, when you take the first step, the other person adds a plank \ntoo. \n4 A few awkward, crooked planks - but the \nbridge holds. \nThe bridge may look messy. Words may come out wrong. That's \nokay - honesty holds more weight than perfection. \n5 Both meet in the middle, sit and talk. You don't need perfect words. You need a first one. \nEND End card: PsychTales logo + handle Save this. Check the carousel on my page for 6 starter lines you \ncan copy. \nCaption: Difficult conversations don't always need perfect words - they need a start. What conversation have you \nbeen putting off?",
+    "caption": "Difficult conversations don't always need perfect words - they need a start. What conversation have you \nbeen putting off?"
+   },
+   "lang": "english"
+  },
+  {
+   "day": 15,
+   "topic": "Guilt vs Shame",
+   "series": "Sounds Similar, Feels Different",
+   "format": "This or That carousel",
+   "tone": "Serious",
+   "pillar": "Authority",
+   "triggers": "Novelty + Emotion",
+   "three_e": "Information + Emotion",
+   "hooks": {
+    "visual": "Cover: a person holding a small broken cup ('I did something bad') vs a person looking \ninto a cracked mirror ('I AM bad').",
+    "verbal": "Guilt says 'I did something bad.' Shame says 'I AM bad.'",
+    "text": "Sub-line: \"One helps you grow. One keeps you stuck.\""
+   },
+   "slides": [
+    "Slide 1: COVER: Guilt says 'I did something bad.' Shame says 'I am bad.'",
+    "Slide 2: GUILT is about a behaviour. SHAME is about your whole self.",
+    "Slide 3: Guilt: \"I snapped at my mom, I should apologise.\" Shame: \"I'm a terrible daughter/son.\"",
+    "Slide 4: Guilt motivates repair - apologise, fix, learn. Shame makes you hide, freeze, or attack yourself.",
+    "Slide 5: Many of us were raised with shame as a discipline tool (\"Sharam nahi aati?\"). So it can feel normal - but it",
+    "Slide 6: Turn shame into guilt: separate the action from your identity. \"I made a mistake\" - not \"I am a mistake.\"",
+    "Slide 7: CTA: Save this for the next time you're harsh with yourself. Send it to someone who needs gentler self-"
+   ],
+   "caption": "You are not your worst moment. Guilt can be useful - shame rarely is. Which one did you grow up \nwith more?",
+   "seo": "guilt vs shame, self compassion, toxic shame, emotional healing, psychology",
+   "tale": {
+    "n": 15,
+    "title": "The Backpack of Stones",
+    "theme": "Guilt That Isn't Yours |",
+    "length": "55-60 sec",
+    "tone": "Concerned",
+    "hooks": {
+     "visual": "A character walking uphill with a backpack overflowing with stones, each stone \nlabelled.",
+     "verbal": "Some of the guilt you're carrying was never yours to carry.",
+     "text": "On-screen text: \"PsychTale #15 - Check your backpack\" \n# Visual / Animation"
+    },
+    "story": "Voiceover \n0 HOOK - see Visual Hook above Some of the guilt you're carrying was never yours to carry. \n1 Stones labelled: 'Mom is upset', 'Parents' \nfights', 'Friend's breakup', 'I said no once'. \nEvery time you feel responsible for someone else's feelings, you \nadd a stone to your backpack. \n2 Character slows, bent over, still adding stones. You carry your parents' disappointment. Your friend's sadness. The \nguilt of saying no. And you wonder why life feels so heavy. \n3 Character sits down, opens the bag, examines \neach stone. \nTry this: take out each stone and ask - \"Did I actually cause this? Is \nthis mine to fix?\" \n4 Character places some stones gently on the \nground; keeps one small one marked 'I \nsnapped at my sister - will apologise'. \nKeep the ones that are yours - and repair them. Gently put down \nthe ones that belong to someone else. \n5 Character continues uphill, lighter, walking \ntaller. \nCaring about people doesn't mean carrying their weight. \nEND End card: PsychTales logo + handle Follow for more PsychTales. Send this to someone whose \nbackpack looks heavy. \nCaption: You can care deeply and still put down guilt that isn't yours. What's one stone you're ready to set down?",
+    "caption": "You can care deeply and still put down guilt that isn't yours. What's one stone you're ready to set down?"
+   },
+   "lang": "english"
+  },
+  {
+   "day": 16,
+   "topic": "Respecting Parents vs Abandoning Yourself",
+   "series": "Sounds Similar, Feels Different",
+   "format": "This or That carousel",
+   "tone": "Concerned",
+   "pillar": "Educational",
+   "triggers": "Relevance + Social",
+   "three_e": "Emotion",
+   "hooks": {
+    "visual": "Cover: a plant outgrowing a small pot, roots poking out, with a bigger pot beside it. \nWarm earthy tones.",
+    "verbal": "You can love your parents and still disagree with them.",
+    "text": "Sub-line: \"For every Indian adult stuck between duty and self.\""
+   },
+   "slides": [
+    "Slide 1: COVER: You can love your parents and still disagree with them.",
+    "Slide 2: RESPECT: listening to their view, valuing their experience, speaking kindly. SELF-ABANDONMENT: ignoring",
+    "Slide 3: Respect: \"I hear your concern about my career. Let me explain why this matters to me.\" Self-",
+    "Slide 4: Respect can include a 'no'. \"I understand, Papa, but I've decided differently.\" Saying no calmly is not",
+    "Slide 5: Self-abandonment often looks 'obedient' - but it can show up later as anxiety, anger, or distance in the",
+    "Slide 6: A middle path: share your reasons, acknowledge their fear, and take small independent steps. Change in",
+    "Slide 7: CTA: Save this. Send it to someone stuck between 'good child' and 'being myself'."
+   ],
+   "caption": "Respecting your parents and respecting yourself are not opposites. It's hard, it's slow, and it's \npossible. What's one thing you wish your parents understood about you?",
+   "seo": "Indian parents, family expectations, boundaries with parents, adulting India, family \ntherapy",
+   "tale": {
+    "n": 16,
+    "title": "The Plant in a Small Pot",
+    "theme": "Outgrowing Family Expectations |",
+    "length": "55-60 sec",
+    "tone": "Concerned",
+    "hooks": {
+     "visual": "A plant squeezed into a tiny pot, roots coiling out of the drainage hole, leaves \ndrooping. The pot is labelled 'What we expected you to be'.",
+     "verbal": "You're not ungrateful. You've just outgrown the pot.",
+     "text": "On-screen text: \"PsychTale #16 - For anyone growing beyond family expectations\" \n# Visual / Animation"
+    },
+    "story": "Voiceover \n0 HOOK - see Visual Hook above You're not ungrateful. You've just outgrown the pot. \n1 Flashback: parents lovingly planting a seed in \nthe small pot. \nYour family gave you your first pot. They chose it with love, based \non what they knew. \n2 Plant grows, pot cracks slightly, roots tangle. But you grew. New dreams, new values, new ways of living. And \nthe old pot started to feel tight. \n3 Parents look worried at the crack; plant looks \nguilty. \nGrowing can feel like betrayal. \"After everything they did for me, \nhow can I want something different?\" \n4 Plant is gently repotted into a bigger pot, \noriginal soil carried along. \nBut repotting isn't throwing away the old soil. You carry your \nroots, your values, your love with you - into a space where you can \ngrow. \n5 Parents see the plant blooming, slowly smile. Sometimes families need time to see that growth isn't leaving. It's \nblooming. \nEND End card: PsychTales logo + handle Save this. Send it to someone growing in a direction their family \ndidn't expect. \nCaption: Outgrowing expectations isn't rejecting your family. It's becoming yourself - roots included. Has this \nhappened to you?",
+    "caption": "Outgrowing expectations isn't rejecting your family. It's becoming yourself - roots included. Has this \nhappened to you?"
+   },
+   "lang": "english"
+  },
+  {
+   "day": 17,
+   "topic": "Signs You Were the 'Responsible Child'",
+   "series": "Notes from the Trainee Chair",
+   "format": "List carousel (signs)",
+   "tone": "Concerned",
+   "pillar": "Lead gen (HEAR)",
+   "triggers": "Relevance + Emotion",
+   "three_e": "Emotion",
+   "hooks": {
+    "visual": "Cover: a small child carrying grocery bags taller than themselves, adults walking ahead \nwithout noticing.",
+    "verbal": "If you were 'so mature for your age', read this.",
+    "text": "Sub-line: \"Especially for eldest daughters and eldest sons.\""
+   },
+   "slides": [
+    "Slide 1: COVER: If you were 'so mature for your age' - read this.",
+    "Slide 2: Some children grow up taking care of parents' emotions, siblings, or household problems. Psychology calls",
+    "Slide 3: Signs: 1) You feel responsible for everyone's mood. 2) You struggle to ask for help.",
+    "Slide 4: 3) Rest makes you feel guilty. 4) You're the family's 'problem-solver' or peacekeeper. 5) You feel older",
+    "Slide 5: 6) You find it hard to say what YOU want - because no one ever asked.",
+    "Slide 6: These traits made you strong. But you're allowed to set some of that weight down now. Healing starts",
+    "Slide 7: CTA: Save this. Send it to the eldest sibling in your life. Free supervised sessions (18+) - link in bio."
+   ],
+   "caption": "Being 'the responsible one' was a role you were given, not a personality you chose. You deserve \ncare too. Did this feel familiar?",
+   "seo": "eldest daughter syndrome, parentification, eldest child, family roles, inner child \nhealing",
+   "tale": {
+    "n": 17,
+    "title": "The Kid Who Carried the Grocery Bags",
+    "theme": "Parentification / Eldest Child |",
+    "length": "60 sec",
+    "tone": "Concerned",
+    "hooks": {
+     "visual": "A small child struggling with grocery bags bigger than them while adults walk ahead. \nThe child's shadow on the wall is an adult's shadow.",
+     "verbal": "You were a child. Why were you carrying the heaviest bags?",
+     "text": "On-screen text: \"PsychTale #17 - For eldest daughters, eldest sons, and 'mature' kids\" \n# Visual / Animation"
+    },
+    "story": "Voiceover \n0 HOOK - see Visual Hook above You were a child. Why were you carrying the heaviest bags? \n1 Child calming a crying parent; hushing siblings; \nchecking the gas is off. \nSome kids don't get to be kids. They calm the adults, look after \nsiblings, keep the peace. \n2 Relatives patting the child: 'So mature for her \nage!' \nAnd everyone praises them: \"So mature! So responsible!\" So they \nkeep carrying more. \n3 The child grows into an adult - still carrying the \nsame bags, now heavier, labelled 'Everyone's \nfeelings'. \nThat child grows up. Still feels responsible for everyone. Still finds \nit hard to rest, to ask for help, to say \"I'm struggling.\" \n4 Adult kneels down to meet their younger self, \ntakes a bag from the child's hands. \nHealing can start with one thought: \"I was a child. That was too \nmuch for me to carry.\" \n5 Adult sets bags down and sits on a swing next \nto the child version, both smiling. \nYou're allowed to put some bags down now. And maybe - finally - \nplay a little. \nEND End card: PsychTales logo + handle Save this. Send it to the eldest sibling in your life. Free supervised \nsessions - link in bio. \nCaption: Being 'the responsible one' made you strong - and tired. You deserve care, too. Were you the bag-carrier?",
+    "caption": "Being 'the responsible one' made you strong - and tired. You deserve care, too. Were you the bag-carrier?"
+   },
+   "lang": "english"
+  },
+  {
+   "day": 18,
+   "topic": "Confidence vs Self-Worth",
+   "series": "Sounds Similar, Feels Different",
+   "format": "This or That carousel",
+   "tone": "Concerned",
+   "pillar": "Authority",
+   "triggers": "Novelty + Emotion",
+   "three_e": "Information + Emotion",
+   "hooks": {
+    "visual": "Cover: a trophy (confidence) next to a seed growing roots (self-worth). Headline: 'One \nyou earn. One you already have.'",
+    "verbal": "Confidence can be earned. Self-worth never had to be.",
+    "text": "Sub-line: \"Why topping exams didn't make you feel enough.\""
+   },
+   "slides": [
+    "Slide 1: COVER: Confidence can be earned. Self-worth never had to be.",
+    "Slide 2: CONFIDENCE is belief in what you can DO. SELF-WORTH is belief in who you ARE.",
+    "Slide 3: Confidence goes up and down with results - marks, promotions, likes. Self-worth stays steady even when",
+    "Slide 4: That's why you can top the class and still feel 'not enough'. Achievement builds confidence - it doesn't",
+    "Slide 5: Signs your worth depends on achievement: you feel worthless after one mistake, can't rest without being",
+    "Slide 6: Practice: write one thing you value about yourself that has nothing to do with performance (\"I'm kind to",
+    "Slide 7: CTA: Save this. Send it to the friend who's achieved so much and still feels 'not enough'."
+   ],
+   "caption": "You were worthy before your first marksheet. You still are. What's one non-achievement thing you \nvalue about yourself?",
+   "seo": "self worth, self esteem, confidence, not good enough, achievement pressure",
+   "tale": {
+    "n": 18,
+    "title": "The Price Tag",
+    "theme": "Self-Worth |",
+    "length": "55-60 sec",
+    "tone": "Firm / protective",
+    "hooks": {
+     "visual": "A character standing in a shop window wearing several price tags, each written by \nsomeone else: 'Marks: 72%', 'Salary', 'Weight', 'Followers'.",
+     "verbal": "Who put the price tag on you?",
+     "text": "On-screen text: \"PsychTale #18 - You are not your marksheet\" \n# Visual / Animation"
+    },
+    "story": "Voiceover \n0 HOOK - see Visual Hook above Who put the price tag on you? \n1 Hands from off-screen keep sticking new tags \non the character. \nSince childhood, people have been sticking price tags on us. Your \nmarks. Your rank. Your salary. Your looks. \n2 Character checks the tags in a mirror, trying to And slowly, we start believing it: \"I'm only worth something if the \nraise the numbers. numbers are high.\" \n3 Character fails an exam - tags fall off, they look \nterrified. \nSo when we fail, it feels like WE have lost value. Not just our score. \n4 Character peels off the tags one by one. \nUnderneath, a soft glow labelled 'Worthy'. \nBut the tags were always stuck ON you. They were never part of \nyou. Underneath all of them - you were always worthy. \n5 Character walks out of the shop window into \nthe open, no tags. \nYou're a person, not a product. No price tag needed. \nEND End card: PsychTales logo + handle Follow for more PsychTales. Send this to someone who needs to \nhear it today. \nCaption: Achievements are wonderful. They're just not the measure of your worth. Which price tag are you ready to \npeel off?",
+    "caption": "Achievements are wonderful. They're just not the measure of your worth. Which price tag are you ready to \npeel off?"
+   },
+   "lang": "english"
+  },
+  {
+   "day": 19,
+   "topic": "Inspiration vs Comparison",
+   "series": "Sounds Similar, Feels Different",
+   "format": "This or That carousel",
+   "tone": "Casual",
+   "pillar": "Educational",
+   "triggers": "Relevance + Social",
+   "three_e": "Information + Emotion",
+   "hooks": {
+    "visual": "Cover: a phone screen showing a glossy highlight reel, while behind the phone a \nmessy, real room is visible. 'Their highlight vs your behind-the-scenes.'",
+    "verbal": "You're comparing your behind-the-scenes to their highlight reel.",
+    "text": "Sub-line: \"How to tell if scrolling inspires you or attacks you.\""
+   },
+   "slides": [
+    "Slide 1: COVER: Their highlight reel vs your behind-the-scenes.",
+    "Slide 2: INSPIRATION feels like: \"Wow, that's possible - maybe I can try.\" COMPARISON feels like: \"Why not me?",
+    "Slide 3: Inspiration expands you - it gives energy and ideas. Comparison shrinks you - it drains energy and self-",
+    "Slide 4: Comparison usually compares your worst moments to someone's curated best. It's never a fair match.",
+    "Slide 5: Check-in after scrolling: Do I feel motivated, or smaller? Your body will tell you.",
+    "Slide 6: Try: mute (not unfollow) accounts that make you feel small for 30 days. Follow people who show the 'real'",
+    "Slide 7: CTA: Save this. Send it to someone who's been feeling 'behind in life' lately."
+   ],
+   "caption": "Everyone's timeline looks perfect from the outside. Yours isn't late - it's yours. Do you feel inspired \nor drained after scrolling?",
+   "seo": "comparison, social media and mental health, feeling behind in life, self esteem, \nInstagram anxiety",
+   "tale": {
+    "n": 19,
+    "title": "The Highlight Reel",
+    "theme": "Social Media Comparison |",
+    "length": "55-60 sec",
+    "tone": "Casual",
+    "hooks": {
+     "visual": "Split screen: on the left, a glossy movie trailer of someone's life (beach, promotion, \nwedding). On the right, our character in pajamas eating Maggi at midnight.",
+     "verbal": "You're watching their trailer and comparing it to your full movie.",
+     "text": "On-screen text: \"PsychTale #19 - Why scrolling makes you feel behind\" \n# Visual / Animation"
+    },
+    "story": "Voiceover \n0 HOOK - see Visual Hook above You're watching their trailer and comparing it to your full movie. \n1 Character scrolling - each post a highlight: 'Got \nengaged!', 'New car', 'Europe trip'. \nEvery scroll is a highlight reel. The best 10 seconds of someone's \nyear. \n2 Behind the scenes of the highlight: same \nperson crying, arguing, retaking the photo 40 \ntimes. \nWhat you don't see: the bloopers, the arguments, the bad days, \nthe 40 retakes. \n3 Character's self-esteem meter dropping with \neach scroll. \nBut your brain compares their best moments to your everyday \nones. Of course you feel behind. \n4 Character mutes some accounts, puts phone \nface-down, goes for a walk. \nNotice how you feel after scrolling. If you feel smaller - mute, step \naway, and come back to your own life. \n5 Character's own 'film' plays - small, real, \nbeautiful moments: chai with mom, laughing \nwith a friend. \nYour movie is still being made. And it has scenes no trailer could \ncapture. \nEND End card: PsychTales logo + handle Save this. Send it to someone who feels 'behind in life'. \nCaption: Everyone's posting the trailer. Nobody's posting the full movie. How do you feel after scrolling - honestly?",
+    "caption": "Everyone's posting the trailer. Nobody's posting the full movie. How do you feel after scrolling - honestly?"
+   },
+   "lang": "english"
+  },
+  {
+   "day": 20,
+   "topic": "'Tum bahut sensitive ho' - Sensitive vs Weak",
+   "series": "Ask Aashita (Hinglish)",
+   "format": "Myth or Fact carousel",
+   "tone": "Firm / protective",
+   "pillar": "Educational",
+   "triggers": "Emotion + Social",
+   "three_e": "Emotion",
+   "hooks": {
+    "visual": "Cover: a delicate flower growing through a crack in concrete. Headline in Hinglish.",
+    "verbal": "\"Tum bahut sensitive ho\" - kitni baar suna hai yeh?",
+    "text": "Sub-line: \"Sensitive hona weakness nahi hai.\""
+   },
+   "slides": [
+    "Slide 1: COVER: \"Tum bahut sensitive ho.\" - Kya sach mein yeh problem hai?",
+    "Slide 2: Sensitive log cheezein deeply feel karte hain - doosron ka dard, chhoti baatein, mood changes. Yeh ek",
+    "Slide 3: Sensitivity ke fayde: strong empathy, creativity, deep relationships, aur log tumhare saath safe feel karte",
+    "Slide 4: Challenge: jaldi overwhelm hona, criticism se zyada hurt hona, aur bheed ya shor se thak jaana.",
+    "Slide 5: Weak woh nahi jo feel karta hai. Strength yeh hai ki itna feel karke bhi tum har din show up karte ho.",
+    "Slide 6: Tips: apne liye quiet time rakho, 'no' bolna practice karo, aur yaad rakho - tumhe 'kam feel' karne ki",
+    "Slide 7: CTA: Save karo. Us dost ko bhejo jise hamesha 'over-sensitive' bola gaya. Comment 'FEEL' agar yeh tum"
+   ],
+   "caption": "Duniya ko aur sensitive logon ki zaroorat hai, kam ki nahi. Tumhari sensitivity tumhari strength hai. \nAgree?",
+   "seo": "highly sensitive person, sensitive people, mental health Hindi, emotional sensitivity, \nself acceptance",
+   "tale": {
+    "n": 20,
+    "title": "Sharma Ji Ka Beta Tumhare Dimaag Mein",
+    "theme": "Internalised Comparison |",
+    "length": "55-60 sec",
+    "tone": "Casual (humour)",
+    "hooks": {
+     "visual": "A tiny, smug 'Sharma ji ka beta' character with a trophy sitting inside our character's \nhead on a throne.",
+     "verbal": "Sharma ji ka beta ab tumhare ghar nahi... tumhare dimaag mein rehta hai.",
+     "text": "On-screen text: \"PsychTale #20 - Woh comparison jo kabhi khatam nahi hota\" \n(on-screen: why it's for \nTHEM) \n# Visual / Animation"
+    },
+    "story": "Voiceover \n0 HOOK - see Visual Hook above Sharma ji ka beta ab tumhare ghar nahi... tumhare dimaag mein \nrehta hai. \n1 Childhood flashback: mom saying 'Dekho \nSharma ji ka beta 95% laaya!' \nBachpan mein har result ke saath ek naam aata tha - Sharma ji ka \nbeta. \n2 Character grown up, but the tiny Sharma ji ka \nbeta is still inside the head, pointing at every \nachievement: 'Not enough'. \nAb hum bade ho gaye. Par woh voice andar hi reh gayi. Promotion \nmila? \"Uska toh pehle mil gaya.\" Shaadi? \"Uski toh pehle ho gayi.\" \n3 Character looks closely - Sharma ji ka beta is \nactually tired, stressed too. \nFun fact: real Sharma ji ka beta bhi kahin kisi aur se compare ho \nraha hai. Yeh race kabhi khatam nahi hoti. \n4 Character gently hands Sharma ji ka beta a \n'resignation letter'. A new character arrives: \n'Pichhle saal ka main' (last year's me). \nEk naya rule try karo: compare sirf ek insaan se karo - pichhle saal \nke apne aap se. \n5 Character and past-self high-five. Tumhari race tumhari hai. Aur tum achha kar rahe ho. \nEND End card: PsychTales logo + handle Save karo. Us dost ko bhejo jiske dimaag mein abhi bhi Sharma ji \nka beta hai. \nCaption: Comparison ka asli antidote? Apni growth notice karna. Pichhle saal se tum kya better kar rahe ho? \nComment karo!",
+    "caption": "Comparison ka asli antidote? Apni growth notice karna. Pichhle saal se tum kya better kar rahe ho? \nComment karo!"
+   },
+   "lang": "hinglish"
+  },
+  {
+   "day": 21,
+   "topic": "Perfectionism vs High Standards",
+   "series": "Sounds Similar, Feels Different",
+   "format": "This or That carousel",
+   "tone": "Casual",
+   "pillar": "Authority",
+   "triggers": "Novelty + Relevance",
+   "three_e": "Information + Entertainment",
+   "hooks": {
+    "visual": "Cover: a painting with one tiny smudge circled in red marker by an anxious hand, \nwhile the rest of the painting is beautiful.",
+    "verbal": "Perfectionism isn't high standards. It's fear in a nice outfit.",
+    "text": "Sub-line: \"If 95% feels like failing, read this.\""
+   },
+   "slides": [
+    "Slide 1: COVER: Perfectionism isn't high standards. It's fear in a nice outfit.",
+    "Slide 2: HIGH STANDARDS: \"I want to do this well.\" PERFECTIONISM: \"If it's not perfect, I've failed - and so have",
+    "Slide 3: High standards focus on growth. Perfectionism focuses on avoiding mistakes and criticism.",
+    "Slide 4: High standards allow 'good enough'. Perfectionism delays, over-edits, and sometimes never starts at all.",
+    "Slide 5: After a 95%: high standards say \"Nice, what can I learn?\" Perfectionism says \"Why not 100?\"",
+    "Slide 6: Try: set a 'done' line before you start (\"Done = 3 slides, 1 review, then post\"). Practise sharing something",
+    "Slide 7: CTA: Save this. Send it to the friend who's still editing that one email."
+   ],
+   "caption": "Done is kinder than perfect. Your 'good enough' is probably better than you think. Are you a \nrecovering perfectionist?",
+   "seo": "perfectionism, procrastination, high achiever anxiety, fear of failure, self \ncompassion",
+   "tale": {
+    "n": 21,
+    "title": "The Painting That Was Never Finished",
+    "theme": "Perfectionism |",
+    "length": "55-60 sec",
+    "tone": "Concerned",
+    "hooks": {
+     "visual": "An artist in an attic surrounded by dozens of nearly-finished paintings, each with tiny \nred circles around 'flaws'. Dust everywhere.",
+     "verbal": "She painted beautifully for 10 years. Nobody ever saw a single painting.",
+     "text": "On-screen text: \"PsychTale #21 - Perfectionism keeps your best work hidden\" \n# Visual / Animation"
+    },
+    "story": "Voiceover \n0 HOOK - see Visual Hook above She painted beautifully for 10 years. Nobody ever saw a single \npainting. \n1 Artist adds one brushstroke, steps back, \nfrowns, circles a tiny spot. \nEvery painting was almost done. Just one more fix. Just one more \ndetail. \n2 Calendar pages fly off the wall; paintings pile \nup. \nDays became years. And the paintings stayed in the attic - \nbeautiful, unseen, 'not ready'. \n3 Artist's inner voice appears as a stern critic \nwith a magnifying glass. \nPerfectionism isn't about loving quality. It's about fear - of \ncriticism, of not being enough. \n4 A friend walks in, gasps at the 'unfinished' \npaintings - 'These are amazing!' \nAnd the truth? What feels 80% to you often looks 100% to \neveryone else. \n5 Artist hangs one painting in a small gallery. \nPeople smile. Artist smiles nervously - then \nproudly. \nShare the painting. Done is a kind of courage. \nEND End card: PsychTales logo + handle Follow for more PsychTales. Send this to the perfectionist who \nneeds to hit 'post'. \nCaption: Your 'not ready yet' might be someone else's 'exactly what I needed'. What's sitting in your attic?",
+    "caption": "Your 'not ready yet' might be someone else's 'exactly what I needed'. What's sitting in your attic?"
+   },
+   "lang": "english"
+  },
+  {
+   "day": 22,
+   "topic": "What Actually Happens in a First Counselling Session",
+   "series": "Notes from the Trainee Chair",
+   "format": "Tutorial carousel (step-by-step)",
+   "tone": "Concerned",
+   "pillar": "Lead gen (HEAR)",
+   "triggers": "Value +",
+   "three_e": "Information",
+   "hooks": {
+    "visual": "Cover: a laptop screen showing a calm video call, a cup of tea beside it, a notebook. \nHeadline: 'Your first session - step by step.'",
+    "verbal": "Scared of your first therapy session? Here's exactly what happens.",
+    "text": "Sub-line: \"No couch. No judgement. No 'tell me about your childhood' right away.\""
+   },
+   "slides": [
+    "Slide 1: COVER: Scared of your first session? Here's exactly what happens.",
+    "Slide 2: STEP 1 - Getting to know you: your counsellor asks about what brings you in, your life, and what you hope",
+    "Slide 3: STEP 2 - Confidentiality: they explain what stays private and the few safety exceptions. You can ask any",
+    "Slide 4: STEP 3 - Agreement: you discuss session timing, how often you'll meet, and how you'll work together",
+    "Slide 5: STEP 4 - Goals: together you figure out small, realistic goals. No one 'fixes' you in one hour - and that's",
+    "Slide 6: It's okay to feel awkward, cry, or not know what to say. 'I don't know where to start' is a perfectly good",
+    "Slide 7: CTA: Save this for when you're ready. I offer free, supervised online sessions (45 min, English/Hindi, 18+,"
+   ],
+   "caption": "The first session is mostly about getting to know each other. You don't need to prepare a perfect \nstory. What scares you most about starting therapy? Tell me - I'll answer in a video.",
+   "seo": "first therapy session, what happens in counselling, online counselling India, therapy \nfor beginners, free counselling",
+   "tale": {
+    "n": 22,
+    "title": "The Mechanic Who Asks Questions First",
+    "theme": "Why Counsellors Ask So Many Questions |",
+    "length": "55-60 sec",
+    "tone": "Concerned",
+    "hooks": {
+     "visual": "A car pulls into a garage making strange noises. The mechanic doesn't grab a wrench - \nshe pulls out a notebook and starts asking questions.",
+     "verbal": "A good mechanic doesn't start fixing before listening to the engine.",
+     "text": "On-screen text: \"PsychTale #22 - What a first counselling session is really like\" \n# Visual / Animation"
+    },
+    "story": "Voiceover \n0 HOOK - see Visual Hook above A good mechanic doesn't start fixing before listening to the \nengine. \n1 Driver frustrated: 'Just fix it!' Mechanic calmly: \n'When does the noise happen?' \nIn your first counselling session, you might think: \"Why so many \nquestions? Just tell me what to do!\" \n2 Mechanic listening carefully to the engine, \nnoting patterns. \nBut just like a good mechanic, a counsellor first needs to \nunderstand: when does it hurt? What makes it worse? How long \nhas it been happening? \n3 Mechanic explaining: 'Everything you tell me \nstays in this garage' with a lock icon. \nThey'll also explain confidentiality - what stays private - and agree \non how you'll work together. \n4 Driver and mechanic looking at a map together \nlabelled 'Goals'. \nThen together you set small goals. No one rebuilds an engine in \none hour. And that's okay. \n5 Car drives out smoother; driver waves. Understanding comes before change. That's what the first session \nis for. \nEND End card: PsychTales logo + handle I offer free, supervised online sessions (45 min, English/Hindi, \n18+, non-crisis). Comment HEAR or tap the link in bio. \nCaption: Nervous about your first session? It's mostly getting to know each other. What questions do you have \nabout starting counselling?",
+    "caption": "Nervous about your first session? It's mostly getting to know each other. What questions do you have \nabout starting counselling?"
+   },
+   "lang": "english"
+  },
+  {
+   "day": 23,
+   "topic": "Therapy Myths vs Facts (India Edition)",
+   "series": "Sounds Similar, Feels Different",
+   "format": "Myth or Fact carousel",
+   "tone": "Firm / protective",
+   "pillar": "Authority",
+   "triggers": "Social psychology +",
+   "three_e": "Information",
+   "hooks": {
+    "visual": "Cover: big red stamp 'MYTH' crossing out a speech bubble, with a green 'FACT' tag \nbeside it.",
+    "verbal": "\"Therapy is only for people who are 'pagal'.\" Let's fix that.",
+    "text": ""
+   },
+   "slides": [
+    "Slide 1: COVER: 5 therapy myths every Indian family believes",
+    "Slide 2: MYTH: Therapy is only for 'serious' problems. FACT: You can go for stress, relationships, career confusion,",
+    "Slide 3: MYTH: A counsellor just gives advice. FACT: Counsellors help you find your own answers through",
+    "Slide 4: MYTH: Going to therapy means you're weak. FACT: Asking for help is a skill. It takes courage.",
+    "Slide 5: MYTH: My family will find out. FACT: Sessions are confidential (with a few clear safety exceptions your",
+    "Slide 6: Mental health care is health care - just like going to a doctor for a fever.",
+    "Slide 7: CTA: Save this and send it to the family group chat (if you're brave). Which myth have you heard most?"
+   ],
+   "caption": "Stigma stops so many people from getting support they deserve. Let's change the conversation one \nmyth at a time. Which myth would you add?",
+   "seo": "therapy myths, mental health stigma India, counselling India, therapy is not \nweakness, mental health awareness",
+   "tale": {
+    "n": 23,
+    "title": "The Dentist Nobody Visits Until It Hurts",
+    "theme": "Preventive Mental Health |",
+    "length": "55-60 sec",
+    "tone": "Casual",
+    "hooks": {
+     "visual": "A character ignoring a tiny tooth twinge for months (calendar flipping) until their face \nis swollen and they're running to the dentist at midnight.",
+     "verbal": "We wait for the toothache to become unbearable. We do the same with our minds.",
+     "text": "On-screen text: \"PsychTale #23 - You don't need a crisis to start therapy\" \n# Visual / Animation"
+    },
+    "story": "Voiceover \n0 HOOK - see Visual Hook above We wait for the toothache to become unbearable. We do the \nsame with our minds. \n1 Small twinge - character shrugs: 'It's nothing.' A small ache. \"It's nothing, it'll go away.\" \n2 Months pass: the ache grows; character chews \non one side, avoids cold food. \nSo we adjust. Avoid certain foods. Chew on one side. Until we \ncan't ignore it anymore. \n3 Brain version: small stress cloud grows into a \nstorm; character says 'I'm fine' each time. \nOur minds work the same way. Stress, sadness, anxiety - we adjust \nand adjust until it becomes a crisis. \n4 Character visiting a counsellor early, small \ncloud, calm conversation. \nBut you don't have to wait for it to become unbearable. Talking to \nsomeone early can make things lighter - and prevent bigger pain. \n5 Character smiling, cloud tiny and manageable. Check-ups aren't just for teeth. \nEND End card: PsychTales logo + handle Save this. Comment HEAR if you'd like to know about free \nsupervised sessions. \nCaption: Mental health care isn't only for emergencies. Small check-ins matter. Have you ever waited too long to ask \nfor help?",
+    "caption": "Mental health care isn't only for emergencies. Small check-ins matter. Have you ever waited too long to ask \nfor help?"
+   },
+   "lang": "english"
+  },
+  {
+   "day": 24,
+   "topic": "Venting to a Friend vs Talking to a Counsellor",
+   "series": "Sounds Similar, Feels Different",
+   "format": "This or That carousel",
+   "tone": "Casual",
+   "pillar": "Lead gen (soft)",
+   "triggers": "Relevance + Curiosity",
+   "three_e": "Information + Emotion",
+   "hooks": {
+    "visual": "Cover: two chairs - a cozy cafe chair with a friend (left) and a calm counselling room \nchair with a notebook (right).",
+    "verbal": "Your best friend loves you. That's exactly why they can't be your therapist.",
+    "text": "Sub-line: \"Both are important. They're just different.\""
+   },
+   "slides": [
+    "Slide 1: COVER: Your best friend loves you. That's why they can't be your therapist.",
+    "Slide 2: A FRIEND: shares their own stories, takes your side, gives advice, and may get worried or hurt by what you",
+    "Slide 3: A COUNSELLOR: focuses fully on you, stays neutral, is trained in psychology, and keeps what you share",
+    "Slide 4: Friends help you feel less alone. Counsellors help you understand patterns - why the same thing keeps",
+    "Slide 5: Venting can bring relief for a moment. Counselling aims for change over time.",
+    "Slide 6: You deserve both: friends who hold your hand, and a professional space where you can say anything",
+    "Slide 7: CTA: Save this. Tag the friend who has listened to you through everything - and thank them."
+   ],
+   "caption": "Friends are irreplaceable. So is a space that's just for you. Both can exist in your life. Who's your go-\nto person when things get hard?",
+   "seo": "therapy vs friends, why therapy, counselling benefits, mental health support, talking \nto someone",
+   "tale": {
+    "n": 24,
+    "title": "The Friend With a Flashlight",
+    "theme": "What a Counsellor Actually Does |",
+    "length": "55-60 sec",
+    "tone": "Concerned",
+    "hooks": {
+     "visual": "A dark forest. A character is lost. Someone appears holding a flashlight - they don't \ncarry the character, they walk beside them, lighting the path.",
+     "verbal": "A counsellor doesn't walk the path for you. They hold the flashlight.",
+     "text": "On-screen text: \"PsychTale #24 - What counselling actually is\" \n# Visual / Animation"
+    },
+    "story": "Voiceover \n0 HOOK - see Visual Hook above A counsellor doesn't walk the path for you. They hold the \nflashlight. \n1 Lost character trying random paths, tripping \nover roots. \nSometimes life feels like a dark forest. You keep trying paths, but \nthey all loop back to the same place. \n2 Friends shout directions from far away: 'Go \nleft!' 'No, right!' \nFriends love you and give directions - but they're shouting from \noutside the forest, based on their own paths. \n3 Counsellor arrives with a flashlight, walks \nbeside the character. \nA counsellor walks beside you with a flashlight. They don't choose \nthe path for you. They help you see what's there. \n4 Flashlight reveals the roots (patterns) the \ncharacter kept tripping on. \nTogether you notice the roots you keep tripping over - the \npatterns, the old beliefs - so you can step around them. \n5 Character finds the clearing; counsellor steps \nback smiling. \nAnd one day, you find your own way out. That's the goal. \nEND End card: PsychTales logo + handle Follow for more PsychTales. Free supervised sessions - link in bio. \nCaption: Counselling is not advice-giving. It's helping you see clearly enough to choose your own path.",
+    "caption": "Counselling is not advice-giving. It's helping you see clearly enough to choose your own path."
+   },
+   "lang": "english"
+  },
+  {
+   "day": 25,
+   "topic": "5 Grounding Techniques When Panic Hits",
+   "series": "Notes from the Trainee Chair",
+   "format": "Tutorial carousel",
+   "tone": "Concerned",
+   "pillar": "Lead gen (CALM)",
+   "triggers": "Value + Emotion",
+   "three_e": "Information",
+   "hooks": {
+    "visual": "Cover: a snow globe being shaken, then settling. Headline: 'When your mind is a \nshaken snow globe.'",
+    "verbal": "Heart racing? Do this in the next 60 seconds.",
+    "text": "Sub-line: \"Save it now so it's there when you need it.\""
+   },
+   "slides": [
+    "Slide 1: COVER: Heart racing? Do this in the next 60 seconds. | 5 grounding techniques",
+    "Slide 2: 1. 5-4-3-2-1: Name 5 things you see, 4 you can touch, 3 you hear, 2 you smell, 1 you taste.",
+    "Slide 3: 2. Longer exhales: breathe in for 4, out for 6-8. A slower out-breath helps calm your body.",
+    "Slide 4: 3. Cold touch: hold something cold or splash cool water on your face and wrists.",
+    "Slide 5: 4. Feet on the floor: press your feet down, notice the ground holding you. Say: \"I'm here. I'm safe right",
+    "Slide 6: 5. Name it: \"This is anxiety. It feels awful, but it will pass.\" Naming a feeling can reduce its intensity.",
+    "Slide 7: CTA: Save this for an anxious moment. Send it to someone who gets panicky. If panic happens often, a"
+   ],
+   "caption": "Grounding doesn't make anxiety disappear - it helps you ride the wave. Which technique works \nbest for you?",
+   "seo": "grounding techniques, panic attack help, 5 4 3 2 1 technique, anxiety relief, calm \ndown fast",
+   "tale": {
+    "n": 25,
+    "title": "The Snow Globe",
+    "theme": "Anxiety & Grounding |",
+    "length": "55-60 sec",
+    "tone": "Concerned (calm)",
+    "hooks": {
+     "visual": "A snow globe with a tiny house inside. A hand shakes it violently - snow swirls so thick \nyou can't see the house.",
+     "verbal": "Your mind isn't broken. It's just been shaken.",
+     "text": "On-screen text: \"PsychTale #25 - What to do when anxiety hits\" \n# Visual / Animation"
+    },
+    "story": "Voiceover \n0 HOOK - see Visual Hook above Your mind isn't broken. It's just been shaken. \n1 Shaking labelled: 'deadline', 'argument', 'bad \nnews'. \nWhen something stressful happens, your mind gets shaken like a \nsnow globe. Thoughts swirl. You can't see clearly. \n2 Character shaking the globe more to 'fix' it - \nmore chaos. \nAnd our instinct is to DO something - think harder, solve it now, \nkeep moving. But shaking more just makes more snow. \n3 Globe placed down on a table. Snow slowly \nsettles. Breathing guide appears: in 4, out 6. \nThe globe settles when you set it down. Pause. Breathe out slowly. \nFeel your feet on the floor. \n4 5-4-3-2-1 icons appear: eyes, hand, ear, nose, \nmouth. \nName 5 things you see, 4 you can touch, 3 you hear. Let your \nsenses bring you back. \n5 Snow fully settled; the little house is clear and \npeaceful. \nThe house was there all along. You just needed to let the snow \nsettle. \nEND End card: PsychTales logo + handle Save this for an anxious moment. If panic happens often, please \ntalk to a professional. Crisis in India: Tele-MANAS 14416. \nCaption: Stillness, not effort, is what lets the snow settle. Try this next time anxiety hits.",
+    "caption": "Stillness, not effort, is what lets the snow settle. Try this next time anxiety hits."
+   },
+   "lang": "english"
+  },
+  {
+   "day": 26,
+   "topic": "Calming Down vs Shutting Down",
+   "series": "Sounds Similar, Feels Different",
+   "format": "This or That carousel",
+   "tone": "Concerned",
+   "pillar": "Educational",
+   "triggers": "Novelty + Relevance",
+   "three_e": "Information + Emotion",
+   "hooks": {
+    "visual": "Cover: a laptop with a peaceful 'sleep mode' moon icon (left) vs a frozen laptop with a \nspinning loading wheel (right).",
+    "verbal": "You're not calm. You've just frozen.",
+    "text": "Sub-line: \"When 'I'm fine' actually means shutdown.\""
+   },
+   "slides": [
+    "Slide 1: COVER: You're not calm. You've frozen. | Calming down vs Shutting down",
+    "Slide 2: Under stress, our body can go into fight, flight - or FREEZE. Freeze can look calm from outside.",
+    "Slide 3: CALM: you feel present, can think clearly, and respond to people. SHUTDOWN: you feel numb, blank, far",
+    "Slide 4: Calm feels like relief. Shutdown feels like 'I can't feel anything right now.'",
+    "Slide 5: Shutdown isn't you being cold or rude. It's your nervous system pressing pause because things feel like",
+    "Slide 6: Coming back gently: move a little (stretch, walk), sip water, describe your surroundings out loud, and give",
+    "Slide 7: CTA: Save this. Send it to someone who 'goes quiet' during arguments - it might help you understand"
+   ],
+   "caption": "Going blank during a fight isn't you not caring. It might be your body protecting you. Does this \nhappen to you?",
+   "seo": "freeze response, emotional shutdown, fight flight freeze, nervous system, stress \nresponse",
+   "tale": {
+    "n": 26,
+    "title": "The Laptop That Freezes",
+    "theme": "Freeze Response / Shutdown |",
+    "length": "55-60 sec",
+    "tone": "Concerned",
+    "hooks": {
+     "visual": "A laptop with too many programs opening - then the cursor stops, the screen freezes, \nthe spinning wheel appears. The character beside it also freezes mid-sentence.",
+     "verbal": "When you go blank in an argument, you're not being cold. You're freezing.",
+     "text": "On-screen text: \"PsychTale #26 - Why you go silent when it's too much\" \n# Visual / Animation"
+    },
+    "story": "Voiceover \n0 HOOK - see Visual Hook above When you go blank in an argument, you're not being cold. You're \nfreezing. \n1 Someone shouting at the character; programs \nlabelled 'Fear', 'Hurt', 'Memories' all opening at \nonce. \nWhen things get too intense - shouting, conflict, overwhelm - your \nsystem can overload. \n2 Screen freezes; character's face blank; words \nwon't come. \nLike a laptop, your brain may freeze. You go blank. You can't \nspeak. You feel far away. \n3 Other person: 'Why aren't you saying \nanything? Don't you care?' \nOthers might think you don't care. But freezing is one of the \nbody's protective responses - alongside fight and flight. \n4 Character slowly 'restarts': wiggles fingers, sips \nwater, looks around the room, says 'I need a \nfew minutes'. \nTo restart gently: move a little, sip water, name what's around \nyou, and say \"I need a few minutes, I'll come back to this.\" \n5 Laptop reboots with a soft chime, character \nbreathes. \nYou're not broken. You just need a gentle restart. \nEND End card: PsychTales logo + handle Save this. Send it to someone who goes quiet when things get \nloud. \nCaption: Freezing isn't not caring. It's your body saying 'too much'. Does this happen to you?",
+    "caption": "Freezing isn't not caring. It's your body saying 'too much'. Does this happen to you?"
+   },
+   "lang": "english"
+  },
+  {
+   "day": 27,
+   "topic": "Therapy sirf 'pagal' logon ke liye nahi hai",
+   "series": "Ask Aashita (Hinglish)",
+   "format": "Myth or Fact carousel",
+   "tone": "Firm / protective",
+   "pillar": "Lead gen (HEAR)",
+   "triggers": "Social",
+   "three_e": "Information + Emotion",
+   "hooks": {
+    "visual": "Cover: a medicine shelf with labels 'Bukhaar - Doctor', 'Daant dard - Dentist', 'Mann ka \ndard - ??'. Question mark glowing.",
+    "verbal": "Bukhaar mein doctor ke paas jaate ho. Toh mann ke dard mein kyun nahi?",
+    "text": "Sub-line: \"Ghar waalon ko yeh dikhao.\""
+   },
+   "slides": [
+    "Slide 1: COVER: Bukhaar mein doctor. Daant dard mein dentist. Mann ke dard mein... chup?",
+    "Slide 2: India mein counselling ko lekar sabse bada darr: \"Log sochenge main pagal hoon.\"",
+    "Slide 3: Sach: counselling stress, relationships, career confusion, grief, ya bas khud ko samajhne ke liye bhi hoti",
+    "Slide 4: Counsellor tumhe judge nahi karta. Woh ek trained insaan hai jo tumhari baat bina bias ke sunta hai.",
+    "Slide 5: Help maangna weakness nahi hai. Yeh apne aap ka khayal rakhne ka ek tareeka hai.",
+    "Slide 6: Agar shuru karne mein darr lag raha hai, toh pehla step chhota rakho: ek session try karke dekho.",
+    "Slide 7: CTA: Free supervised online session (English/Hindi, 18+, non-crisis) - link in bio ya comment 'HEAR'. Save"
+   ],
+   "caption": "Mann ki sehat bhi sehat hai. Is post ko family group mein bhejne ki himmat hai? Comment karo kya \ntumhe kabhi therapy ke baare mein judge kiya gaya?",
+   "seo": "therapy stigma India, mental health Hindi, counselling in Hindi, pagal nahi, mental \nhealth awareness",
+   "tale": {
+    "n": 27,
+    "title": "Diwali Ki Safai, Mann Ki Safai (Hinglish)",
+    "theme": "Emotional Decluttering |",
+    "length": "55-60 sec",
+    "tone": "Casual",
+    "hooks": {
+     "visual": "An Indian home during Diwali cleaning - dusty cupboard opened, old things tumbling \nout. Then the camera zooms into the character's head - a cupboard full of old dusty \nfeelings.",
+     "verbal": "Ghar ki safai har saal karte ho. Mann ki safai kab ki thi aakhri baar?",
+     "text": "On-screen text: \"PsychTale #27 - Purani feelings bhi dust jama karti hain\" \n# Visual / Animation"
+    },
+    "story": "Voiceover \n0 HOOK - see Visual Hook above Ghar ki safai har saal karte ho. Mann ki safai kab ki thi aakhri \nbaar? \n1 Family cleaning: dusting fans, throwing old \nnewspapers, finding old items. \nDiwali aate hi poora ghar saaf - har kona, har almaari. \n2 Mind cupboard opens: dusty boxes labelled \n'Woh baat jo kabhi kahi nahi', 'Purana gussa', \n'Unsaid sorry'. \nPar mann ki almaari? Woh saalon se band hai. Purana gussa, \nadhoori baatein, unsaid sorry - sab wahin pada hai. \n3 Character sneezes from the dust, feeling \nheavy. \nAur yeh dust dheere dheere bhaari ho jaati hai - irritation, \nthakaan, ya bina wajah udaasi ban ke. \n4 Character takes out one box, reads it, writes in \na journal, talks to a friend. \nEk ek box nikalo. Likho. Kisi se baat karo. Jo rakhna hai rakho, jo \nchhodna hai - pyaar se chhod do. \n5 Mind cupboard clean, diya lit inside. Ghar ki tarah, mann ko bhi roshni chahiye. \nEND End card: PsychTales logo + handle Save karo. Free supervised session (English/Hindi) - comment \n'HEAR'. \nCaption: Kabhi kabhi mann ki safai ke liye kisi ke saath baat karna sabse achha jhaadu hota hai. Tumhari almaari \nmein kya pada hai?",
+    "caption": "Kabhi kabhi mann ki safai ke liye kisi ke saath baat karna sabse achha jhaadu hota hai. Tumhari almaari \nmein kya pada hai?"
+   },
+   "lang": "hinglish"
+  },
+  {
+   "day": 28,
+   "topic": "Healing Isn't Linear",
+   "series": "Notes from the Trainee Chair",
+   "format": "Problem vs Solution carousel",
+   "tone": "Concerned",
+   "pillar": "Educational",
+   "triggers": "Emotion +",
+   "three_e": "Emotion",
+   "hooks": {
+    "visual": "Cover: a messy squiggly line going up overall, with dips, labelled 'Real progress' vs a \nstraight diagonal line labelled 'What we expect'.",
+    "verbal": "Had a bad day after weeks of feeling better? You didn't go back to zero.",
+    "text": "Sub-line: \"Setbacks are part of the path.\""
+   },
+   "slides": [
+    "Slide 1: COVER: A bad day doesn't erase your progress.",
+    "Slide 2: We expect healing to look like a straight line upward. Real healing looks like a mountain road - up, down,",
+    "Slide 3: A SETBACK: a hard day, an old reaction, a trigger. A RELAPSE into old patterns doesn't mean you've failed",
+    "Slide 4: Progress shows up in small ways: you recover faster, you notice the pattern sooner, you're kinder to",
+    "Slide 5: Look back, not just forward: compare yourself to where you were 6 months ago - not to where you think",
+    "Slide 6: On hard days: \"This is a dip, not a destination.\"",
+    "Slide 7: CTA: Save this for the next dip. Send it to someone who's working hard on themselves."
+   ],
+   "caption": "Healing has seasons. Some days you bloom, some days you rest underground. Both count. What's \none small sign of progress you've noticed recently?",
+   "seo": "healing is not linear, mental health recovery, self growth, setbacks, emotional \nhealing",
+   "tale": {
+    "n": 28,
+    "title": "The Mountain Road",
+    "theme": "Healing Isn't Linear |",
+    "length": "55-60 sec",
+    "tone": "Concerned",
+    "hooks": {
+     "visual": "A car on a winding mountain road - it goes up, then curves down, then up again. A GPS \nsays 'Recalculating...'.",
+     "verbal": "Going downhill on a mountain road doesn't mean you're going back to the bottom.",
+     "text": "On-screen text: \"PsychTale #28 - For the days you feel you've gone backwards\" \n# Visual / Animation"
+    },
+    "story": "Voiceover \n0 HOOK - see Visual Hook above Going downhill on a mountain road doesn't mean you're going \nback to the bottom. \n1 Character drives uphill happily, view getting \nbetter. \nHealing feels great when you're climbing. Better days, better \nsleep, more hope. \n2 Road suddenly dips; character panics: 'I'm back \nto zero!' \nThen one bad day comes. An old reaction. A trigger. And you think: \n\"I'm back to where I started.\" \n3 Drone shot reveals the switchbacks - overall, \nthe road is still climbing. \nBut mountain roads curve. Sometimes you go down a little to go \nhigher. Zoom out - you're still far above where you began. \n4 Character notices signs: 'Recovered faster this \ntime', 'Noticed the pattern', 'Was kinder to \nmyself'. \nLook for quieter signs: you bounce back faster. You notice sooner. \nYou're kinder to yourself. \n5 Car reaches a viewpoint at sunrise. A dip is part of the road. Not the end of it. \nEND End card: PsychTales logo + handle Save this for the next 'backwards' day. Follow for more \nPsychTales. \nCaption: Healing isn't a straight line - it's a mountain road. What's one quiet sign of progress you've noticed?",
+    "caption": "Healing isn't a straight line - it's a mountain road. What's one quiet sign of progress you've noticed?"
+   },
+   "lang": "english"
+  },
+  {
+   "day": 29,
+   "topic": "Signs You Might Benefit From Talking to Someone",
+   "series": "Notes from the Trainee Chair",
+   "format": "List carousel",
+   "tone": "Concerned",
+   "pillar": "Lead gen (HEAR)",
+   "triggers": "Relevance + Value",
+   "three_e": "Emotion + Information",
+   "hooks": {
+    "visual": "Cover: a person sitting on the edge of their bed, an empty chair across from them with \na warm light. Headline: 'You don't need to wait for rock bottom.'",
+    "verbal": "You don't need to hit rock bottom to deserve support.",
+    "text": "Sub-line: \"7 quiet signs it's time to talk to someone.\""
+   },
+   "slides": [
+    "Slide 1: COVER: You don't need to hit rock bottom to deserve support.",
+    "Slide 2: 1. You've been feeling 'off' for weeks and can't explain why. 2. The same relationship problem keeps",
+    "Slide 3: 3. You're stressed all the time, even about small things. 4. You've lost interest in things you used to enjoy.",
+    "Slide 4: 5. You're going through a big change - a breakup, a move, a loss, a new job. 6. You want to understand",
+    "Slide 5: 7. You keep telling yourself \"Others have it worse, I shouldn't complain.\"",
+    "Slide 6: You don't need a 'big enough' reason. Wanting support is reason enough.",
+    "Slide 7: CTA: I offer free, supervised online sessions - 45 min, English or Hindi, 18+, non-crisis. Comment HEAR or"
+   ],
+   "caption": "Therapy isn't only for emergencies. It's also for the quiet, heavy, confusing seasons. If you've been \nwaiting for 'the right time' - this could be it.",
+   "seo": "do I need therapy, signs you need counselling, free counselling online India, mental \nhealth support, talk to someone",
+   "tale": {
+    "n": 29,
+    "title": "The Lighthouse",
+    "theme": "Reaching Out / Pro-Bono Invitation |",
+    "length": "55-60 sec",
+    "tone": "Concerned (warm)",
+    "hooks": {
+     "visual": "A small boat in rough night waters. In the distance, a lighthouse beam sweeps across \nthe sea and lands on the boat.",
+     "verbal": "A lighthouse doesn't sail out to rescue you. It just stays lit - so you know where to go.",
+     "text": "On-screen text: \"PsychTale #29 - I am here to hear\" \n# Visual / Animation"
+    },
+    "story": "Voiceover \n0 HOOK - see Visual Hook above A lighthouse doesn't sail out to rescue you. It just stays lit - so \nyou know where to go. \n1 Boat tossed by waves labelled 'stress', \n'confusion', 'heartbreak'. \nSome seasons feel like rough water. You keep rowing, but you're \nnot sure where the shore is. \n2 Character in the boat: 'I should handle this \nalone. Others have it worse.' \nAnd many of us think: \"I should manage this alone. My problems \naren't big enough.\" \n3 Lighthouse beam lands on the boat; the shore \nbecomes visible. \nA lighthouse doesn't judge how big your storm is. It just stays lit, \nso you know there's a safe place to come to. \n4 Lighthouse door with a sign: 'Free supervised \nsessions - 45 min - English/Hindi - 18+'. \nI'm Aashita, a trainee counselling psychologist. I offer free, \nsupervised online sessions - in English or Hindi - for adults going \nthrough a hard season. \n5 Boat docks gently; warm light glows. You don't need a 'big enough' reason. If you want to talk, I am \nhere to hear. \nEND End card: PsychTales logo + handle Comment HEAR or tap the link in bio. (Non-crisis support. In crisis \nin India, call Tele-MANAS 14416.) \nCaption: This is my lighthouse - free, supervised online sessions for adults (18+). No judgement, no 'big enough' \nreason needed. Comment HEAR and I'll send you the details.",
+    "caption": "This is my lighthouse - free, supervised online sessions for adults (18+). No judgement, no 'big enough' \nreason needed. Comment HEAR and I'll send you the details."
+   },
+   "lang": "english"
+  },
+  {
+   "day": 30,
+   "topic": "10 Lessons from 30 Days of PsychTales",
+   "series": "Recap",
+   "format": "Recap list carousel",
+   "tone": "Loud & excited (warm)",
+   "pillar": "Personal / community",
+   "triggers": "Value",
+   "three_e": "Information + Emotion",
+   "hooks": {
+    "visual": "Cover: a grid collage-style design (inside one slide) of tiny icons from the month - yarn \nball, battery, fence, cup, snow globe. Headline: '30 days. 10 lessons.'",
+    "verbal": "30 days of psychology in one post. Save this.",
+    "text": "Sub-line: \"Your most-saved lessons from this month.\""
+   },
+   "slides": [
+    "Slide 1: COVER: 30 days. 10 psychology lessons. Save this one.",
+    "Slide 2: 1. Overthinking loops; problem-solving has an end. 2. Avoidance wears rest's clothes.",
+    "Slide 3: 3. Anxiety is loud; intuition is calm. 4. A boundary protects you; control restricts others.",
+    "Slide 4: 5. Guilt says 'I did bad'; shame says 'I am bad'. 6. Confidence is earned; self-worth is given.",
+    "Slide 5: 7. You can love your parents and still disagree. 8. Freeze can look like calm.",
+    "Slide 6: 9. Healing isn't linear. 10. You don't need rock bottom to deserve support.",
+    "Slide 7: CTA: Which lesson hit hardest? Comment the number. Follow @psychtaleswithaashita for more"
+   ],
+   "caption": "Thank you for spending 30 days learning about your mind with me. Tell me which lesson you \nneeded most - and what you want me to talk about next month.",
+   "seo": "psychology facts, mental health tips, self improvement, psychology lessons, \nPsychTales \nPART 2 - 30 Daily Faceless Animated PsychTales \nEach one is about 55-60 seconds (about 130-150 spoken words). Left column = what to animate, right column = what \nyou say. Burn in subtitles.",
+   "tale": {
+    "n": 30,
+    "title": "The Seed Under the Soil",
+    "theme": "Invisible Growth |",
+    "length": "55-60 sec",
+    "tone": "Loud & excited (warm)",
+    "hooks": {
+     "visual": "Time-lapse of a pot of soil where nothing visibly happens - then the camera cuts \nunderground to show roots spreading rapidly in the dark.",
+     "verbal": "For weeks, it looked like nothing was happening. It was growing roots.",
+     "text": "On-screen text: \"PsychTale #30 - For anyone who feels stuck\" \n# Visual / Animation"
+    },
+    "story": "Voiceover \n0 HOOK - see Visual Hook above For weeks, it looked like nothing was happening. It was growing \nroots. \n1 Character watering a pot daily; nothing visible; \ncharacter sighs. \nYou've been trying. Showing up. Working on yourself. And it feels \nlike nothing is changing. \n2 Underground cross-section: roots spreading in \nevery direction. \nBut growth often starts where no one can see. Underground. In \nthe dark. Roots first. \n3 Roots labelled: 'Noticing patterns', 'Saying no \nonce', 'Asking for help', 'Resting without guilt'. \nEvery small step - noticing a pattern, saying one 'no', resting \nwithout guilt - is a root. \n4 A tiny sprout breaks through the soil. And one day, something breaks through. It looks sudden. It never \nwas. \n5 Sprout grows into a small plant with the \nPsychTales leaf logo. Text: '30 PsychTales. \nThank you.' \nThank you for 30 days of PsychTales. Keep growing your roots. I'll \nbe here. \nEND End card: PsychTales logo + handle Follow @psychtaleswithaashita - and comment which PsychTale \nwas your favourite. \nCaption: Invisible growth is still growth. Which PsychTale from this month stayed with you most? Season 2 starts \ntomorrow. \nPART 3 - 4 Weekly Face + Voice Videos (Sundays) \nRecord once, publish 3 ways: Reel/Short (script below), full YouTube video (outline), LinkedIn native clip. \nWeek 1 - Day 7 (Sun 06 Dec): What I Wish Everyone Knew Before Their First \nCounselling Session \nGoal: Trust + introduction. Puts a warm face and voice to the page; shows you're trained, supervised and safe. \nFormats: Reel / Short: 75-90 sec | YouTube: 6-8 min | LinkedIn: native 90-sec clip \nSet-up: Sit near a window (natural light), plants or bookshelf behind you, a cup of tea in frame. Phone at eye level. \nNeutral, calm outfit. \nFormat: Talking head - Podcast-style (off-camera question) Tone: Concerned Verbal hook type: Fear/Desire Pillar: Lead gen (HEAR) \nTriggers: Value + Curiosity 3E: Information + Emotion \nA/B test hook (pop-culture): Dear Zindagi got one thing right about therapy - and one thing very wrong. \nVISUAL HOOK \n(what they SEE, 0-1.5s) \nOpen mid-action: you place a notebook and a cup of tea on the table, look up into the \ncamera and lean in slightly, as if a client just sat down. Text pops up next to you. \nVERBAL HOOK \n(first line said / headline) \nIf you're scared of your first therapy session, I'm going to tell you exactly what \nhappens - so",
+    "caption": "Invisible growth is still growth. Which PsychTale from this month stayed with you most? Season 2 starts \ntomorrow. \nPART 3 - 4 Weekly Face + Voice Videos (Sundays) \nRecord once, publish 3 ways: Reel/Short (script below), full YouTube video (outline), LinkedIn native clip. \nWeek 1 - Day 7 (Sun 06 Dec): What I Wish Everyone Knew Before Their First \nCounselling Session \nGoal: Trust + introduction. Puts a warm face and voice to the page; shows you're trained, supervised and safe. \nFormats: Reel / Short: 75-90 sec | YouTube: 6-8 min | LinkedIn: native 90-sec clip \nSet-up: Sit near a window (natural"
+   },
+   "lang": "english"
+  }
+ ]
+}
