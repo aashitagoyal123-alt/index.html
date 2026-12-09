@@ -1,0 +1,125 @@
+/* PsychTales — one stylesheet, no framework, no tracking, no fonts fetched from anywhere. */
+:root {
+  --ink: #1d211d;
+  --ink-soft: #4b534b;
+  --paper: #fbf9f4;
+  --card: #ffffff;
+  --sage: #6d8a70;
+  --sage-dark: #4d6650;
+  --sage-wash: #eef2ec;
+  --cream: #f3efe7;
+  --line: #ded9cd;
+  --warn: #8a4b2f;
+  --max: 44rem;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; line-height: 1.2; margin: 0 0 0.5em; }
+h1 { font-size: clamp(1.9rem, 5vw, 2.7rem); letter-spacing: -0.01em; }
+h2 { font-size: clamp(1.25rem, 3vw, 1.5rem); margin-top: 1.6em; }
+h3 { font-size: 1.05rem; margin-top: 1.4em; }
+p { margin: 0 0 1em; }
+
+a { color: var(--sage-dark); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { color: var(--ink); }
+a:focus-visible, button:focus-visible, .btn:focus-visible {
+  outline: 3px solid var(--sage);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 1.15rem; }
+
+.skip {
+  position: absolute; left: -9999px; top: 0; background: var(--ink); color: #fff;
+  padding: 0.6rem 0.9rem; z-index: 10;
+}
+.skip:focus { left: 0.6rem; top: 0.6rem; }
+
+/* ---------- header ---------- */
+header.site {
+  border-bottom: 1px solid var(--line);
+  background: rgba(251, 249, 244, 0.94);
+  position: sticky; top: 0; z-index: 5;
+  backdrop-filter: blur(6px);
+}
+header.site .wrap {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 1rem; padding-top: 0.7rem; padding-bottom: 0.7rem; flex-wrap: wrap;
+}
+.brand { font-weight: 700; font-size: 1.05rem; letter-spacing: -0.01em; text-decoration: none; color: var(--ink); }
+.brand span { color: var(--sage-dark); }
+nav.site { display: flex; gap: 0.9rem; flex-wrap: wrap; font-family: system-ui, -apple-system, sans-serif; font-size: 0.83rem; }
+nav.site a { text-decoration: none; color: var(--ink-soft); }
+nav.site a[aria-current="page"] { color: var(--ink); font-weight: 600; }
+
+/* ---------- blocks ---------- */
+.hero { padding: 2.6rem 0 1rem; }
+.hero p.lede { font-size: 1.16rem; color: var(--ink-soft); max-width: 34rem; }
+.kicker {
+  font-family: system-ui, -apple-system, sans-serif; font-size: 0.72rem; letter-spacing: 0.09em;
+  text-transform: uppercase; color: var(--sage-dark); margin-bottom: 0.7rem;
+}
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  padding: 1.1rem 1.2rem; margin: 1rem 0;
+}
+.card.accent { border-left: 4px solid var(--sage); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.9rem; margin: 1.2rem 0; }
+.muted { color: var(--ink-soft); }
+.small { font-size: 0.87rem; }
+
+ul.plain { padding-left: 1.1rem; margin: 0 0 1em; }
+ul.plain li { margin-bottom: 0.45rem; }
+
+.crisis {
+  border: 1px solid var(--warn); border-left-width: 5px; border-radius: 10px;
+  background: #fdf4ee; padding: 1rem 1.15rem; margin: 1.4rem 0;
+}
+.crisis strong { color: var(--warn); }
+
+.btn {
+  display: inline-block; font-family: system-ui, -apple-system, sans-serif; font-size: 0.88rem;
+  padding: 0.55rem 1rem; border-radius: 8px; text-decoration: none;
+  border: 1px solid var(--sage-dark); color: var(--sage-dark); background: transparent;
+}
+.btn.solid { background: var(--sage-dark); color: #fff; border-color: var(--sage-dark); }
+.btn:hover { background: var(--sage-wash); color: var(--ink); }
+.btn.solid:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+footer.site {
+  border-top: 1px solid var(--line); margin-top: 2.6rem; padding: 1.6rem 0 2.4rem;
+  font-family: system-ui, -apple-system, sans-serif; font-size: 0.82rem; color: var(--ink-soft);
+}
+footer.site p { margin: 0 0 0.5rem; }
+footer.site a { color: var(--sage-dark); }
+
+blockquote {
+  margin: 1.4rem 0; padding: 0.2rem 0 0.2rem 1.1rem; border-left: 3px solid var(--line);
+  color: var(--ink-soft); font-style: italic;
+}
+
+dl.faq { margin: 1rem 0; }
+dl.faq dt { font-weight: 700; margin-top: 1.1rem; }
+dl.faq dd { margin: 0.25rem 0 0; color: var(--ink-soft); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+
+@media print {
+  header.site, footer.site .navish { display: none; }
+  body { background: #fff; }
+}
