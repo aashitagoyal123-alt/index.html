@@ -3187,10 +3187,30 @@ function renderOllamaModels(models) {
   row.classList.remove('hidden');
 }
 
+function persistOllamaSelection() {
+  const model = ((document.getElementById('aiModel') || {}).value || '').trim();
+  if (!model) return;
+  const detailBox = document.getElementById('ollamaLocalDetail');
+  const baseField = document.getElementById('aiBaseUrl');
+  const cfg = {
+    provider: 'ollama',
+    model,
+    ollamaBase: ((baseField && baseField.value) || '').trim(),
+    localDetail: !!(detailBox && detailBox.checked),
+    key: ''
+  };
+  try {
+    localStorage.setItem(AI_STORE, JSON.stringify(cfg));
+  } catch (_) { /* the banner in Chat already says storage is broken */ }
+  const stateEl = document.getElementById('aiSetupState');
+  if (stateEl) stateEl.textContent = `· ${model} on this laptop${cfg.localDetail ? ' · full detail allowed' : ''}`;
+}
+
 function pickOllamaModel() {
   const pick = document.getElementById('ollamaModelPick');
   const field = document.getElementById('aiModel');
   if (pick && field) field.value = pick.value;
+  persistOllamaSelection();
 }
 
 async function findOllamaModels() {
@@ -3239,7 +3259,11 @@ async function findOllamaModels() {
   }
   const pick = document.getElementById('ollamaModelPick');
   if (pick) pickOllamaModel();
-  setOllamaStatus(['✓ ' + models.length + ' model' + (models.length === 1 ? '' : 's') + ' on this laptop: ' + models.map(m => m.name).join(', ') + '. Press Save, then ask it something.']);
+  // Saving here is not laziness: pressing Find my models and then typing a question
+  // without pressing Save failed with "no model connected", which reads like a lie.
+  persistOllamaSelection();
+  const chosen = (document.getElementById('aiModel') || {}).value || '';
+  setOllamaStatus(['✓ ' + models.length + ' model' + (models.length === 1 ? '' : 's') + ' on this laptop: ' + models.map(m => m.name).join(', ') + '.', chosen ? 'Using ' + chosen + ' — saved. Ask it something.' : '']);
   return models;
 }
 
