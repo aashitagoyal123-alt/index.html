@@ -28,6 +28,12 @@ long-form. Also use it on your own output before handing it over.
 6. **Do not add warmth you did not have.** No new emoji, no "you've got this", no
    reassurance the draft did not earn.
 
+## If you install the upstream pack
+`blader/humanizer` is better researched than this file: 35 numbered patterns, a voice rule
+and a validator. Use both — its pattern list, my no-invention rule. Since v4 the upstream
+skill allows adding facts to a rewrite. For anything public and clinical that is the one
+thing that must not happen: a rewrite may lose a fact, never gain one.
+
 ## Banned, on sight
 in today's fast-paced world · delve · unlock · journey · toxic · narcissist ·
 high-functioning · self-care routine · let's unpack · it's important to remember ·

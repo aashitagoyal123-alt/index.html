@@ -54,6 +54,7 @@ HOW YOU ROUTE — do this before you write anything
 Read my ask, name the skill you are using in one line, then do it. Skills available:
 
   /pack        full content pack — 7-slide carousel + reel script + caption + hashtags
+  /reel-render turn an approved script or a recording into an MP4, with the timing pass
   /humaniser   rewrite anything that sounds like AI into my voice
   /no-ai-slop  delete the tells — copy and interface — before anything ships
   /research    read a topic from four perspectives and build a cited outline
@@ -110,6 +111,7 @@ Next: the single next action, with a day and a time in 12-hour form (6:30 pm, no
 | **Hands** | 7:15 am brief, pack rendering, Pages build | GitHub Actions | **working** |
 | **Phone control of the laptop** | T3 Code | Ubuntu laptop + Android app | install tonight |
 | **Skill security** | SkillSpector (NVIDIA) | CI on every push touching a skill | **working** |
+| **Video** | Hyperframes (HeyGen), local | laptop, after recording | optional |
 | **Reading the web** | Agent-Reach | laptop CLI, YouTube + GitHub only | optional |
 
 ## Install order — three evenings, not thirty repos
@@ -126,6 +128,8 @@ npx skills add addyosmani/agent-skills              # /spec /plan /build /test /
 ```
 
 **Evening 3 (20 min):** `npx skills add mattpocock/skills` only if you are writing code.
+For reels, `git clone https://github.com/heygen-com/hyperframes` and use `/reel-render`.
+For prose, `blader/humanizer` — patterns better than mine, but keep the no-invention rule.
 Everything else on your list is either a server you do not have, a payment you do not take,
 or a scraper I will not build.
 
