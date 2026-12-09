@@ -150,5 +150,18 @@
       "No Devanagari — Roman script only: typed on an Android keyboard, read on a small screen.",
       "Hinglish must sound spoken, not translated. If a line would not come out of her mouth, write it in English instead."
     ]
+  },
+  "credentials": {
+    "_note": "One place that decides how she is described. stage = trainee | early-career | registered. When her status changes, change this file and every agent, pack and page follows. Never describe her as licensed while stage is trainee.",
+    "stage": "trainee",
+    "disclosure": "Trainee Counselling Psychologist (supervised) — educational only",
+    "supervisor": "",
+    "registration": "",
+    "supervision_required": true,
+    "stages": {
+      "trainee": "In a supervised Masters programme. Disclosure must say trainee and supervised.",
+      "early-career": "Qualified and working, still under regular supervision. Disclosure says Counselling Psychologist and names supervision if she wants.",
+      "registered": "Registered with the RCI (or state council where applicable). Disclosure may name the registration number; still not a diagnosis service."
+    }
   }
 }
