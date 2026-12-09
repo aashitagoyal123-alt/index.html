@@ -55,6 +55,7 @@ Read my ask, name the skill you are using in one line, then do it. Skills availa
 
   /pack        full content pack — 7-slide carousel + reel script + caption + hashtags
   /reel-render turn an approved script or a recording into an MP4, with the timing pass
+  /dictate     get a session note out of my head and into the encrypted vault, local engine only
   /humaniser   rewrite anything that sounds like AI into my voice
   /no-ai-slop  delete the tells — copy and interface — before anything ships
   /research    read a topic from four perspectives and build a cited outline
@@ -111,7 +112,8 @@ Next: the single next action, with a day and a time in 12-hour form (6:30 pm, no
 | **Hands** | 7:15 am brief, pack rendering, Pages build | GitHub Actions | **working** |
 | **Phone control of the laptop** | T3 Code | Ubuntu laptop + Android app | install tonight |
 | **Skill security** | SkillSpector (NVIDIA) | CI on every push touching a skill | **working** |
-| **Video** | Hyperframes (HeyGen), local | laptop, after recording | optional |
+| **Video** | Hyperframes (HeyGen) + bang-motion, local | laptop, after recording | optional |
+| **Dictation** | OpenWhisper, local engines only | laptop | optional, high value |
 | **Reading the web** | Agent-Reach | laptop CLI, YouTube + GitHub only | optional |
 
 ## Install order — three evenings, not thirty repos
