@@ -34,6 +34,9 @@ jobs:
           uv tool install --python 3.13 git+https://github.com/NVIDIA/skillspector.git
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
+      - name: Skills baked into the app match the source files
+        run: python ai/build_skills_data.py --check
+
       - name: Scan every skill we ship
         run: |
           set +e
