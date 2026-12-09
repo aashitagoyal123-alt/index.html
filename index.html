@@ -6,11 +6,11 @@
   <meta name="theme-color" content="#2f4a3e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="PsychTales" />
+  <meta name="apple-mobile-web-app-title" content="Life OS" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
-  <title>PsychTales Studio — Trainee content + practice OS</title>
+  <title>Life OS — practice, content and dissertation, on one device</title>
   <style>
     :root {
       --bg: #f5f3ed;
@@ -211,11 +211,12 @@
   <header>
     <div class="brand">
       <img src="icons/icon-192.png" alt="" width="28" height="28" style="border-radius:7px;" />
-      PsychTales Studio
+      Life OS
       <span class="pill">Trainee · Pro bono · IG + YT</span>
     </div>
     <nav id="mainNav">
       <button type="button" data-tab="hq" class="active" onclick="showTab('hq', this)">🧠 HQ & Inbox</button>
+      <button type="button" data-tab="chat" onclick="showTab('chat', this)">💬 Chat</button>
       <button type="button" data-tab="practice" onclick="showTab('practice', this)">🛋️ Practice</button>
       <button type="button" data-tab="studio" onclick="showTab('studio', this)">🎬 AI Agent</button>
       <button type="button" data-tab="skills" onclick="showTab('skills', this)">📚 Skills</button>
@@ -366,6 +367,58 @@
     </section>
 
     <!-- TAB 2: STILLWELL THERAPY PRACTICE MANAGER -->
+    <section id="tab-chat" class="hidden">
+      <div class="section-head">
+        <h2>💬 Chat</h2>
+        <p class="muted">The assistant, inside the app. It carries your rules: no diagnosis, no numbers, no client data, no Sunday.</p>
+      </div>
+
+      <div class="card">
+        <details id="aiSetupBox">
+          <summary style="cursor:pointer;"><strong>⚙️ Connect a model</strong> <span class="muted" id="aiSetupState" style="font-size:0.82rem;"></span></summary>
+          <div style="margin-top:10px;">
+            <label class="field-label" for="aiProvider">Provider</label>
+            <select id="aiProvider" onchange="onProviderChange()">
+              <option value="openrouter">OpenRouter — has free models</option>
+              <option value="groq">Groq — free tier, very fast</option>
+              <option value="custom">Custom — any OpenAI-compatible URL</option>
+            </select>
+
+            <label class="field-label" for="aiModel">Model id</label>
+            <input id="aiModel" placeholder="meta-llama/llama-3.3-70b-instruct:free" />
+            <p class="muted" style="margin:4px 0 10px;font-size:0.78rem;">Free model ids are renamed often. If you get a 404, copy a current id from your provider's model list.</p>
+
+            <div id="aiBaseRow">
+              <label class="field-label" for="aiBaseUrl">Base URL (custom only)</label>
+              <input id="aiBaseUrl" placeholder="https://your-host/v1/chat/completions" />
+            </div>
+
+            <label class="field-label" for="aiKey">API key</label>
+            <input id="aiKey" type="password" placeholder="sk-… (stored on this device only)" autocomplete="off" />
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+              <button type="button" class="btn" onclick="saveAISetup()">Save on this device</button>
+              <button type="button" class="btn btn-outline" onclick="forgetAISetup()">Forget key</button>
+            </div>
+            <div class="warn-box" style="margin-top:12px;">
+              <strong>What leaves this device, and what does not.</strong> Only the text you type in the chat box below is sent to your provider. The key is kept in a separate storage slot, so it is <em>never</em> inside a backup or the encrypted vault. The chat history is <strong>not saved at all</strong> — reload and it is gone, because a saved transcript of your thinking is another thing to protect.
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div class="card">
+        <div id="chatLog" style="display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow:auto;margin-bottom:10px;"></div>
+        <textarea id="chatInput" rows="3" placeholder="Ask for a pack, a plan, an explanation, or what to do next…"></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+          <button type="button" class="btn" id="chatSendBtn" onclick="sendChat()">Send</button>
+          <button type="button" class="btn btn-outline" onclick="clearChat()">Clear</button>
+          <button type="button" class="btn btn-outline" onclick="copyRouterPrompt()">📋 Copy the rules instead</button>
+        </div>
+        <p class="muted" style="margin:8px 0 0;font-size:0.8rem;">No model connected? Copy the rules into Arena, Hermes or any assistant — the same prompt, the same behaviour.</p>
+      </div>
+    </section>
+
     <section id="tab-practice" class="hidden">
       <div id="reschedulePanel" class="card hidden" style="border:2px solid var(--accent);">
         <h3 style="margin-top:0;">📅 Reschedule <span id="rsCode"></span></h3>
@@ -1107,7 +1160,7 @@
           <strong>What goes in that folder:</strong> the encrypted <code>.onewell</code> vault and rendered packs (<code>slide_*.png</code>, MP4). <strong>Never</strong> a plain-text client list, and never a note with a name in it — Syncthing shares files, it does not encrypt them.
         </div>
         <p class="muted" style="margin:0 0 6px;" id="syncAge">—</p>
-        <p class="muted" style="margin:0 0 6px;font-size:0.82rem;">The vault always saves as <code>psychtales-vault.onewell</code> — the same name every time — so Syncthing updates one file on the other device instead of filling the folder with dated copies. Drop it in <code>~/PsychTales/vault/</code>. It carries your client records and clinical notes, encrypted with the password you type. If you lose that password, the file is unreadable — by you too.</p>
+        <p class="muted" style="margin:0 0 6px;font-size:0.82rem;">The vault always saves as <code>life-os-vault.onewell</code> — the same name every time — so Syncthing updates one file on the other device instead of filling the folder with dated copies. Drop it in <code>~/PsychTales/vault/</code>. It carries your client records and clinical notes, encrypted with the password you type. If you lose that password, the file is unreadable — by you too.</p>
         <button type="button" class="btn btn-outline btn-sm" onclick="markVaultExported()">✅ I just put a fresh vault in the folder</button>
       </div>
 
@@ -1125,16 +1178,16 @@
           <div class="step-card">
             <strong>1️⃣ Install App via Brave (30 Seconds on Both Devices):</strong><br/>
             <span class="muted">
-              • <strong>Linux Brave:</strong> Click the button below (or click the small <strong>Install icon <code>[↓]</code> inside Brave's address bar</strong> on the right, or <strong>☰ Menu → Save and share → Install Onewell...</strong>). Tick <em>"Create shortcut"</em> → it opens in its own app window with no browser tabs!<br/>
+              • <strong>Linux Brave:</strong> Click the button below (or click the small <strong>Install icon <code>[↓]</code> inside Brave's address bar</strong> on the right, or <strong>☰ Menu → Save and share → Install Life OS...</strong>). Tick <em>"Create shortcut"</em> → it opens in its own app window with no browser tabs!<br/>
               • <strong>Android Brave:</strong> Open this link in Brave → tap <strong>⋮ (bottom-right menu in Brave)</strong> → tap <strong>"Install app"</strong> (or "Add to Home screen").<br/>
-              • <strong>🦁 Critical Brave Tip (Do Once!):</strong> In Brave Settings → <em>Brave Shields &amp; privacy</em> → do <strong>NOT</strong> turn on <em>"Clear browsing data / site data on exit"</em> for this site, otherwise Brave will wipe your saved local tasks/clients when you close the app! (Regular Brave ad-blocking Shields ON is 100% fine—Onewell has zero trackers.)
+              • <strong>🦁 Critical Brave Tip (Do Once!):</strong> In Brave Settings → <em>Brave Shields &amp; privacy</em> → do <strong>NOT</strong> turn on <em>"Clear browsing data / site data on exit"</em> for this site, otherwise Brave will wipe your saved local tasks/clients when you close the app! (Regular Brave ad-blocking Shields ON is 100% fine—Life OS has zero trackers.)
             </span><br/>
             <button id="btnInstallCard" type="button" class="btn btn-install btn-sm" onclick="promptNativeInstall()">🦁 Install in Brave Now</button>
           </div>
 
           <div class="step-card">
             <strong>2️⃣ Optional Native Linux Desktop Engine (Local Reel + Carousel Maker):</strong><br/>
-            <span class="muted">Opens Onewell in a dedicated <strong>Brave app window</strong> offline AND adds a popup launcher that renders 7 PNGs + Voiceover + Reel MP4 straight into <code>~/Desktop/Onewell-Packs</code>:</span><br/>
+            <span class="muted">Opens Life OS in a dedicated <strong>Brave app window</strong> offline AND adds a popup launcher that renders 7 PNGs + Voiceover + Reel MP4 straight into <code>~/Desktop/life-os-packs</code>:</span><br/>
             <code style="display:block;margin-top:6px;padding:8px;">curl -fsSL https://raw.githubusercontent.com/aashitagoyal123-alt/index.html/main/install-linux.sh | bash</code>
           </div>
 
@@ -1229,10 +1282,13 @@
 </div>
 
 <script>
-const DB_KEY = 'onewell.therapist.os.v1';
+// Renamed from 'onewell.therapist.os.v1' when the app became Life OS. The old key is
+// still read once and copied across, because a rename must never look like data loss.
+const DB_KEY = 'lifeos.therapist.os.v1';
+const LEGACY_DB_KEY = 'onewell.therapist.os.v1';
 let deferredInstallPrompt = null;
 
-// Register Service Worker so Chrome/Edge/Android/iOS recognize Onewell as an installable offline-capable app
+// Register Service Worker so Chrome/Edge/Android/iOS recognize Life OS as an installable offline-capable app
 if ('serviceWorker' in navigator && !window.location.search.includes('mode=client')) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -1263,7 +1319,7 @@ async function promptNativeInstall() {
     deferredInstallPrompt = null;
   } else {
     showTab('install');
-    alert('To install in Brave right now:\n• Linux Brave: click the Install icon in the right side of the URL bar (or ☰ Menu → Save and share → Install Onewell...).\n• Android Brave: tap ⋮ (bottom-right menu) → Install app.');
+    alert('To install in Brave right now:\n• Linux Brave: click the Install icon in the right side of the URL bar (or ☰ Menu → Save and share → Install Life OS...).\n• Android Brave: tap ⋮ (bottom-right menu) → Install app.');
   }
 }
 
@@ -1332,7 +1388,7 @@ const DEFAULT_STATE = {
   tasks: [
     {
       id: 1,
-      title: 'Install Onewell on Phone & Laptop (see 📲 Install & Sync tab)',
+      title: 'Install Life OS on Phone & Laptop (see 📲 Install & Sync tab)',
       dept: '🧠 Life',
       priority: '1',
       due: todayISTDateStr(),
@@ -1439,10 +1495,15 @@ let state = loadState();
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(DB_KEY);
+    let raw = localStorage.getItem(DB_KEY);
+    let migrated = false;
+    if (!raw) {
+      raw = localStorage.getItem(LEGACY_DB_KEY);
+      migrated = Boolean(raw);
+    }
     if (!raw) return deepClone(DEFAULT_STATE);
     const parsed = JSON.parse(raw);
-    return {
+    const loaded = {
       tasks: Array.isArray(parsed.tasks) ? parsed.tasks : DEFAULT_STATE.tasks,
       clients: Array.isArray(parsed.clients) ? parsed.clients.map(c => ({
         consentPolicy: Boolean(c.consentPolicy ?? c.consent),
@@ -1464,6 +1525,13 @@ function loadState() {
       meta: { ...DEFAULT_STATE.meta, ...(parsed.meta || {}) },
       settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) }
     };
+    if (migrated) {
+      try {
+        localStorage.setItem(DB_KEY, raw);
+        localStorage.removeItem(LEGACY_DB_KEY);
+      } catch (_) { /* out of space: the value is still in memory */ }
+    }
+    return loaded;
   } catch (_) {
     return deepClone(DEFAULT_STATE);
   }
@@ -1475,7 +1543,7 @@ function save() {
 }
 
 function showTab(id, btnEl) {
-  ['hq', 'practice', 'skills', 'calendar', 'studio', 'telos', 'safety', 'dissertation', 'doctor', 'install', 'settings'].forEach(t => {
+  ['hq', 'chat', 'practice', 'skills', 'calendar', 'studio', 'telos', 'safety', 'dissertation', 'doctor', 'install', 'settings'].forEach(t => {
     const el = document.getElementById('tab-' + t);
     if (el) el.classList.toggle('hidden', t !== id);
   });
@@ -1489,6 +1557,7 @@ function showTab(id, btnEl) {
   if (id === 'dissertation') renderDissertation();
   if (id === 'telos') renderTelos();
   if (id === 'skills') renderSkills();
+  if (id === 'chat') renderChat();
 }
 
 // Live Agent Inbox: reads open GitHub Issues created by the 8 AM ContentOS workflow (works with zero token on public repo!)
@@ -1641,7 +1710,7 @@ function downloadICS(id) {
   const ics = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Onewell Stillwell//Therapist OS//EN',
+    'PRODID:-//Life OS//Therapist OS//EN',
     'BEGIN:VEVENT',
     `UID:${uid}`,
     `DTSTAMP:${dt}`,
@@ -1677,7 +1746,7 @@ function printInvoice(id) {
       <p><strong>UPI ID:</strong> <code>${esc(upi)}</code></p>
       <p><a href="${esc(upiUri)}" style="color:#2f4a3e;font-weight:600;">📲 Open in UPI App (₹${esc(c.fee)})</a></p>
       <hr style="border:none;border-top:1px solid #e0ddd5;margin:20px 0;"/>
-      <small style="color:#5f6c65;">Confidential Professional Receipt • Generated locally via Onewell Stillwell Practice Manager.<br/>Note: Consult your Chartered Accountant regarding GST/tax applicability for your practice structure.</small>
+      <small style="color:#5f6c65;">Confidential Professional Receipt • Generated locally via Life OS Practice Manager.<br/>Note: Consult your Chartered Accountant regarding GST/tax applicability for your practice structure.</small>
       <script>window.print();<\/script>
 </body></html>`);
   w.document.close();
@@ -1881,7 +1950,7 @@ async function exportEncryptedVault() {
     // One stable name, not a dated one: Syncthing then updates a single file on
     // the other device instead of filling the folder with copies. The date lives
     // inside the file.
-    a.download = 'psychtales-vault.onewell';
+    a.download = 'life-os-vault.onewell';
     a.click();
     status.textContent = '✅ Encrypted vault downloaded. Drop it in the Syncthing folder (~/PsychTales/vault) and it lands on the other device by itself.';
     state.meta.lastBackupAt = new Date().toISOString();
@@ -1997,7 +2066,7 @@ function saveSettings() {
 }
 
 function exportAllToAnytype() {
-  let md = `# Onewell Therapist HQ Snapshot (${todayISTDateStr()})\n\n## 🔥 Open Priority Queue\n`;
+  let md = `# Life OS Therapist HQ Snapshot (${todayISTDateStr()})\n\n## 🔥 Open Priority Queue\n`;
   state.tasks.filter(t => !t.done).forEach(t => {
     md += `- [ ] [P${t.priority}] ${t.title} (${t.dept}) — Due: ${t.due}\n`;
   });
@@ -2021,7 +2090,7 @@ function exportAllToAnytype() {
   const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `Anytype-Onewell-HQ-${todayISTDateStr()}.md`;
+  a.download = `anytype-life-os-hq-${todayISTDateStr()}.md`;
   a.click();
 }
 
@@ -2706,6 +2775,233 @@ function reopenTask(id) {
   save();
   renderDoneHistory();
   toast('Task moved back to your Priority Queue.');
+}
+
+/* ============================================================
+   CHAT — the assistant inside the app, with the rules attached
+   ============================================================
+   Three decisions, made deliberately:
+
+   1. The key lives in its own storage slot, never in `state`, so it cannot ride
+      along inside a backup file or the encrypted vault.
+   2. History is in memory only. A saved transcript of a psychologist's prompts is
+      another clinical artefact to protect, and it buys nothing.
+   3. Anything that looks like a client code or a phone number is refused before
+      it reaches the network. The firewall that guards the content studio guards
+      this box too, because people forget which text box they are typing in.
+   ============================================================ */
+const AI_STORE = 'lifeos.ai.v1';
+let chatMessages = [];
+let chatBusy = false;
+
+const AI_PROVIDERS = {
+  openrouter: {
+    url: 'https://openrouter.ai/api/v1/chat/completions',
+    model: 'meta-llama/llama-3.3-70b-instruct:free',
+    signup: 'openrouter.ai — free models, no card'
+  },
+  groq: {
+    url: 'https://api.groq.com/openai/v1/chat/completions',
+    model: 'llama-3.3-70b-versatile',
+    signup: 'console.groq.com — free tier, no card'
+  },
+  custom: { url: '', model: '', signup: 'your own endpoint' }
+};
+
+function aiSetup() {
+  try {
+    return JSON.parse(localStorage.getItem(AI_STORE) || '{}');
+  } catch (_) {
+    return {};
+  }
+}
+
+function renderAISetup() {
+  const cfg = aiSetup();
+  const provider = document.getElementById('aiProvider');
+  const model = document.getElementById('aiModel');
+  const key = document.getElementById('aiKey');
+  const base = document.getElementById('aiBaseUrl');
+  if (!provider) return;
+  provider.value = cfg.provider || 'openrouter';
+  model.value = cfg.model || (AI_PROVIDERS[provider.value] || {}).model || '';
+  model.placeholder = (AI_PROVIDERS[provider.value] || {}).model || 'model id';
+  key.value = cfg.key || '';
+  base.value = cfg.baseUrl || '';
+  syncProviderFields();
+
+  const stateEl = document.getElementById('aiSetupState');
+  if (stateEl) {
+    stateEl.textContent = cfg.key
+      ? `· connected: ${cfg.provider || 'custom'}${cfg.model ? ' / ' + cfg.model : ''}`
+      : '· no model connected';
+  }
+  const box = document.getElementById('aiSetupBox');
+  if (box) box.open = !cfg.key;
+}
+
+// Changing the provider updates what depends on it. It must never rewrite the
+// selection back to the saved value, which is what made the custom URL row unreachable.
+let shownProvider = 'openrouter';
+
+function onProviderChange() {
+  const provider = document.getElementById('aiProvider').value;
+  const model = document.getElementById('aiModel');
+  const preset = AI_PROVIDERS[provider] || {};
+  const previousPreset = AI_PROVIDERS[shownProvider] || {};
+  model.placeholder = preset.model || 'model id';
+  // Replace the model only when the field still holds the previous provider's default,
+  // or nothing at all: a model the user typed herself is never overwritten.
+  if (!model.value || model.value === previousPreset.model) {
+    model.value = preset.model || '';
+  }
+  shownProvider = provider;
+  syncProviderFields();
+}
+
+function syncProviderFields() {
+  const provider = document.getElementById('aiProvider');
+  const baseRow = document.getElementById('aiBaseRow');
+  if (baseRow && provider) {
+    baseRow.style.display = provider.value === 'custom' ? '' : 'none';
+  }
+}
+
+function saveAISetup() {
+  const provider = document.getElementById('aiProvider').value;
+  const cfg = {
+    provider,
+    model: document.getElementById('aiModel').value.trim() || (AI_PROVIDERS[provider] || {}).model,
+    baseUrl: document.getElementById('aiBaseUrl').value.trim(),
+    key: document.getElementById('aiKey').value.trim()
+  };
+  if (!cfg.key) return toast('Paste an API key first — the chat cannot invent one.');
+  localStorage.setItem(AI_STORE, JSON.stringify(cfg));
+  renderAISetup();
+  renderChat();
+  toast('Saved on this device. It is not in any backup, because it is not in the app data.');
+}
+
+function forgetAISetup() {
+  localStorage.removeItem(AI_STORE);
+  document.getElementById('aiKey').value = '';
+  renderAISetup();
+  renderChat();
+  toast('Key forgotten.');
+}
+
+function chatBubble(role, text) {
+  const mine = role === 'user';
+  return `<div style="align-self:${mine ? 'flex-end' : 'flex-start'};max-width:92%;padding:10px 12px;border-radius:12px;font-size:0.88rem;line-height:1.55;white-space:pre-wrap;border:1px solid var(--line);background:${mine ? 'var(--accent-soft, #eef2ed)' : 'var(--panel, #fff)'};">${esc(text)}</div>`;
+}
+
+function renderChat() {
+  const log = document.getElementById('chatLog');
+  if (!log || !document.getElementById('aiProvider')) return;
+  renderAISetup();
+  const cfg = aiSetup();
+  let html = '';
+  if (!cfg.key) {
+    html += `<div class="warn-box"><strong>No model connected yet.</strong> Two honest options: connect a free provider above, or tap <em>Copy the rules instead</em> and paste them into Arena or Hermes. The second one costs nothing and knows your practice better.</div>`;
+  }
+  if (!chatMessages.length) {
+    html += `<p class="muted" style="margin:0;">Try: “write Wednesday's carousel about exam-season comparison”, “what does my week look like”, or “explain learned helplessness like I'm 16 — then tell me where my explanation breaks”.</p>`;
+  }
+  chatMessages.forEach(m => { html += chatBubble(m.role, m.text); });
+  if (chatBusy) html += `<p class="muted" style="margin:0;">…thinking</p>`;
+  log.innerHTML = html;
+  log.scrollTop = log.scrollHeight;
+}
+
+function clearChat() {
+  chatMessages = [];
+  renderChat();
+  toast('Cleared. It was never saved, so nothing else to erase.');
+}
+
+function chatFirewall(text) {
+  if (/\bCL-\d{2,4}[A-Z]?\b/i.test(text)) {
+    return 'That contains a client code. Codes never leave this device — not to GitHub, not to a model. Describe the pattern instead: “a client who …”.';
+  }
+  if (/(\+?91[\s-]?)?[6-9]\d{9}\b/.test(text)) {
+    return 'That looks like a phone number. Remove it — nothing here should carry an identifier.';
+  }
+  return '';
+}
+
+async function sendChat() {
+  const input = document.getElementById('chatInput');
+  const text = (input.value || '').trim();
+  if (!text) return;
+  if (chatBusy) return toast('Still waiting on the last answer.');
+
+  const blocked = chatFirewall(text);
+  if (blocked) return toast(blocked);
+
+  const cfg = aiSetup();
+  if (!cfg.key) {
+    renderChat();
+    return toast('No model connected. Copy the rules instead — it works right now.');
+  }
+
+  chatMessages.push({ role: 'user', text });
+  input.value = '';
+  chatBusy = true;
+  renderChat();
+
+  const provider = AI_PROVIDERS[cfg.provider] || AI_PROVIDERS.custom;
+  const url = cfg.provider === 'custom' ? cfg.baseUrl : provider.url;
+  const model = cfg.model || provider.model;
+  if (!url) {
+    chatBusy = false;
+    chatMessages.push({ role: 'assistant', text: 'No endpoint saved. Add the base URL for a custom provider.' });
+    return renderChat();
+  }
+
+  const system = `${skillsLibrary().prompt || ''}\n\nYOU ARE ANSWERING INSIDE HER APP. Keep replies short: she is on a phone. If she pastes anything that looks like client detail, refuse and tell her to use the encrypted notes. End with the three lines: Did / Need / Next, where Next names a day and a 12-hour time.`;
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 60000);
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      signal: controller.signal,
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${cfg.key}`,
+        'X-Title': 'Life OS'
+      },
+      body: JSON.stringify({
+        model,
+        messages: [
+          { role: 'system', content: system },
+          ...chatMessages.map(m => ({ role: m.role, content: m.text }))
+        ],
+        temperature: 0.7,
+        max_tokens: 900
+      })
+    });
+    if (!res.ok) {
+      const detail = res.status === 401 ? 'the key was rejected'
+        : res.status === 429 ? 'rate limited — wait a minute'
+        : res.status === 404 ? 'model id not found — copy a current one from your provider'
+        : 'HTTP ' + res.status;
+      throw new Error(detail);
+    }
+    const data = await res.json();
+    const reply = data && data.choices && data.choices[0] && data.choices[0].message
+      ? String(data.choices[0].message.content || '').trim()
+      : '';
+    chatMessages.push({ role: 'assistant', text: reply || 'The provider returned an empty answer.' });
+  } catch (err) {
+    const msg = err.name === 'AbortError' ? 'Timed out after 60 seconds. Try a shorter ask.'
+      : err.message || String(err);
+    chatMessages.push({ role: 'assistant', text: 'That did not work: ' + msg });
+  } finally {
+    clearTimeout(timer);
+    chatBusy = false;
+    renderChat();
+  }
 }
 
 /* ============================================================
@@ -3677,7 +3973,7 @@ function telosJson() {
     default_topic_rotation: pillars.map(p => `${p}: one practical thing to try this week`),
     meta: {
       updated: todayISTDateStr(),
-      source: 'Onewell TELOS',
+      source: 'Life OS TELOS',
       public_safe: true,
       note: 'Practice-level context only. This file is public. No client names, codes, phone numbers or clinical notes.'
     }
@@ -4115,6 +4411,13 @@ async function runDoctor() {
     `${scopeCount} area(s) excluded from content generation. ${state.clients.length ? 'Applies to every pack the agent builds.' : ''}`,
     scopeCount >= 3 ? '' : 'Open 🛟 Safety and list what you do not cover yet — the generator blocks those topics.');
 
+  // 19a-ter. Chat model
+  const ai = aiSetup();
+  push('Chat model connected', ai.key ? 'ok' : 'warn', ai.key
+    ? `Using ${esc(ai.provider || 'custom')}${ai.model ? ' · ' + esc(ai.model) : ''}. The key is stored outside the app data, so it never enters a backup or the vault.`
+    : 'No model connected. The Chat tab will offer to copy the rules instead — that costs nothing and works offline.',
+    ai.key ? '' : 'Connect a free provider in 💬 Chat, or keep using the copy-prompt route.');
+
   // 19a-bis. Clinical notes
   const noteCount = (state.notes || []).length;
   const unsigned = (state.notes || []).filter(n => !n.signed).length;
@@ -4185,7 +4488,7 @@ function downloadDoctorReport() {
     return;
   }
   const icon = { ok: '✅', warn: '⚠️', fail: '❌' };
-  let md = `# Onewell Doctor Report — ${todayISTDateStr()}\n\nGenerated on this device. Contains no client names, phone numbers, or clinical content.\n\n| Check | Result | Detail |\n|---|---|---|\n`;
+  let md = `# Life OS Doctor Report — ${todayISTDateStr()}\n\nGenerated on this device. Contains no client names, phone numbers, or clinical content.\n\n| Check | Result | Detail |\n|---|---|---|\n`;
   lastDoctorReport.forEach(r => {
     md += `| ${r.name} | ${icon[r.level]} | ${r.detail.replace(/\|/g, '/')}${r.fix ? ' — Fix: ' + r.fix.replace(/\|/g, '/') : ''} |\n`;
   });
@@ -4283,6 +4586,7 @@ function render() {
   applyBillingMode();
   if (document.getElementById('notesTableBody')) renderNotes();
   if (document.getElementById('skillList')) renderSkills();
+  if (document.getElementById('chatLog')) renderChat();
   if (document.getElementById('tab-safety') && !document.getElementById('tab-safety').classList.contains('hidden')) renderSafety();
   if (document.getElementById('tab-dissertation') && !document.getElementById('tab-dissertation').classList.contains('hidden')) renderDissertation();
   if (document.getElementById('tab-calendar') && !document.getElementById('tab-calendar').classList.contains('hidden')) renderCalendar();

@@ -1,7 +1,7 @@
 {
-  "name": "PsychTales Studio",
-  "short_name": "PsychTales",
-  "description": "Installable studio for a supervised trainee counselling psychologist: daily carousel + faceless reel production, session log with consents (pro bono), reschedule-and-notify, TELOS voice, semester/dissertation clock and an honest Doctor check.",
+  "name": "Life OS",
+  "short_name": "Life OS",
+  "description": "Installable personal operating system for a supervised trainee counselling psychologist: clinical notes with a signed record, pro bono session log, dissertation board with a date-driven brake, content studio, an offline skills library, and a chat you control. All of it on one device.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
