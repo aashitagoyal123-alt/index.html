@@ -165,6 +165,41 @@
       header { padding: 10px 12px; }
     }
     .hidden { display: none !important; }
+    /* Pages, not a wall of tabs: a Notion-shaped shell — sidebar on the left, the page
+       on the right, and the header strip becomes the sub-pages of whichever page is open. */
+    #shell { display: flex; align-items: flex-start; }
+    #shell > .container { flex: 1 1 auto; min-width: 0; }
+    #sideNav {
+      width: 236px; flex: 0 0 236px; position: sticky; top: 58px; align-self: flex-start;
+      max-height: calc(100vh - 58px); overflow-y: auto; padding: 10px 8px 28px;
+      border-right: 1px solid var(--border); background: var(--card);
+    }
+    #sideNav .side-group {
+      font-size: 0.68rem; letter-spacing: 0.09em; text-transform: uppercase;
+      color: var(--muted); margin: 14px 10px 6px; font-weight: 700;
+    }
+    #sideNav button {
+      display: flex; gap: 9px; align-items: center; width: 100%; text-align: left;
+      border: none; background: transparent; padding: 8px 10px; border-radius: 8px;
+      font-weight: 600; font-size: 0.9rem; color: var(--text); cursor: pointer;
+    }
+    #sideNav button:hover { background: var(--soft); }
+    #sideNav button.active { background: var(--accent); color: #fff; }
+    #sideNav .side-note { font-size: 0.74rem; color: var(--muted); padding: 0 10px; line-height: 1.45; }
+    #navToggle { display: none; }
+    #navScrim { display: none; }
+    @media (max-width: 900px) {
+      #shell { display: block; }
+      #navToggle { display: inline-flex; align-items: center; gap: 6px; }
+      #sideNav {
+        position: fixed; left: 0; top: 0; bottom: 0; z-index: 60; width: 82vw; max-width: 320px;
+        transform: translateX(-102%); transition: transform 0.2s ease; max-height: none;
+        box-shadow: 6px 0 30px rgba(0,0,0,0.18);
+      }
+      #sideNav.open { transform: translateX(0); }
+      #navScrim.open { display: block; position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 55; }
+      header nav { width: 100%; }
+    }
     #owToast {
       position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(120%);
       background: #2f4a3e; color: #f5f3ed; padding: 12px 16px; border-radius: 10px;
@@ -214,27 +249,53 @@
       Life OS
       <span class="pill">Trainee · Pro bono · IG + YT</span>
     </div>
-    <nav id="mainNav">
-      <button type="button" data-tab="hq" class="active" onclick="showTab('hq', this)">🧠 HQ & Inbox</button>
-      <button type="button" data-tab="chat" onclick="showTab('chat', this)">💬 Chat</button>
-      <button type="button" data-tab="practice" onclick="showTab('practice', this)">🛋️ Practice</button>
-      <button type="button" data-tab="studio" onclick="showTab('studio', this)">🎬 AI Agent</button>
-      <button type="button" data-tab="skills" onclick="showTab('skills', this)">📚 Skills</button>
-      <button type="button" data-tab="telos" onclick="showTab('telos', this)">🧭 My TELOS</button>
-      <button type="button" data-tab="safety" onclick="showTab('safety', this)">🛟 Safety</button>
-      <button type="button" data-tab="calendar" onclick="showTab('calendar', this)">📅 Calendar</button>
-      <button type="button" data-tab="dissertation" onclick="showTab('dissertation', this)">🎓 Dissertation</button>
-      <button type="button" data-tab="doctor" onclick="showTab('doctor', this)">🩺 Doctor</button>
-      <button type="button" data-tab="install" onclick="showTab('install', this)">📲 Install & Sync</button>
-      <button type="button" data-tab="settings" onclick="showTab('settings', this)">⚙️ Settings</button>
-    </nav>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <button type="button" id="navToggle" class="btn btn-outline" onclick="toggleSideNav()">☰ Pages</button>
+      <nav id="mainNav">
+        <button type="button" data-tab="hq" class="active" onclick="showTab('hq', this)">🏠 Today</button>
+        <button type="button" data-tab="practice" onclick="showTab('practice', this)">🛋️ Sessions</button>
+        <button type="button" data-tab="calendar" onclick="showTab('calendar', this)">📅 Calendar</button>
+        <button type="button" data-tab="studio" onclick="showTab('studio', this)">📣 Content plan</button>
+        <button type="button" data-tab="safety" onclick="showTab('safety', this)">🛟 DM safety</button>
+        <button type="button" data-tab="dissertation" onclick="showTab('dissertation', this)">🎓 Study</button>
+        <button type="button" data-tab="job" onclick="showTab('job', this)">💼 Job</button>
+        <button type="button" data-tab="chat" onclick="showTab('chat', this)">💬 Chat</button>
+        <button type="button" data-tab="skills" onclick="showTab('skills', this)">📚 Skills</button>
+        <button type="button" data-tab="telos" onclick="showTab('telos', this)">🧭 Voice</button>
+        <button type="button" data-tab="settings" onclick="showTab('settings', this)">⚙️ Settings</button>
+        <button type="button" data-tab="doctor" onclick="showTab('doctor', this)">🩺 Doctor</button>
+        <button type="button" data-tab="install" onclick="showTab('install', this)">📲 Install</button>
+      </nav>
+    </div>
   </header>
+
+  <div id="navScrim" onclick="toggleSideNav(false)"></div>
+  <div id="shell">
+    <aside id="sideNav">
+      <div class="side-group">Home</div>
+      <button type="button" data-page="today" class="active" onclick="showPage('today')">🏠 Today</button>
+
+      <div class="side-group">My work</div>
+      <button type="button" data-page="practice" onclick="showPage('practice')">🛋️ Therapy practice</button>
+      <button type="button" data-page="content" onclick="showPage('content')">📣 Content</button>
+      <button type="button" data-page="study" onclick="showPage('study')">🎓 Study</button>
+      <button type="button" data-page="job" onclick="showPage('job')">💼 Job</button>
+
+      <div class="side-group">Assistant</div>
+      <button type="button" data-page="ai" onclick="showPage('ai')">💬 AI chat</button>
+
+      <div class="side-group">App</div>
+      <button type="button" data-page="system" onclick="showPage('system')">⚙️ System</button>
+
+      <div class="side-group">Status</div>
+      <p class="side-note" id="sideStatus">…</p>
+    </aside>
 
   <div class="container">
     <!-- 1-CLICK INSTALL BANNER (Appears automatically when not yet installed as standalone app) -->
     <div id="pwaInstallBanner" class="install-strip hidden">
       <div>
-        <strong>📲 Install PsychTales on this device:</strong> Put this app on your Phone Home Screen &amp; Laptop Dock—opens full-screen like a native app, works offline for tasks/practice.
+        <strong>📲 Install Life OS on this device:</strong> Put this app on your Phone Home Screen &amp; Laptop Dock—opens full-screen like a native app, works offline for tasks/practice.
       </div>
       <div>
         <button id="btnOneClickInstall" type="button" class="btn hidden" style="background:#f5f3ed;color:#2f4a3e;border-color:#f5f3ed;margin:0;" onclick="promptNativeInstall()">⬇️ Install App Now</button>
@@ -244,6 +305,17 @@
 
     <!-- TAB 1: LIFE ORGANISER HQ + LIVE AGENT INBOX -->
     <section id="tab-hq">
+      <div class="card" id="todayCard" style="border:2px solid var(--accent);">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;">
+          <div>
+            <h2 style="margin:0;font-size:1.32rem;" id="todayDate">Today</h2>
+            <p class="muted" id="todaySub" style="margin:4px 0 0;"></p>
+          </div>
+          <button type="button" class="btn btn-outline" onclick="showPage('content')">📣 Go to content</button>
+        </div>
+        <div id="todayBlocks" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:12px;margin-top:14px;"></div>
+      </div>
+
       <div class="card">
         <h3 style="margin-top:0;">🧠 The one AI — four parts, not thirty repos</h3>
         <p class="muted" style="margin-top:0;">
@@ -1195,6 +1267,56 @@ ollama run lifeos</pre>
     </section>
 
     <!-- TAB 5: DOCTOR — HONEST HEALTH CHECK -->
+    <section id="tab-job" class="hidden">
+      <div class="section-head">
+        <h2>💼 Job</h2>
+        <p class="muted">Applications you are actually making — not a wishlist. Everything here stays on this device.</p>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">Applications</h3>
+        <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));">
+          <div>
+            <label class="field-label" for="jobRole">Role</label>
+            <input id="jobRole" placeholder="Counselling psychologist" />
+          </div>
+          <div>
+            <label class="field-label" for="jobOrg">Where</label>
+            <input id="jobOrg" placeholder="Clinic, school, NGO, hospital" />
+          </div>
+          <div>
+            <label class="field-label" for="jobStatus">Stage</label>
+            <select id="jobStatus">
+              <option>Considering</option>
+              <option>Applied</option>
+              <option>Interview</option>
+              <option>Offer</option>
+              <option>Closed</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="jobDate">Date</label>
+            <input id="jobDate" type="date" />
+          </div>
+        </div>
+        <label class="field-label" for="jobLink">Link or contact (optional)</label>
+        <input id="jobLink" placeholder="https://… or an email on your own device" />
+        <button type="button" class="btn" style="margin-top:10px;" onclick="addJobApplication()">➕ Add application</button>
+        <div id="jobList" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">What gets asked for</h3>
+        <p class="muted" style="margin-top:0;">
+          Your own checklist, ticked by you. Nothing here is a legal requirement I can certify — it is what comes up when a trainee applies for a counselling post, and every item is something you can have ready before the interview rather than after.
+        </p>
+        <div id="jobChecklist"></div>
+        <div class="warn-box" style="margin-top:12px;">
+          <strong>The one thing that is not optional.</strong> While your stage is <em>trainee</em>, never describe yourself as licensed or RCI-registered on an application, a CV or a profile. Say supervised trainee, and name your supervisor's role. The app already refuses that wording in public content; it cannot check your CV for you.
+        </div>
+      </div>
+    </section>
+
     <section id="tab-doctor" class="hidden">
       <div class="banner">
         <strong>🩺 Doctor — what is actually working right now:</strong><br/>
@@ -1386,6 +1508,7 @@ ollama run lifeos</pre>
       </div>
     </section>
   </div>
+  </div><!-- /#shell -->
 </div>
 
 <script>
@@ -1579,6 +1702,8 @@ const DEFAULT_STATE = {
   // Which of the 30 bank pieces are actually made. Dates are computed from `start`,
   // so moving the plan never rewrites what is already done.
   contentPlan: { start: '', done: {} },
+  // Job hunt: applications she is actually making, and a checklist she ticks herself.
+  job: { applications: [], checklist: {} },
   meta: {
     // Bump this when a stored shape changes, and handle the old value in loadState.
     // Without it, a future change to state has no way to know what it is reading.
@@ -1695,6 +1820,9 @@ function loadState() {
       reviews: Array.isArray(parsed.reviews) ? parsed.reviews : [],
       contentPlan: { ...DEFAULT_STATE.contentPlan, ...(parsed.contentPlan || {}),
         done: { ...((parsed.contentPlan || {}).done || {}) } },
+      job: { ...DEFAULT_STATE.job, ...(parsed.job || {}),
+        applications: Array.isArray((parsed.job || {}).applications) ? parsed.job.applications : [],
+        checklist: { ...(((parsed.job || {}).checklist) || {}) } },
       meta: migrateMeta(parsed.meta),
       settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) }
     };
@@ -1744,8 +1872,80 @@ function showStorageWarning(err) {
   banner.innerHTML = `<strong>⚠️ This device is not saving.</strong> ${esc(err && err.name === 'QuotaExceededError' ? 'Browser storage is full.' : 'Storage was refused, which often means a private window.')} Everything on screen is real but <strong>will disappear when you close the app</strong>. Export the encrypted vault now, then free space and reload.`;
 }
 
+/* ============================================================
+   PAGES — the Notion-shaped shell
+   Twelve tabs in a row is a wall, not a place to think. These are the pages she
+   actually works in; the tabs still exist underneath as the sub-pages of each one,
+   and every existing showTab() call keeps working because a tab knows its page.
+   ============================================================ */
+const PAGES = [
+  { id: 'today', label: 'Today', tabs: ['hq'] },
+  { id: 'practice', label: 'Therapy practice', tabs: ['practice', 'calendar'] },
+  { id: 'content', label: 'Content', tabs: ['studio', 'safety'] },
+  { id: 'study', label: 'Study', tabs: ['dissertation'] },
+  { id: 'job', label: 'Job', tabs: ['job'] },
+  { id: 'ai', label: 'AI', tabs: ['chat', 'skills', 'telos'] },
+  { id: 'system', label: 'System', tabs: ['settings', 'doctor', 'install'] }
+];
+
+let currentPage = 'today';
+
+function pageForTab(tabId) {
+  return PAGES.find(pg => pg.tabs.indexOf(tabId) >= 0) || PAGES[0];
+}
+
+function renderSideNav() {
+  const page = PAGES.find(pg => pg.id === currentPage) || PAGES[0];
+  document.querySelectorAll('#sideNav [data-page]').forEach(b => {
+    b.classList.toggle('active', b.dataset.page === page.id);
+  });
+  // The header strip shows only the sub-pages of the page that is open, so a phone
+  // never has to fit twelve buttons into one row.
+  document.querySelectorAll('#mainNav button').forEach(b => {
+    b.style.display = page.tabs.indexOf(b.dataset.tab) >= 0 ? '' : 'none';
+  });
+  renderSideStatus();
+}
+
+function renderSideStatus() {
+  const el = document.getElementById('sideStatus');
+  if (!el) return;
+  try {
+    const bits = [];
+    const now = new Date();
+    bits.push(`${BANK_DOW[now.getDay()]} ${now.getDate()} ${BANK_MON[now.getMonth()]}`);
+    const today = todayISTDateStr();
+    const sessions = (state.clients || []).filter(c => String(c.time || '').slice(0, 10) === today).length;
+    bits.push(sessions ? `${sessions} session${sessions === 1 ? '' : 's'}` : 'no sessions');
+    if (contentBankCache) {
+      const total = contentBankCache.days.length * 2;
+      const done = Object.keys((state.contentPlan && state.contentPlan.done) || {}).length;
+      bits.push(`${done}/${total} content`);
+    }
+    el.textContent = bits.join(' · ');
+  } catch (_) {
+    el.textContent = '';
+  }
+}
+
+function showPage(pageId, tabId) {
+  const page = PAGES.find(pg => pg.id === pageId) || PAGES[0];
+  currentPage = page.id;
+  showTab(tabId && page.tabs.indexOf(tabId) >= 0 ? tabId : page.tabs[0]);
+  toggleSideNav(false);
+}
+
+function toggleSideNav(force) {
+  const nav = document.getElementById('sideNav');
+  const scrim = document.getElementById('navScrim');
+  if (!nav) return;
+  const open = typeof force === 'boolean' ? force : !nav.classList.contains('open');
+  nav.classList.toggle('open', open);
+  if (scrim) scrim.classList.toggle('open', open);
+}
+
 function showTab(id, btnEl) {
-  ['hq', 'chat', 'practice', 'skills', 'calendar', 'studio', 'telos', 'safety', 'dissertation', 'doctor', 'install', 'settings'].forEach(t => {
+  ['hq', 'chat', 'practice', 'skills', 'calendar', 'studio', 'telos', 'safety', 'dissertation', 'job', 'doctor', 'install', 'settings'].forEach(t => {
     const el = document.getElementById('tab-' + t);
     if (el) el.classList.toggle('hidden', t !== id);
   });
@@ -1761,6 +1961,10 @@ function showTab(id, btnEl) {
   if (id === 'skills') renderSkills();
   if (id === 'chat') renderChat();
   if (id === 'studio') renderBank();
+  if (id === 'job') renderJob();
+  if (id === 'hq') renderToday();
+  currentPage = pageForTab(id).id;
+  renderSideNav();
 }
 
 // Live Agent Inbox: reads open GitHub Issues created by the 8 AM ContentOS workflow (works with zero token on public repo!)
@@ -2327,7 +2531,7 @@ function importBackupJson(ev) {
       );
       if (!replace) return;
       const next = { ...DEFAULT_STATE, ...parsed };
-      ['scope', 'telos', 'meta', 'settings', 'dissertation', 'credentials', 'contentPlan'].forEach(key => {
+      ['scope', 'telos', 'meta', 'settings', 'dissertation', 'credentials', 'contentPlan', 'job'].forEach(key => {
         if (key === 'credentials') return;
         next[key] = { ...(DEFAULT_STATE[key] || {}), ...(parsed[key] || {}) };
       });
@@ -3906,6 +4110,225 @@ async function sendOllama(cfg, text) {
     chatBusy = false;
     renderChat();
   }
+}
+
+/* ============================================================
+   TODAY — the page she opens first
+   Not a status report: four things, each a door. What is due, who is in today,
+   what study needs, and what she said she would do.
+   ============================================================ */
+function todayBlock(icon, title, value, note, page) {
+  return `<div style="border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--panel,#fbfaf7);display:flex;flex-direction:column;gap:6px;">
+    <div class="muted" style="font-size:0.74rem;letter-spacing:0.05em;text-transform:uppercase;">${esc(icon + ' ' + title)}</div>
+    <div style="font-size:1.02rem;font-weight:700;line-height:1.3;">${esc(value)}</div>
+    <div class="muted" style="font-size:0.8rem;flex:1 1 auto;">${esc(note)}</div>
+    <button type="button" class="btn btn-outline" style="align-self:flex-start;padding:5px 10px;font-size:0.78rem;" onclick="showPage('${attrJs(page)}')">Open</button>
+  </div>`;
+}
+
+function renderToday() {
+  const dateEl = document.getElementById('todayDate');
+  const subEl = document.getElementById('todaySub');
+  const blocks = document.getElementById('todayBlocks');
+  if (!blocks) return;
+
+  const now = new Date();
+  const dayName = now.toLocaleDateString('en-IN', { weekday: 'long' });
+  const dateName = now.toLocaleDateString('en-IN', { day: 'numeric', month: 'long' });
+  if (dateEl) dateEl.textContent = `${dayName}, ${dateName}`;
+  const isSunday = now.getDay() === 0;
+  const isWindow = now.getDay() === 3 || now.getDay() === 6;
+  if (subEl) {
+    subEl.textContent = isSunday
+      ? 'Sunday. Nothing is due from you today — the queue was built on Saturday.'
+      : (isWindow
+        ? 'A content window day: 4–8 pm is yours for making, not deciding.'
+        : 'Not a content day. The plan below is still the plan.');
+  }
+
+  let html = '';
+
+  // --- content
+  let cValue = 'Nothing queued';
+  let cNote = 'Open the plan to see what is next.';
+  if (contentBankCache && contentBankCache.days) {
+    const start = bankStartIso();
+    const today = todayISTDateStr();
+    const days = contentBankCache.days;
+    const isoOf = d => bankIso(bankDate(d.day, start));
+    const todayDay = days.find(d => isoOf(d) === today);
+    const nextDay = days.find(d => isoOf(d) > today);
+    const total = days.length * 2;
+    const done = Object.keys((state.contentPlan && state.contentPlan.done) || {}).length;
+    if (todayDay) {
+      const car = bankIsDone(todayDay.day, 'c');
+      const tale = bankIsDone(todayDay.day, 't');
+      cValue = todayDay.topic;
+      cNote = `Day ${todayDay.day} of 30 · carousel ${car ? 'made' : 'to make'} · tale ${tale ? 'made' : 'to make'} · ${done}/${total} overall.`;
+    } else if (nextDay) {
+      cValue = `Starts ${bankLabel(bankDate(nextDay.day, start))}`;
+      cNote = `Day ${nextDay.day} of 30: “${nextDay.topic}”. ${done}/${total} made.`;
+    } else {
+      cValue = 'The plan has run out';
+      cNote = `${done}/${total} made. Set a new start date in Content.`;
+    }
+  }
+  html += todayBlock('📣', 'Content', cValue, cNote, 'content');
+
+  // --- practice
+  const today = todayISTDateStr();
+  const todays = (state.clients || []).filter(c => String(c.time || '').slice(0, 10) === today);
+  const unmarked = todays.filter(c => !c.outcome || c.outcome === 'scheduled');
+  const pValue = todays.length ? `${todays.length} session${todays.length === 1 ? '' : 's'}` : 'No sessions';
+  const pNote = todays.length
+    ? todays.map(c => c.code).join(', ') + (unmarked.length ? ` · ${unmarked.length} attendance not marked` : ' · all marked')
+    : 'Nobody booked for today.';
+  html += todayBlock('🛋️', 'Therapy practice', pValue, pNote, 'practice');
+
+  // --- study
+  let sValue = 'Nothing due';
+  let sNote = 'Your dissertation is retired. Nothing is counting down.';
+  try {
+    const diss = state.dissertation || {};
+    if (!diss.retired) {
+      const ms = (diss.milestones || []).filter(m => !m.done).slice()
+        .sort((a, b) => String(a.due).localeCompare(String(b.due)));
+      if (ms.length) {
+        const dLeft = daysUntil(ms[0].due);
+        sValue = dLeft === null ? ms[0].title : `${dLeft} day${dLeft === 1 ? '' : 's'} to ${ms[0].title}`;
+        sNote = dLeft === null ? 'That date needs fixing.' : (dLeft < 0 ? 'Past its date.' : `Due ${ms[0].due}.`);
+      } else {
+        sValue = 'No milestones';
+        sNote = 'Add one when the semester gives you dates.';
+      }
+    }
+  } catch (_) { /* an empty dissertation is not an error */ }
+  html += todayBlock('🎓', 'Study', sValue, sNote, 'study');
+
+  // --- tasks
+  const openTasks = (state.tasks || []).filter(t => !t.done)
+    .sort((a, b) => (a.priority || 9) - (b.priority || 9));
+  const tValue = openTasks.length ? `${openTasks.length} open` : 'Clear';
+  const tNote = openTasks.length
+    ? openTasks.slice(0, 3).map(t => `[P${t.priority || '?'}] ${t.title}`).join(' · ')
+    : 'Nothing on the list.';
+  html += `<div style="border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--panel,#fbfaf7);display:flex;flex-direction:column;gap:6px;">
+    <div class="muted" style="font-size:0.74rem;letter-spacing:0.05em;text-transform:uppercase;">✅ Tasks</div>
+    <div style="font-size:1.02rem;font-weight:700;">${esc(tValue)}</div>
+    <div class="muted" style="font-size:0.8rem;flex:1 1 auto;">${esc(tNote)}</div>
+    ${openTasks.slice(0, 3).map(t => `<button type="button" class="btn btn-outline" style="align-self:flex-start;padding:4px 9px;font-size:0.76rem;" onclick="tickTaskFromToday('${attrJs(t.id)}')">✓ ${esc(String(t.title).slice(0, 26))}</button>`).join('')}
+  </div>`;
+
+  blocks.innerHTML = html;
+}
+
+function tickTaskFromToday(id) {
+  const task = (state.tasks || []).find(t => String(t.id) === String(id));
+  if (!task) return;
+  task.done = true;
+  task.doneAt = todayISTDateStr();
+  save();
+  renderToday();
+  toast('“' + String(task.title).slice(0, 40) + '” ticked off.');
+}
+
+/* ============================================================
+   JOB — applications and the checklist that gets asked for
+   ============================================================ */
+const JOB_CHECKLIST = [
+  { id: 'rci', label: 'The registration pathway, written down', note: 'What it asks for, and when you would qualify. Ask your supervisor to check your version.' },
+  { id: 'hours', label: 'Supervised clinical hours, logged monthly', note: 'The number you will be asked for in every interview. Better counted as you go than remembered in March.' },
+  { id: 'cv', label: 'A one-page CV with clinical hours and supervision on it', note: 'Supervised trainee, not licensed. Never the other way round.' },
+  { id: 'refs', label: 'Two referees who have watched you work', note: 'Ask them before you need them.' },
+  { id: 'case', label: 'One anonymised case you can talk through for ten minutes', note: 'Conceptualisation, what you did, what you would do differently. No identifying detail, ever.' },
+  { id: 'letter', label: 'A cover letter you can rewrite in twenty minutes', note: 'The parts that change are the role and the why. The rest is you.' },
+  { id: 'list', label: 'Ten places you would actually work, by name', note: 'Clinics, schools, NGOs, hospital departments. A named list beats an intention.' }
+];
+
+function jobState() {
+  if (!state.job || typeof state.job !== 'object') state.job = { applications: [], checklist: {} };
+  if (!Array.isArray(state.job.applications)) state.job.applications = [];
+  if (!state.job.checklist || typeof state.job.checklist !== 'object') state.job.checklist = {};
+  return state.job;
+}
+
+function renderJob() {
+  const list = document.getElementById('jobList');
+  const check = document.getElementById('jobChecklist');
+  const job = jobState();
+
+  if (list) {
+    if (!job.applications.length) {
+      list.innerHTML = `<p class="muted" style="margin:0;">Nothing yet. Add the first one — a real role, at a real place, beats a plan.</p>`;
+    } else {
+      const order = ['Interview', 'Offer', 'Applied', 'Considering', 'Closed'];
+      const sorted = job.applications.slice().sort((a, b) =>
+        order.indexOf(a.status) - order.indexOf(b.status) || String(b.date || '').localeCompare(String(a.date || '')));
+      list.innerHTML = `<div class="table-wrap"><table>
+        <thead><tr><th>Role</th><th>Where</th><th>Stage</th><th>Date</th><th></th></tr></thead>
+        <tbody>${sorted.map(app => `<tr>
+          <td><strong>${esc(app.role)}</strong>${app.link ? `<br><a href="${esc(app.link)}" target="_blank" rel="noopener" style="font-size:0.78rem;">link</a>` : ''}</td>
+          <td>${esc(app.org || '—')}</td>
+          <td><select onchange="setJobStatus('${attrJs(app.id)}', this.value)" style="font-size:0.8rem;">
+            ${['Considering', 'Applied', 'Interview', 'Offer', 'Closed'].map(st => `<option ${st === app.status ? 'selected' : ''}>${st}</option>`).join('')}
+          </select></td>
+          <td>${esc(app.date || '—')}</td>
+          <td><button type="button" class="btn btn-outline" style="padding:3px 8px;font-size:0.75rem;" onclick="removeJobApplication('${attrJs(app.id)}')">Remove</button></td>
+        </tr>`).join('')}</tbody></table></div>`;
+    }
+  }
+
+  if (check) {
+    const ticked = JOB_CHECKLIST.filter(c => job.checklist[c.id]).length;
+    check.innerHTML = `<p class="muted" style="margin:0 0 8px;">${ticked} of ${JOB_CHECKLIST.length} ready.</p>` +
+      JOB_CHECKLIST.map(c => `<label style="display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);">
+        <input type="checkbox" ${job.checklist[c.id] ? 'checked' : ''} onchange="toggleJobCheck('${attrJs(c.id)}')" style="margin-top:3px;" />
+        <span><strong style="font-size:0.88rem;">${esc(c.label)}</strong><br><span class="muted" style="font-size:0.8rem;">${esc(c.note)}</span></span>
+      </label>`).join('');
+  }
+}
+
+function addJobApplication() {
+  const role = (document.getElementById('jobRole').value || '').trim();
+  if (!role) return toast('A role name first — even roughly.');
+  const job = jobState();
+  job.applications.push({
+    id: 'job' + Date.now().toString(36),
+    role,
+    org: (document.getElementById('jobOrg').value || '').trim(),
+    status: document.getElementById('jobStatus').value,
+    date: document.getElementById('jobDate').value || todayISTDateStr(),
+    link: (document.getElementById('jobLink').value || '').trim()
+  });
+  ['jobRole', 'jobOrg', 'jobLink'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  save();
+  renderJob();
+  toast('Added. Stage can change as it moves — that is what the dropdown is for.');
+}
+
+function setJobStatus(id, status) {
+  const job = jobState();
+  const app = job.applications.find(a => String(a.id) === String(id));
+  if (!app) return;
+  app.status = status;
+  save();
+  renderJob();
+}
+
+function removeJobApplication(id) {
+  const job = jobState();
+  if (!confirm('Remove this application from the list? Nothing else is affected.')) return;
+  job.applications = job.applications.filter(a => String(a.id) !== String(id));
+  save();
+  renderJob();
+}
+
+function toggleJobCheck(id) {
+  const job = jobState();
+  if (job.checklist[id]) delete job.checklist[id];
+  else job.checklist[id] = todayISTDateStr();
+  save();
+  renderJob();
 }
 
 /* ============================================================
@@ -5988,12 +6411,20 @@ function render() {
 
 render();
 if (!window.location.search.includes('mode=client')) {
+  // The shell needs its first state before anything is clicked: which page is open,
+  // which tabs belong to it, and what Today says.
+  renderSideNav();
+  renderToday();
   fetchAgentInbox();
   fetchPracticeAlerts();
 
   // App-shortcut / bookmark support: ?tab=practice | telos | doctor | studio | install | settings
-  const startTab = new URLSearchParams(window.location.search).get('tab');
+  // and ?page=content for the page itself.
+  const params = new URLSearchParams(window.location.search);
+  const startPage = params.get('page');
+  const startTab = params.get('tab');
   if (startTab && document.getElementById('tab-' + startTab)) showTab(startTab);
+  else if (startPage) showPage(startPage);
 }
 </script>
   <!-- SKILLS-DATA:START (generated by ai/build_skills_data.py — do not edit by hand) -->
