@@ -851,10 +851,54 @@ ollama run lifeos</pre>
         </p>
       </div>
 
-      <div class="card" id="postizCard">
-        <h3>🚀 Publish through Postiz</h3>
+      <div class="card" id="freeCard" style="border:2px solid var(--accent);">
+        <h3 style="margin-top:0;">🆓 Free auto-publish that actually works</h3>
         <p class="muted" style="margin-top:0;">
-          This is the only thing in the app that can put a post out without you. It runs on GitHub, not in this page: your Postiz key lives in the repo's Secrets, the browser never touches it, and the run happens whether your laptop is open or shut.
+          Nothing in this page can post for you at ₹0 — a static site has no clock and no server. But you do not need one. These three do the same job, for nothing, and they are the honest answer to "I want it free".
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tool</th><th>Cost</th><th>What it does</th><th>Catch</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>Meta Business Suite</strong></td>
+                <td>₹0</td>
+                <td>Schedules Instagram + Facebook, unlimited posts, in advance</td>
+                <td>Instagram must be a <em>professional</em> account (Creator/Business)</td>
+              </tr>
+              <tr>
+                <td><strong>YouTube Studio</strong></td>
+                <td>₹0</td>
+                <td>Schedules Shorts and videos as far ahead as you like</td>
+                <td>Upload has to happen from somewhere — a scheduled upload still starts on your device</td>
+              </tr>
+              <tr>
+                <td><strong>LinkedIn</strong></td>
+                <td>₹0</td>
+                <td>Schedule a post from the composer itself</td>
+                <td>Personal profile only, no analytics on the free side</td>
+              </tr>
+              <tr>
+                <td><strong>Buffer</strong> (Free plan)</td>
+                <td>₹0</td>
+                <td>One queue for 3 channels, auto-publishes to Instagram, YouTube Shorts and LinkedIn</td>
+                <td><strong>10 scheduled posts per channel at a time.</strong> A slot reopens when one publishes — so you refill, you do not load 30 days at once</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="warn-box" style="margin:12px 0 0;">
+          <strong>What I would do in your position.</strong> Meta Business Suite for the carousels, YouTube Studio for the PsychTales, LinkedIn by hand when you feel like it. Unlimited, free, and no third company holds posting access to your accounts. Add Buffer only if you decide one queue is worth letting an app hold the keys to all three.
+        </div>
+        <p class="muted" style="margin:10px 0 0;font-size:0.83rem;">
+          How it fits your two windows: on Wednesday and Saturday, open the plan, copy a day's caption, schedule it, tick <em>Posted</em>. Five days of that from a Saturday covers the week. Buffer's free queue fits that rhythm exactly — ten per channel is five days at two a day.
+        </p>
+      </div>
+
+      <div class="card" id="postizCard">
+        <h3>🚀 Publish through Postiz (paid — including the trial)</h3>
+        <p class="muted" style="margin-top:0;">
+          Skip this if free is the requirement: the card above does the same job for ₹0. This section is the automation path, and automation costs money somewhere — a subscription, or a server you keep awake. It runs on GitHub, not in this page: your Postiz key lives in the repo's Secrets, the browser never touches it, and the run happens whether your laptop is open or shut.
         </p>
         <div class="warn-box" style="margin-bottom:10px;">
           <strong>Two things have to be true before it works.</strong>
@@ -865,7 +909,9 @@ ollama run lifeos</pre>
           <br><br>
           <strong>For Instagram and YouTube, you do not need it.</strong> <a target="_blank" rel="noopener" href="https://business.facebook.com/latest/composer">Meta Business Suite</a> schedules your Instagram and Facebook posts for free, and <a target="_blank" rel="noopener" href="https://studio.youtube.com">YouTube Studio</a> schedules your Shorts for free. Postiz buys one queue instead of four — not the ability to post. At ₹0/month, that is the honest trade: it saves minutes, not money.
           <br><br>
-          Paying for it is a real decision, and it is yours. This card exists for the day you decide yes.
+          <strong>You said free, so here is the free path:</strong> every day in the plan has a <em>Where it goes</em> row — Instagram, YouTube, LinkedIn, Threads — with the composer one tap away and a tick for each. That is the ₹0 publishing workflow, and it is already built.
+          <br><br>
+          Paying for Postiz is a real decision, and it is yours. This card exists for the day you decide yes.
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
           <div>
@@ -1739,7 +1785,7 @@ const DEFAULT_STATE = {
   reviews: [],
   // Which of the 30 bank pieces are actually made. Dates are computed from `start`,
   // so moving the plan never rewrites what is already done.
-  contentPlan: { start: '', done: {} },
+  contentPlan: { start: '', done: {}, posted: {} },
   // Job hunt: applications she is actually making, and a checklist she ticks herself.
   job: { applications: [], checklist: {} },
   meta: {
@@ -1857,7 +1903,8 @@ function loadState() {
       telos: { ...DEFAULT_STATE.telos, ...(parsed.telos || {}) },
       reviews: Array.isArray(parsed.reviews) ? parsed.reviews : [],
       contentPlan: { ...DEFAULT_STATE.contentPlan, ...(parsed.contentPlan || {}),
-        done: { ...((parsed.contentPlan || {}).done || {}) } },
+        done: { ...((parsed.contentPlan || {}).done || {}) },
+        posted: { ...(((parsed.contentPlan || {}).posted) || {}) } },
       job: { ...DEFAULT_STATE.job, ...(parsed.job || {}),
         applications: Array.isArray((parsed.job || {}).applications) ? parsed.job.applications : [],
         checklist: { ...(((parsed.job || {}).checklist) || {}) } },
@@ -4386,6 +4433,7 @@ const BANK_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep',
 function bankPlan() {
   if (!state.contentPlan || typeof state.contentPlan !== 'object') state.contentPlan = { start: '', done: {} };
   if (!state.contentPlan.done || typeof state.contentPlan.done !== 'object') state.contentPlan.done = {};
+  if (!state.contentPlan.posted || typeof state.contentPlan.posted !== 'object') state.contentPlan.posted = {};
   return state.contentPlan;
 }
 
@@ -4509,8 +4557,53 @@ function bankDetailHtml(d, bank) {
       <button type="button" class="btn btn-outline" onclick="bankCopy(${d.day},'talecaption')">Copy its caption</button>
     </div>`;
   }
+  html += bankPublishRow(d);
   html += `</div>`;
   return html;
+}
+
+// At ₹0 nothing publishes itself, so the honest feature is not a scheduler — it is a
+// short, specific list of where this piece goes and what to press, with a tick for each.
+const BANK_PLATFORMS = [
+  { id: 'ig', label: 'Instagram', url: 'https://business.facebook.com/latest/composer', note: 'Meta Business Suite · free' },
+  { id: 'yt', label: 'YouTube', url: 'https://studio.youtube.com', note: 'YouTube Studio · free' },
+  { id: 'li', label: 'LinkedIn', url: 'https://www.linkedin.com/feed/?shareActive=true', note: 'scheduled in LinkedIn · free' },
+  { id: 'th', label: 'Threads', url: 'https://www.threads.net', note: 'no scheduler — post by hand' }
+];
+
+function bankPostedKey(day, platform) { return 'd' + day + ':' + platform; }
+
+function bankIsPosted(day, platform) {
+  return !!bankPlan().posted[bankPostedKey(day, platform)];
+}
+
+function bankTogglePosted(day, platform) {
+  const plan = bankPlan();
+  const key = bankPostedKey(day, platform);
+  if (plan.posted[key]) delete plan.posted[key];
+  else plan.posted[key] = todayISTDateStr();
+  save();
+  renderBank();
+}
+
+function bankPublishRow(d) {
+  const posted = BANK_PLATFORMS.filter(p => bankIsPosted(d.day, p.id)).length;
+  const cells = BANK_PLATFORMS.map(p => {
+    const done = bankIsPosted(d.day, p.id);
+    return `<div style="border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-width:132px;${done ? 'background:var(--soft);' : ''}">
+      <div style="font-size:0.84rem;font-weight:700;">${esc(p.label)}${done ? ' ✓' : ''}</div>
+      <div class="muted" style="font-size:0.72rem;margin:2px 0 6px;">${esc(p.note)}</div>
+      <div style="display:flex;gap:5px;">
+        <a class="btn btn-outline" style="padding:3px 8px;font-size:0.74rem;" target="_blank" rel="noopener" href="${esc(p.url)}">Open</a>
+        <button type="button" class="btn btn-outline" style="padding:3px 8px;font-size:0.74rem;" onclick="bankTogglePosted(${d.day},'${attrJs(p.id)}')">${done ? 'Undo' : 'Posted'}</button>
+      </div>
+    </div>`;
+  }).join('');
+  return `<div style="margin:0 0 4px;">
+    <div class="muted" style="font-size:0.72rem;letter-spacing:0.04em;text-transform:uppercase;">Where it goes · ${posted} of ${BANK_PLATFORMS.length} out</div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:6px;">${cells}</div>
+    <p class="muted" style="font-size:0.74rem;margin:6px 0 0;">Instagram and YouTube are the two that matter, and both schedule for free in their own apps. Nothing here is an API — it opens the door and you press the button.</p>
+  </div>`;
 }
 
 function renderBank() {
