@@ -21,7 +21,8 @@
       "status": "free-now",
       "what": "26 engineering skills with verification gates: /spec, /plan, /build, /test, /review, /ship.",
       "install": "npx skills add addyosmani/agent-skills",
-      "verdict": "Use it to build things with me instead of asking me to guess. Install."
+      "verdict": "Use it to build things with me instead of asking me to guess. Install.",
+      "url": "https://github.com/addyosmani/agent-skills"
     },
     {
       "name": "Matt Pocock skills",
@@ -76,8 +77,9 @@
       "layer": "hands",
       "status": "local",
       "what": "A window in front of coding agents (Claude Code, Codex, OpenCode) that you can drive from your phone. Resells nothing.",
-      "install": "npm i -g t3@latest  (or the .deb on Ubuntu)",
-      "verdict": "The closest thing on your list to 'my AI that works while I am away' — it lets your phone approve work happening on your laptop. Install on the laptop, not the phone."
+      "install": "npm i -g t3@latest   (or the .deb on Ubuntu)",
+      "verdict": "The closest thing on your list to 'my AI that works while I am away' — it lets your phone approve work happening on your laptop. Install on the laptop, not the phone.",
+      "url": "https://github.com/pingdotgg/t3code"
     },
     {
       "name": "OpenCode",
@@ -91,9 +93,10 @@
       "name": "Postiz",
       "layer": "hands",
       "status": "needs-server",
-      "what": "Social scheduling across platforms.",
-      "install": "self-host: docker on a VPS",
-      "verdict": "You already decided against it, and it needs a server. Meta Business Suite's planner is free and official. Skip."
+      "what": "Open-source social scheduling. Self-host: Postgres + Redis + workers, or their paid cloud.",
+      "install": "needs Postgres/Redis: docker compose on a VPS",
+      "verdict": "You decided against it and the reason stands: it needs a machine running 24/7 with a database. Meta Business Suite's planner schedules Instagram free and officially. Skip.",
+      "url": "https://github.com/gitroomhq/postiz-app"
     },
     {
       "name": "Cal.com",
@@ -107,17 +110,19 @@
       "name": "Chatwoot",
       "layer": "hands",
       "status": "needs-server",
-      "what": "Support-inbox software.",
-      "install": "self-host: docker",
-      "verdict": "This is a business inbox, and you do not do therapy in DMs. Skip."
+      "what": "Open-source support inbox (Rails + Postgres + Redis + Sidekiq).",
+      "install": "self-host: docker compose, ~2GB RAM",
+      "verdict": "A customer-support desk for a practice that takes no customers and does not do therapy in DMs. Skip.",
+      "url": "https://github.com/chatwoot/chatwoot"
     },
     {
       "name": "AppFlowy",
       "layer": "memory",
       "status": "local",
       "what": "Open-source Notion alternative, local-first.",
-      "install": "AppImage / snap",
-      "verdict": "Legitimate place for dissertation notes. But it is a notes app, not an AI, and it is not encrypted for clinical use."
+      "install": "AppImage / snap / Play Store",
+      "verdict": "Legit local-first notes for the dissertation. But it is a notes app, not an assistant, and it is not encrypted for clinical use — your notes stay in the app's vault.",
+      "url": "https://github.com/AppFlowy-IO/AppFlowy"
     },
     {
       "name": "ComfyUI",
@@ -254,6 +259,69 @@
       "what": "These names do not resolve to a single repo I can confirm. Some are likely duplicates of the same idea under different marketing names; some may not be repos at all.",
       "install": "send links",
       "verdict": "I will not describe code I have not read. Paste the links and each one gets classified like the rest — including the ones I tell you to skip."
+    },
+    {
+      "name": "LifeOS (Daniel Miessler)",
+      "layer": "memory",
+      "status": "local",
+      "url": "https://github.com/danielmiessler/LifeOS",
+      "what": "A full personal operating system built on Claude Code: Packs for context, skills for repeatable judgement, a 'One Loop' that runs current-state to ideal-state, plus Voice, Learning and Security components. 721 commits, actively released, and Hermes is one of its named components.",
+      "install": "git clone + bun + Claude Code; read the README's security section first",
+      "verdict": "This is the closest thing that exists to what you described — one AI that runs your life — and it is the single most interesting repo on your list. Two honest problems: it is built around Miessler's life, not yours, so adoption means reading a lot before you get anything; and it runs on Claude Code, which is a paid subscription for real use. Read it. Steal its structure (Packs = context, skills = judgement, one loop = weekly). Do not fork it expecting it to know you."
+    },
+    {
+      "name": "Superpowers (obra)",
+      "layer": "skills",
+      "status": "local",
+      "url": "https://github.com/obra/superpowers",
+      "what": "A skills framework and software-development methodology for agentic coding: brainstorming, writing plans, executing plans, TDD, verification. Works across Claude Code, Codex, OpenCode and others.",
+      "install": "/plugin marketplace add obra/superpowers  (or clone into your agent's plugin dir)",
+      "verdict": "Serious engineering discipline, and it will make me better at building your app. It is not a life assistant and it is not for content. Install on the laptop if you want to build software; ignore otherwise. Scan it with SkillSpector first — it installs hooks."
+    },
+    {
+      "name": "Hyperframes (HeyGen)",
+      "layer": "hands",
+      "status": "local",
+      "url": "https://github.com/heygen-com/hyperframes",
+      "what": "Open-source AI video editor: edit your own footage, or write HTML compositions and render them to MP4. Ships agent skills and a free Studio app. 8,820 commits, released this week.",
+      "install": "git clone + Node; free Studio app also exists",
+      "verdict": "The missing piece for your reels. You record on Wednesday and Saturday; this is how the frames, captions and timing become an MP4 without learning ffmpeg. Caveat: it renders what you write — it has no opinion about whether the content is ethical or good. That part stays with /pack."
+    },
+    {
+      "name": "Humanizer (blader)",
+      "layer": "skills",
+      "status": "free-now",
+      "url": "https://github.com/blader/humanizer",
+      "what": "Agent skill that removes signs of AI-generated writing: 35 numbered patterns, a voice rule, a validator, plugins for Claude Code, Cursor and pi.",
+      "install": "/plugin marketplace add blader/humanizer   (or drop SKILL.md into ~/.claude/skills/humanizer)",
+      "verdict": "Better researched than my /humaniser and worth installing alongside it. One rule of theirs does not apply to you: since v4 the skill no longer forbids adding facts. For anything public and clinical, adding a fact is exactly what must not happen. Keep their pattern list, keep my no-invention rule."
+    },
+    {
+      "name": "mcp-gsc (AminForou)",
+      "layer": "hands",
+      "status": "needs-key",
+      "url": "https://github.com/AminForou/mcp-gsc",
+      "what": "MCP server for Google Search Console: query performance, indexing, sitemaps.",
+      "install": "needs a verified Search Console property + Google credentials",
+      "verdict": "Search Console needs a website you own and have verified. You have no site, and you are not chasing search traffic — you are chasing trust on Instagram. Skip until there is a site."
+    },
+    {
+      "name": "geo-seo-claude (zubair-trabzada)",
+      "layer": "skills",
+      "status": "needs-key",
+      "url": "https://github.com/zubair-trabzada/geo-seo-claude",
+      "what": "Generative-engine-optimisation skill: getting cited by AI answers rather than ranked by Google.",
+      "install": "clone into your agent's skills dir; useful only with a published site",
+      "verdict": "Interesting, and irrelevant to you this year: GEO is for pages that compete to be quoted by ChatGPT and Perplexity. Your discovery surface is Instagram. Skip, revisit if you ever build a site."
+    },
+    {
+      "name": "COSS UI (cosscom/ui)",
+      "layer": "skills",
+      "status": "free-now",
+      "url": "https://github.com/cosscom/ui",
+      "what": "Open-source React component library (shadcn-style primitives) for building interfaces.",
+      "install": "copy components, or npx per their docs",
+      "verdict": "A component library, not an AI. Your app is a single HTML file with no build step, deliberately — adding React and a bundler would cost you the 'edit one file, works offline' property that makes it maintainable by me and by you. Skip."
     }
   ]
 }
