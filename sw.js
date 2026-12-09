@@ -1,4 +1,4 @@
-const CACHE_NAME = 'psychtales-pwa-v5';
+const CACHE_NAME = 'lifeos-pwa-v6';   // v6: renamed app, new chat tab
 const APP_SHELL = [
   './',
   './index.html',
