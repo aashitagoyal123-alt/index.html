@@ -854,16 +854,33 @@ ollama run lifeos</pre>
       <div class="card" id="freeCard" style="border:2px solid var(--accent);">
         <h3 style="margin-top:0;">🆓 Free auto-publish that actually works</h3>
         <p class="muted" style="margin-top:0;">
-          <strong>Yes, one exists: Buffer's free plan.</strong> Your three channels — Instagram, YouTube, LinkedIn — are exactly its allowance, and it auto-publishes to all three. ₹0, no card, no trial that expires.
+          <strong>Not for all five, and nothing free does five connected networks.</strong> Checked, not guessed: Metricool's free plan excludes LinkedIn and X outright, Buffer's free plan is three channels, Publer's is three accounts. Five networks at ₹0 is <strong>three automated and two cheap</strong>, and both of the cheap ones take seconds once the text is already cut to size.
+        </p>
+        <div class="table-wrap" style="margin-bottom:12px;">
+          <table>
+            <thead><tr><th>Your network</th><th>How it goes out</th><th>Cost</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Instagram</strong></td><td>Buffer slot 1 — auto-publishes</td><td>₹0</td></tr>
+              <tr><td><strong>YouTube</strong></td><td>Buffer slot 2 — auto-publishes</td><td>₹0</td></tr>
+              <tr><td><strong>LinkedIn</strong></td><td>Buffer slot 3 — auto-publishes</td><td>₹0</td></tr>
+              <tr><td><strong>Threads</strong></td><td>Cross-post from Instagram inside Meta Business Suite, desktop — free, no slot</td><td>₹0</td></tr>
+              <tr><td><strong>X</strong></td><td>Paste the 280-character version the plan now builds for you</td><td>₹0</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted" style="margin:0 0 12px;">
+          <strong>Why LinkedIn gets the third slot rather than X:</strong> you have a Job page in this app. Recruiters read LinkedIn. X is the one that costs you nothing to drop — and if you would rather keep X in the queue, swap it into slot 3 and let LinkedIn be the paste.
         </p>
         <div class="warn-box" style="border-left-color:var(--accent);background:var(--soft);margin-bottom:12px;">
           <strong>Set it up once, about ten minutes:</strong>
           <ol style="margin:6px 0 0;padding-left:20px;line-height:1.7;">
             <li>buffer.com → sign up free. No card asked for.</li>
             <li>Connect <strong>Instagram</strong> (a Creator or Business account — a personal one only gets reminders, not auto-posting), <strong>YouTube</strong>, and <strong>LinkedIn</strong>. That is all three slots.</li>
-            <li>In this app: Content plan → open a day → copy the caption → paste it into Buffer's queue → tick <strong>Buffer queue</strong>.</li>
+            <li>In this app: Content plan → open a day → <strong>Copy for Instagram</strong> → paste into Buffer → tick <strong>Buffer queue</strong>. Same day, <em>Copy for X</em> if you are posting there.</li>
           </ol>
           <strong>The one limit that matters:</strong> ten scheduled posts per channel at a time. Two pieces a day means five days per channel, so every Wednesday and Saturday you refill to ten and you are covered for the week. The line at the top of the plan counts the next ten days for you.
+          <br><br>
+          <strong>Warning worth having:</strong> if Buffer is already connected to five different social accounts somewhere else, the free plan locks the extras rather than charging you. Nothing breaks, but check the slot count before you connect. There is a lifetime cap of eight channel connections per network, so connect your own accounts, not a test one.
         </div>
         <div class="table-wrap">
           <table>
@@ -4561,6 +4578,7 @@ function bankDetailHtml(d, bank) {
       <button type="button" class="btn btn-outline" onclick="bankCopy(${d.day},'talecaption')">Copy its caption</button>
     </div>`;
   }
+  html += bankNetworkRow(d);
   html += bankPublishRow(d);
   html += `</div>`;
   return html;
@@ -4573,6 +4591,7 @@ const BANK_PLATFORMS = [
   { id: 'yt', label: 'YouTube', url: 'https://studio.youtube.com', note: 'YouTube Studio · free' },
   { id: 'li', label: 'LinkedIn', url: 'https://www.linkedin.com/feed/?shareActive=true', note: 'scheduled in LinkedIn · free' },
   { id: 'th', label: 'Threads', url: 'https://www.threads.net', note: 'no scheduler — post by hand' },
+  { id: 'x', label: 'X', url: 'https://x.com/compose/post', note: 'no free scheduler — paste it' },
   { id: 'bf', label: 'Buffer queue', url: 'https://publish.buffer.com', note: 'free · 10 per channel at a time' }
 ];
 
@@ -4731,6 +4750,70 @@ function bankCopy(day, what) {
     if (!d.tale || !d.tale.caption) return toast('No caption for this one.');
     return copyText(`${d.tale.caption}\n\n#psychtales`, 'Caption copied.');
   }
+}
+
+// Five networks, five character limits, and she posts to three of them by hand. The paste is
+// not the work — cutting the caption down without losing the disclosure line is. So the app
+// does the cutting and she does the paste.
+const NET_LIMITS = [
+  { id: 'ig', label: 'Instagram', limit: 2200, tags: 4 },
+  { id: 'li', label: 'LinkedIn', limit: 3000, tags: 3 },
+  { id: 'th', label: 'Threads', limit: 500, tags: 2 },
+  { id: 'x', label: 'X', limit: 280, tags: 1 }
+];
+
+const DISCLOSURE = '- Trainee Counselling Psychologist (supervised) - educational only';
+
+function bankTags(d, n) {
+  const body = (d.seo || '').split(',').slice(0, n)
+    .map(k => '#' + k.trim().replace(/[^a-zA-Z0-9]+/g, '')).filter(t => t.length > 1);
+  return ['#psychtales', ...body].join(' ');
+}
+
+// Cut on a sentence boundary first, then a word boundary, then a hard cut. Never ends mid-word.
+function trimTo(text, room) {
+  if (text.length <= room) return text;
+  const slice = text.slice(0, room);
+  const stop = Math.max(slice.lastIndexOf('. '), slice.lastIndexOf('? '), slice.lastIndexOf('! '));
+  if (stop > room * 0.5) return slice.slice(0, stop + 1).trim();
+  const space = slice.lastIndexOf(' ');
+  return (space > 0 ? slice.slice(0, space) : slice).replace(/[,;:\-]+$/, '').trim();
+}
+
+function bankForNetwork(day, netId) {
+  const d = bankDay(day);
+  if (!d) return null;
+  const net = NET_LIMITS.find(n => n.id === netId);
+  if (!net) return null;
+  const tags = bankTags(d, net.tags);
+  const tail = `\n\n${DISCLOSURE}${net.id === 'th' ? '\n' : ' '}${tags}`;
+  const body = String(d.caption || '').replace(/\s*\n\s*/g, ' ').replace(/\s+/g, ' ').trim();
+  const text = trimTo(body, Math.max(60, net.limit - tail.length)) + tail;
+  return { text, limit: net.limit, net };
+}
+
+function bankCopyFor(day, netId) {
+  const built = bankForNetwork(day, netId);
+  if (!built) return toast('No caption for this one.');
+  const over = built.text.length > built.limit;
+  return copyText(built.text,
+    `${built.net.label} caption copied - ${built.text.length} of ${built.limit} characters`
+    + (over ? ' - over the limit, shorten it by hand.' : '.'));
+}
+
+function bankNetworkRow(d) {
+  const cells = NET_LIMITS.map(n => {
+    const built = bankForNetwork(d.day, n.id);
+    if (!built) return '';
+    const len = built.text.length;
+    const tight = len > n.limit ? 'color:var(--danger);' : '';
+    return `<button type="button" class="btn btn-outline" style="padding:4px 9px;font-size:0.75rem;" onclick="bankCopyFor(${d.day},'${attrJs(n.id)}')">Copy for ${esc(n.label)} <span class="muted" style="${tight}">${len}/${n.limit}</span></button>`;
+  }).join('');
+  return `<div style="margin:10px 0 0;">
+    <div class="muted" style="font-size:0.72rem;letter-spacing:0.04em;text-transform:uppercase;">Cut to fit each network</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">${cells}</div>
+    <p class="muted" style="font-size:0.74rem;margin:6px 0 0;">X gets 280 characters, so the caption is cut at a sentence and the credential line still fits. Hashtags go inside the caption on every network.</p>
+  </div>`;
 }
 
 // Sends the day to GitHub, which calls Postiz. The key never comes near this page.
