@@ -402,6 +402,12 @@
                 <select id="ollamaModelPick" onchange="pickOllamaModel()"></select>
               </div>
               <div id="ollamaStatus" class="muted" style="font-size:0.82rem;white-space:pre-wrap;margin:8px 0 0;"></div>
+              <details style="margin-top:12px;">
+                <summary style="cursor:pointer;font-size:0.85rem;"><strong>What the assistant is told about you</strong> <span class="muted" id="briefSizeLocal" style="font-size:0.78rem;"></span></summary>
+                <pre id="briefPreviewLocal" style="white-space:pre-wrap;font-size:0.76rem;line-height:1.5;background:var(--panel,#f7f7f5);border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0 0;max-height:260px;overflow:auto;"></pre>
+                <p class="muted" style="font-size:0.76rem;margin:6px 0 0;">Read it once. This is everything beyond what you type — the rules, today's date, and what is in your own plan. It goes to a model that is a file on this laptop.</p>
+              </details>
+
               <label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:0.84rem;">
                 <input type="checkbox" id="ollamaLocalDetail" onchange="saveOllamaDetail()" style="margin-top:3px;" />
                 <span>Let me type real clinical detail here. Nothing leaves this laptop, so a note can stay a note. Off by default — turn it on only while the model is local.</span>
@@ -420,7 +426,13 @@ sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart ollama</pre>
                   <p style="margin:0 0 6px;">No systemd service? Then <code>OLLAMA_ORIGINS=https://aashitagoyal123-alt.github.io ollama serve</code> and leave that terminal open.</p>
                   <p style="margin:0 0 6px;">Then pick a model. On 8 GB: <code>ollama pull qwen3.5:4b</code> (about 3.4 GB) — the current best at that size, and a real step up from the 3B models of 2025. If it feels heavy, <code>ollama pull phi4-mini</code> (about 2.5 GB) reasons well for its size. On 16 GB: <code>ollama pull qwen3.5:9b</code>. One download, then it is offline for good.</p>
                   <p style="margin:0 0 6px;">A 3B model still works and still answers — it is just thinner at reasoning and at following a long set of rules. Keep asks short and single-task with it.</p>
-                  <p style="margin:0;">Tired of typing? <a href="https://raw.githubusercontent.com/aashitagoyal123-alt/index.html/main/ai/ollama-linux.sh" target="_blank" rel="noopener">ai/ollama-linux.sh</a> does all of it in one go: download it, then <code>bash ollama-linux.sh</code>.</p>
+                  <p style="margin:0 0 10px;">Tired of typing? <a href="https://raw.githubusercontent.com/aashitagoyal123-alt/index.html/main/ai/ollama-linux.sh" target="_blank" rel="noopener">ai/ollama-linux.sh</a> does all of it in one go: download it, then <code>bash ollama-linux.sh</code>.</p>
+                  <hr style="border:none;border-top:1px solid var(--line);margin:10px 0;" />
+                  <p style="margin:0 0 6px;"><strong>Use it in a terminal too.</strong> This page sends the rules with every question. To have them already inside the model — so <code>ollama run lifeos</code> behaves like the same assistant, offline, with no browser open:</p>
+                  <pre style="white-space:pre-wrap;background:var(--panel,#f7f7f5);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:0.78rem;margin:0 0 8px;">curl -fsSL -o Modelfile https://raw.githubusercontent.com/aashitagoyal123-alt/index.html/main/ai/Modelfile
+ollama create lifeos -f Modelfile
+ollama run lifeos</pre>
+                  <p style="margin:0;">A minute, once. If you then pick <code>lifeos</code> in this page instead of <code>qwen2.5:3b</code>, it still works — the app notices the rules are already baked in and sends only the briefing.</p>
                 </div>
               </details>
             </div>
@@ -435,12 +447,23 @@ sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart ollama</pre>
               <input id="aiKey" type="password" placeholder="sk-… (stored on this device only)" autocomplete="off" />
             </div>
 
+            <div id="aiShareBriefRow" style="margin-top:10px;">
+              <label style="display:flex;gap:8px;align-items:flex-start;font-size:0.84rem;">
+                <input type="checkbox" id="aiShareBrief" onchange="saveShareBrief()" style="margin-top:3px;" />
+                <span><strong>Let a hosted model see your content plan and your own dates.</strong> Off by default. Task titles, session counts and anything clinical never leave this device in either setting — a hosted model only ever gets the rules, today's date and what is already public.</span>
+              </label>
+              <details style="margin-top:8px;">
+                <summary style="cursor:pointer;font-size:0.84rem;">What a hosted model is told <span class="muted" id="briefSizeHosted" style="font-size:0.78rem;"></span></summary>
+                <pre id="briefPreviewHosted" style="white-space:pre-wrap;font-size:0.76rem;line-height:1.5;background:var(--panel,#f7f7f5);border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0 0;max-height:260px;overflow:auto;"></pre>
+              </details>
+            </div>
+
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
               <button type="button" class="btn" onclick="saveAISetup()">Save on this device</button>
               <button type="button" class="btn btn-outline" onclick="forgetAISetup()">Forget key</button>
             </div>
             <div class="warn-box" style="margin-top:12px;">
-              <strong>What leaves this device, and what does not.</strong> Only the text you type in the chat box below is sent to your provider. The key is kept in a separate storage slot, so it is <em>never</em> inside a backup or the encrypted vault. The chat history is <strong>not saved at all</strong> — reload and it is gone, because a saved transcript of your thinking is another thing to protect.
+              <strong>What leaves this device, and what does not.</strong> What you type, plus the rules and the briefing shown above. On <em>Ollama</em> that all stays on the laptop. On a hosted provider it goes to that provider, which is why the briefing there is limited to what is already public. The key lives in a separate storage slot, so it is <em>never</em> inside a backup or the encrypted vault. Chat history is <strong>not saved at all</strong> — reload and it is gone, because a saved transcript of your thinking is another thing to protect.
             </div>
           </div>
         </details>
@@ -3374,6 +3397,7 @@ function renderAISetup() {
   }
   const box = document.getElementById('aiSetupBox');
   if (box) box.open = !aiReady(cfg);
+  renderBriefPreviews();
 }
 
 // Changing the provider updates what depends on it. It must never rewrite the
@@ -3412,6 +3436,8 @@ function syncProviderFields() {
   if (baseLabel) baseLabel.textContent = isOllama ? 'Address on this laptop' : 'Base URL (custom only)';
   if (baseInput) baseInput.placeholder = isOllama ? OLLAMA_DEFAULT : 'https://your-host/v1/chat/completions';
   if (keyRow) keyRow.style.display = isOllama ? 'none' : '';
+  const shareRow = document.getElementById('aiShareBriefRow');
+  if (shareRow) shareRow.style.display = isOllama ? 'none' : '';
   if (box) box.classList.toggle('hidden', !isOllama);
 }
 
@@ -3515,12 +3541,158 @@ function chatFirewall(text) {
   return '';
 }
 
-function chatSystemPrompt(local) {
-  return `${skillsLibrary().prompt || ''}
+/* ---------- what the assistant is told about her ----------
+   Two different briefings, on purpose.
 
-YOU ARE ANSWERING INSIDE HER APP. Keep replies short: she is on a phone, or tired at a laptop.${local
-    ? ' You are running on her own machine, so she may describe a case in real terms — but still use a code if she prefers, and never repeat identifying detail back to her.'
-    : ' If she pastes anything that looks like client detail, refuse and tell her to use the encrypted notes.'} End with the three lines: Did / Need / Next, where Next names a day and a 12-hour time.`;
+   Local: everything the app knows — the plan, what is done, how many sessions today,
+   which tasks are open — because the model is a file on her laptop and nothing is sent.
+   Hosted: today's date, her credential line, the content plan and nothing else. A hosted
+   model has no business knowing how many clients she saw or what her tasks are called.
+   Both are visible verbatim in the Chat tab, so this is a claim she can check. */
+const AI_SHORT_RULES = `YOU ARE LIFE OS, HER ASSISTANT ON HER OWN LAPTOP.
+
+Rules that void an answer, no exceptions:
+- No diagnosis, no labels, no risk scores, no symptom checklists, no medication, no safety planning. Judgement is hers.
+- Client detail as codes. If she types something identifying, say so once, use a code, carry on.
+- Crisis: point to Tele-MANAS 14416. Never counsel in the moment.
+- Her eight clients are pro bono. Never mention fees, never sell anything.
+- 12-hour clock, always: 6:30 pm, never 18:30.
+- Content work happens in two windows: Wednesday and Saturday, 4-8 pm. Nothing on Sunday.
+- Public posts: one language each. Hinglish in Roman script only, never Devanagari. Three to five hashtags inside the caption. Credential line and 14416 on every public piece.
+- Never invent a statistic, a study, a quote, a client story or a research finding.
+
+Style: short, plain, no preamble, no flattery. She is reading on a phone or tired at a laptop.
+End every answer with three lines — Did / Need / Next — and Next names a day and a 12-hour time.`;
+
+function aiBriefToday() {
+  try {
+    return fmtFull(new Date());
+  } catch (_) {
+    return new Date().toISOString().slice(0, 10);
+  }
+}
+
+function aiBriefContentLines() {
+  if (!contentBankCache || !contentBankCache.days) return [];
+  const start = bankStartIso();
+  const today = todayISTDateStr();
+  const days = contentBankCache.days;
+  const isoOf = d => bankIso(bankDate(d.day, start));
+  const line = [];
+  const todayDay = days.find(d => isoOf(d) === today);
+  if (todayDay) {
+    const car = bankIsDone(todayDay.day, 'c');
+    const tale = bankIsDone(todayDay.day, 't');
+    line.push(`Today is day ${todayDay.day} of 30: "${todayDay.topic}" — carousel ${car ? 'made' : 'not made yet'}, PsychTale ${tale ? 'made' : 'not made yet'}.`);
+  } else {
+    const ahead = days.find(d => isoOf(d) > today);
+    const behind = days.every(d => isoOf(d) < today);
+    if (behind) line.push('The 30-day content plan has run out.');
+    else if (ahead) line.push(`The 30-day content plan starts ${bankLabel(bankDate(ahead.day, start))} — day ${ahead.day} of 30.`);
+  }
+  const next = days.filter(d => isoOf(d) > today).slice(0, 3);
+  if (next.length) {
+    line.push('Next up: ' + next.map(d => `${bankLabel(bankDate(d.day, start))} "${d.topic}"`).join('; ') + '.');
+  }
+  return line;
+}
+
+function aiBrief(kind) {
+  const out = [];
+  out.push(`TODAY: ${aiBriefToday()} (IST).`);
+  try {
+    const cred = (state.settings && state.settings.credentials) || {};
+    if (cred.disclosure) {
+      out.push(`HER CREDENTIAL LINE, word for word: "${cred.disclosure}" (stage: ${cred.stage || 'trainee'}). Never upgrade it.`);
+    }
+  } catch (_) { /* settings always exist, but a half-restored file should not blank the prompt */ }
+  aiBriefContentLines().forEach(l => out.push(l));
+
+  if (kind !== 'local') {
+    out.push('The rest of what she has on this device — sessions, tasks, notes — is not included here, because this model is not on her laptop.');
+    return 'WHAT YOU KNOW RIGHT NOW\n' + out.join('\n');
+  }
+
+  // Local only: counts and her own words. Nothing identifying is stored for tasks anyway,
+  // but these are hers, and they stay on the machine.
+  try {
+    const today = todayISTDateStr();
+    const todays = (state.clients || []).filter(c => String(c.time || '').slice(0, 10) === today);
+    const unmarked = todays.filter(c => !c.outcome || c.outcome === 'scheduled').length;
+    if (todays.length) {
+      out.push(`HER DAY: ${todays.length} session(s) today by code, ${unmarked} with attendance not marked.`);
+    }
+    const unsigned = (state.notes || []).filter(n => !n.signed).length;
+    if ((state.notes || []).length) {
+      out.push(`Notes: ${state.notes.length} on this device, ${unsigned} not signed off.`);
+    }
+    const openTasks = (state.tasks || []).filter(t => !t.done);
+    if (openTasks.length) {
+      const top = openTasks.slice().sort((a, b) => (a.priority || 9) - (b.priority || 9)).slice(0, 4);
+      out.push('OPEN TASKS (hers, may be private): ' + top.map(t => `[P${t.priority || '?'}] ${t.title}`).join(' | '));
+    }
+    const drafts = (state.drafts || []).length;
+    if (drafts) out.push(`${drafts} recurring session proposal(s) waiting for her to confirm — not appointments.`);
+  } catch (_) { /* a broken record must not stop the chat */ }
+
+  return 'WHAT YOU KNOW RIGHT NOW\n' + out.join('\n');
+}
+
+function chatSystemPrompt(local) {
+  if (local) {
+    return `${AI_SHORT_RULES}\n\n${aiBrief('local')}`;
+  }
+  const cfg = aiSetup();
+  const parts = [skillsLibrary().prompt || ''];
+  parts.push(`TODAY: ${aiBriefToday()} (IST).`);
+  if (cfg.shareBrief) parts.push(aiBrief('hosted'));
+  parts.push(`YOU ARE ANSWERING INSIDE HER APP. Keep replies short: she is on a phone, or tired at a laptop. If she pastes anything that looks like client detail, refuse and tell her to use the encrypted notes. End with the three lines: Did / Need / Next, where Next names a day and a 12-hour time.`);
+  return parts.join('\n\n');
+}
+
+function aiPromptPreview(kind) {
+  try {
+    return chatSystemPrompt(kind === 'local');
+  } catch (_) {
+    return '';
+  }
+}
+
+function aiSizeLabel(text) {
+  const chars = (text || '').length;
+  return `· ${chars} characters, roughly ${Math.round(chars / 4)} tokens`;
+}
+
+function renderBriefPreviews() {
+  const localEl = document.getElementById('briefPreviewLocal');
+  if (localEl) {
+    const text = aiPromptPreview('local');
+    localEl.textContent = text;
+    const size = document.getElementById('briefSizeLocal');
+    if (size) size.textContent = aiSizeLabel(text);
+  }
+  const hostedEl = document.getElementById('briefPreviewHosted');
+  if (hostedEl) {
+    const text = aiPromptPreview('hosted');
+    hostedEl.textContent = text;
+    const size = document.getElementById('briefSizeHosted');
+    if (size) size.textContent = aiSizeLabel(text);
+  }
+  const shareBox = document.getElementById('aiShareBrief');
+  if (shareBox) shareBox.checked = !!aiSetup().shareBrief;
+}
+
+function saveShareBrief() {
+  const box = document.getElementById('aiShareBrief');
+  const cfg = aiSetup();
+  cfg.shareBrief = !!(box && box.checked);
+  try {
+    localStorage.setItem(AI_STORE, JSON.stringify(cfg));
+  } catch (_) { return toast('This device will not store the setting.'); }
+  renderBriefPreviews();
+  toast(cfg.shareBrief
+    ? 'A hosted model will now see your content plan and your own dates. Still no tasks, no counts, nothing clinical.'
+    : 'A hosted model will only see the rules and today\'s date.');
 }
 
 function stopChat(silent) {
@@ -3639,6 +3811,10 @@ async function sendOllama(cfg, text) {
     }
   };
 
+  // `lifeos` is the same model with the rules baked into its Modelfile. Sending the
+  // rulebook again on top of that makes a small model argue with itself.
+  const baked = /^lifeos/i.test(model);
+
   const history = chatMessages
     .filter(m => m !== msg)
     .map(m => ({ role: m.role, content: m.text }));
@@ -3650,7 +3826,8 @@ async function sendOllama(cfg, text) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model,
-        messages: [{ role: 'system', content: chatSystemPrompt(!!cfg.localDetail) }, ...history],
+        // true = running on her machine, so it gets the short rules and her full briefing.
+        messages: [{ role: 'system', content: baked ? aiBrief('local') : chatSystemPrompt(true) }, ...history],
         stream: true,
         // Five minutes is Ollama's default, which means the model is unloaded between
         // two questions on the same evening and the second ask pays the load again.
