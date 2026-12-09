@@ -854,11 +854,20 @@ ollama run lifeos</pre>
       <div class="card" id="freeCard" style="border:2px solid var(--accent);">
         <h3 style="margin-top:0;">🆓 Free auto-publish that actually works</h3>
         <p class="muted" style="margin-top:0;">
-          Nothing in this page can post for you at ₹0 — a static site has no clock and no server. But you do not need one. These three do the same job, for nothing, and they are the honest answer to "I want it free".
+          <strong>Yes, one exists: Buffer's free plan.</strong> Your three channels — Instagram, YouTube, LinkedIn — are exactly its allowance, and it auto-publishes to all three. ₹0, no card, no trial that expires.
         </p>
+        <div class="warn-box" style="border-left-color:var(--accent);background:var(--soft);margin-bottom:12px;">
+          <strong>Set it up once, about ten minutes:</strong>
+          <ol style="margin:6px 0 0;padding-left:20px;line-height:1.7;">
+            <li>buffer.com → sign up free. No card asked for.</li>
+            <li>Connect <strong>Instagram</strong> (a Creator or Business account — a personal one only gets reminders, not auto-posting), <strong>YouTube</strong>, and <strong>LinkedIn</strong>. That is all three slots.</li>
+            <li>In this app: Content plan → open a day → copy the caption → paste it into Buffer's queue → tick <strong>Buffer queue</strong>.</li>
+          </ol>
+          <strong>The one limit that matters:</strong> ten scheduled posts per channel at a time. Two pieces a day means five days per channel, so every Wednesday and Saturday you refill to ten and you are covered for the week. The line at the top of the plan counts the next ten days for you.
+        </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Tool</th><th>Cost</th><th>What it does</th><th>Catch</th></tr></thead>
+            <thead><tr><th>If you would rather not use Buffer</th><th>Cost</th><th>What it does</th><th>Catch</th></tr></thead>
             <tbody>
               <tr>
                 <td><strong>Meta Business Suite</strong></td>
@@ -878,20 +887,14 @@ ollama run lifeos</pre>
                 <td>Schedule a post from the composer itself</td>
                 <td>Personal profile only, no analytics on the free side</td>
               </tr>
-              <tr>
-                <td><strong>Buffer</strong> (Free plan)</td>
-                <td>₹0</td>
-                <td>One queue for 3 channels, auto-publishes to Instagram, YouTube Shorts and LinkedIn</td>
-                <td><strong>10 scheduled posts per channel at a time.</strong> A slot reopens when one publishes — so you refill, you do not load 30 days at once</td>
-              </tr>
             </tbody>
           </table>
         </div>
         <div class="warn-box" style="margin:12px 0 0;">
-          <strong>What I would do in your position.</strong> Meta Business Suite for the carousels, YouTube Studio for the PsychTales, LinkedIn by hand when you feel like it. Unlimited, free, and no third company holds posting access to your accounts. Add Buffer only if you decide one queue is worth letting an app hold the keys to all three.
+          <strong>Why I would use Buffer rather than the native apps.</strong> Meta Business Suite and YouTube Studio are free and uncapped too — but that is two tabs, two logins and no shared queue, and you would still be doing it by hand on a Wednesday night after supervision. Buffer is one screen. The trade: it holds posting access to your accounts. It cannot read your DMs into this app, and nothing clinical ever goes near it.
         </div>
         <p class="muted" style="margin:10px 0 0;font-size:0.83rem;">
-          How it fits your two windows: on Wednesday and Saturday, open the plan, copy a day's caption, schedule it, tick <em>Posted</em>. Five days of that from a Saturday covers the week. Buffer's free queue fits that rhythm exactly — ten per channel is five days at two a day.
+          Other free queues exist — Metricool's free plan covers more networks on one brand, Publer gives three accounts and a monthly cap. Buffer is the one whose free allowance matches your three channels exactly, which is why it is the recommendation rather than a list.
         </p>
       </div>
 
@@ -4569,7 +4572,8 @@ const BANK_PLATFORMS = [
   { id: 'ig', label: 'Instagram', url: 'https://business.facebook.com/latest/composer', note: 'Meta Business Suite · free' },
   { id: 'yt', label: 'YouTube', url: 'https://studio.youtube.com', note: 'YouTube Studio · free' },
   { id: 'li', label: 'LinkedIn', url: 'https://www.linkedin.com/feed/?shareActive=true', note: 'scheduled in LinkedIn · free' },
-  { id: 'th', label: 'Threads', url: 'https://www.threads.net', note: 'no scheduler — post by hand' }
+  { id: 'th', label: 'Threads', url: 'https://www.threads.net', note: 'no scheduler — post by hand' },
+  { id: 'bf', label: 'Buffer queue', url: 'https://publish.buffer.com', note: 'free · 10 per channel at a time' }
 ];
 
 function bankPostedKey(day, platform) { return 'd' + day + ':' + platform; }
@@ -4649,7 +4653,15 @@ function renderBank() {
     const nextText = nextUp
       ? `next: ${bankLabel(bankDate(nextUp.day, startIso))} - "${nextUp.topic}"`
       : 'every piece is made.';
-    head.innerHTML = `<strong>${done} of ${total} made.</strong> ${esc(nextText)}`;
+    // Buffer's free queue holds ten per channel. The only number that matters is how many
+    // of the next ten days are already handled, because that is how far ahead she can see.
+    const handledAhead = bank.days
+      .filter(d => bankIso(bankDate(d.day, startIso)) >= today)
+      .slice(0, 10)
+      .filter(d => BANK_PLATFORMS.some(pf => bankIsPosted(d.day, pf.id)))
+      .length;
+    head.innerHTML = `<strong>${done} of ${total} made.</strong> ${esc(nextText)}`
+      + `<br><span class="muted">Handled ahead: <strong>${handledAhead} of the next 10 days</strong> — Buffer's free queue holds ten per channel.</span>`;
 
     const repo = (state.settings.repo || 'aashitagoyal123-alt/index.html').trim();
     const secretsLink = document.getElementById('postizSecretsLink');
