@@ -901,8 +901,9 @@ ollama run lifeos</pre>
           Skip this if free is the requirement: the card above does the same job for ₹0. This section is the automation path, and automation costs money somewhere — a subscription, or a server you keep awake. It runs on GitHub, not in this page: your Postiz key lives in the repo's Secrets, the browser never touches it, and the run happens whether your laptop is open or shut.
         </p>
         <div class="warn-box" style="margin-bottom:10px;">
-          <strong>Two things have to be true before it works.</strong>
-          <code>POSTIZ_URL</code> and <code>POSTIZ_API_KEY</code> in <em>Settings → Secrets and variables → Actions</em>, and a Postiz that is awake at the time it posts. Self-hosted on your own laptop is not awake when the laptop is shut.
+          <strong>One secret is enough.</strong> The address is already filled in: <code>https://api.postiz.com</code> (cloud). Add <code>POSTIZ_API_KEY</code> — Postiz → Settings → Developers → API key — in <em>Settings → Secrets and variables → Actions</em>. That is the whole setup.
+          <br><br>
+          A self-hosted instance needs <code>POSTIZ_URL</code> too, as <code>https://your-host/api</code>, and it only posts while that machine is awake. Cloud needs no download and no server.
         </div>
         <div class="crisis-box" style="margin-bottom:10px;">
           <strong>What Postiz Cloud actually costs, before you sign up.</strong> There is no free plan. The cheapest tier is <strong>$29/month</strong> — about ₹2,600, or ₹31,000 a year — for 5 channels, after a 7-day trial.

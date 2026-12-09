@@ -31,6 +31,10 @@ VOICE = ROOT / "telos_voice.json"
 
 MEDIA_PLATFORMS = ("instagram", "youtube", "tiktok", "pinterest", "dribbble")
 
+# Postiz Cloud. A self-hosted instance is https://your-host/api — the only value that
+# ever needs setting, which is why the workflow keeps it optional and asks for the key.
+DEFAULT_URL = "https://api.postiz.com"
+
 
 def load(path: Path) -> dict:
     try:
@@ -110,10 +114,8 @@ def schedule_iso(bank: dict, day: dict, wanted_date: str | None, slot: str) -> s
 
 
 def api(method: str, path: str, payload: dict | None = None) -> tuple[int, object]:
-    base = (os.environ.get("POSTIZ_URL") or "").strip().rstrip("/")
+    base = (os.environ.get("POSTIZ_URL") or DEFAULT_URL).strip().rstrip("/")
     key = (os.environ.get("POSTIZ_API_KEY") or "").strip()
-    if not base:
-        sys.exit("POSTIZ_URL is not set. Cloud: https://api.postiz.com  Self-hosted: https://your-host")
     if not key:
         sys.exit("POSTIZ_API_KEY is not set. Postiz → Settings → Developers → API key.")
     url = f"{base}/public/v1{path}"
