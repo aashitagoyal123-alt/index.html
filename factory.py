@@ -47,10 +47,37 @@ VOICE_CONTEXT_OVERRIDE = os.environ.get("VOICE_CONTEXT", "").strip()
 HANDLE = (os.environ.get("HANDLE", "").strip() or "@psychtaleswithaashita")
 # Every public asset names the creator's actual status. Non-negotiable for a
 # trainee: the audience must never be able to mistake this for licensed care.
-DISCLOSURE = (
-    os.environ.get("DISCLOSURE", "").strip()
-    or "Trainee Counselling Psychologist (supervised) — educational only"
-)
+# The disclosure is read from the profile, not hardcoded, because her status changes:
+# trainee today, qualified and paid later. A stale disclosure line is an ethics problem,
+# not a copy problem.
+_STAGE_FALLBACK = {
+    "trainee": "Trainee Counselling Psychologist (supervised) — educational only",
+    "early-career": "Counselling Psychologist (supervised practice) — educational only",
+    "registered": "Counselling Psychologist — educational only",
+}
+
+
+def profile_credentials() -> Dict[str, Any]:
+    try:
+        profile = json.loads(TELOS_PATH.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        profile = {}
+    creds = profile.get("credentials") or {}
+    stage = str(creds.get("stage") or "trainee").strip().lower()
+    disclosure = str(creds.get("disclosure") or "").strip() or _STAGE_FALLBACK.get(
+        stage, _STAGE_FALLBACK["trainee"]
+    )
+    return {
+        "stage": stage,
+        "disclosure": disclosure,
+        "supervisor": str(creds.get("supervisor") or "").strip(),
+        "registration": str(creds.get("registration") or "").strip(),
+    }
+
+
+_CREDS = profile_credentials()
+DISCLOSURE = os.environ.get("DISCLOSURE", "").strip() or _CREDS["disclosure"]
+STAGE = _CREDS["stage"]
 VOICE = os.environ.get("VOICE", "en-IN-NeerjaNeural").strip()
 MODELS_TOKEN = os.environ.get("MODELS_TOKEN", "").strip()
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -130,7 +157,7 @@ def assert_public_topic_only(topic: str) -> str:
 # ---------------------------------------------------------------------------
 # 6-Agent System Prompt & Fallback Template
 # ---------------------------------------------------------------------------
-SYSTEM_PROMPT = """You are the content agent for PSYCHTALES — the public account of a
+SYSTEM_PROMPT_TEMPLATE = """You are the content agent for PSYCHTALES — the public account of a
 Trainee Counselling Psychologist (supervised) in India. 4th-semester Psych Masters,
 8 pro bono clients, posts daily to Instagram and YouTube for Indian teenagers and young
 adults. You write psychoeducation. You do not do therapy, and nothing you write may
@@ -140,7 +167,7 @@ Return ONLY a valid JSON object. No markdown fences, no commentary, no explanati
 
 === NON-NEGOTIABLE (violating any one means the whole pack is thrown away) ===
 
-1. STATUS. Every pack carries: "Trainee Counselling Psychologist (supervised)" and
+1. STATUS. Every pack carries this exact disclosure line: "{DISCLOSURE}" — and
    "Tele-MANAS 14416". Slide 7 body and the caption must contain both. Never imply
    licensed care, never write "as your therapist", never offer to be someone's therapist.
 2. NO CLINICAL WORK. No diagnosis, no "you have X", no symptom checklists presented as
@@ -424,8 +451,11 @@ def validate_pack(pack: Dict[str, Any]) -> List[str]:
     last_body = str((slides[-1].get("body") if slides else ""))
     if "14416" not in caption and "14416" not in last_body:
         issues.append("Tele-MANAS 14416 missing from caption and slide 7")
-    if not re.search(r"supervis", caption + last_body, re.IGNORECASE):
-        issues.append("trainee/supervision disclosure missing")
+    disclosure_text = caption + " " + last_body
+    if not re.search(r"supervis|trainee|registered|rci|\bcrr\b", disclosure_text, re.IGNORECASE):
+        issues.append("credential disclosure missing (supervised / trainee / registered)")
+    if STAGE != "registered" and re.search(r"\blicen[cs]ed\b|\bRCI[- ]?registered\b", disclosure_text, re.IGNORECASE):
+        issues.append("claims a registration the profile does not have")
     if DEVANAGARI.search(json.dumps(pack, ensure_ascii=False)):
         issues.append("Devanagari found — Hinglish must be Roman script")
     tags = pack.get("hashtags") or []
@@ -593,6 +623,10 @@ def auto_language(day: Optional[dt.date] = None) -> str:
     """
     day = day or dt.date.today()
     return "Hinglish (Roman script, natural code-mix)" if day.toordinal() % 2 else "English"
+
+
+# One token, replaced once: the prompt contains JSON braces, so .format() would explode.
+SYSTEM_PROMPT = SYSTEM_PROMPT_TEMPLATE.replace("{DISCLOSURE}", DISCLOSURE)
 
 
 def build_user_prompt(topic: str, lang: Optional[str] = None) -> str:
