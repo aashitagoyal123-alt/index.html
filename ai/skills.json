@@ -135,18 +135,10 @@
       "url": "https://github.com/Comfy-Org/ComfyUI"
     },
     {
-      "name": "Google Maps scraper",
+      "name": "Instagram auto-DM bots / scrapers",
       "layer": "hands",
       "status": "declined",
-      "what": "Scrapes business listings for leads.",
-      "install": "n/a",
-      "verdict": "Against Google's terms, and cold-outreach scraping is how a trainee gets a reputation. Not building it."
-    },
-    {
-      "name": "Instagram agent / scrapers",
-      "layer": "hands",
-      "status": "declined",
-      "what": "Automates DM replies, follows, or scraping.",
+      "what": "Tools that automate DM replies, follows or scraping of Instagram accounts.",
       "install": "n/a",
       "verdict": "Against Instagram's terms and against your own rule: no auto-replies, no therapy in DMs. The app drafts a reply, you press send."
     },
