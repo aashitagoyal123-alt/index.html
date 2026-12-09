@@ -1,11 +1,12 @@
-const CACHE_NAME = 'lifeos-pwa-v7';   // v7: local Ollama in the chat
+const CACHE_NAME = 'lifeos-pwa-v8';   // v8: the 30-day bank, cached for offline
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/apple-touch-icon.png'
+  './icons/apple-touch-icon.png',
+  './content/bank.json'
 ];
 
 self.addEventListener('install', (event) => {
