@@ -19,7 +19,9 @@ ROOT = Path(__file__).resolve().parent.parent
 ROUTER = ROOT / "ai" / "ROUTER.md"
 VOICE = ROOT / "telos_voice.json"
 OUT = ROOT / "ai" / "Modelfile"
-BASE = "qwen2.5:3b"
+# What she actually has installed. A Modelfile tagged 3b is a 2 GB download she did not ask
+# for, and the app's local path is built around the model already on her laptop.
+BASE = "qwen2.5:1.5b"
 
 
 def router_prompt() -> str:
