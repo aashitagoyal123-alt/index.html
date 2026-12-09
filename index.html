@@ -1139,6 +1139,30 @@ ollama run lifeos</pre>
         </div>
       </div>
 
+      <div class="card" id="serverCard">
+        <h3 style="margin-top:0;">🛰️ Live server</h3>
+        <p class="muted" style="margin-top:0;">
+          The inbox below lives on your device. This one lives on a server, receives Meta's webhooks itself — Instagram comments and DMs, Threads replies, WhatsApp messages — and can send a reply for you when you press the button. Nothing in it answers anyone on its own.
+        </p>
+        <div id="serverStatus" class="muted" style="font-size:0.84rem;margin-bottom:10px;">Not connected yet.</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
+          <label class="field-label" style="margin:0;">Server address
+            <input id="serverUrl" type="url" placeholder="https://your-server.example" />
+          </label>
+          <label class="field-label" style="margin:0;">Inbox token
+            <input id="serverToken" type="password" placeholder="LIFEOS_API_TOKEN" />
+          </label>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button type="button" class="btn btn-outline" onclick="serverSave()">💾 Save</button>
+          <button type="button" class="btn btn-outline" onclick="serverTest()">🩺 Test</button>
+          <button type="button" class="btn" onclick="serverPull()">⬇️ Pull messages</button>
+        </div>
+        <p class="muted" style="font-size:0.76rem;margin:10px 0 0;">
+          Both values stay in this browser only. The token is a read-and-reply key, not a password to anything else — treat it like one anyway, and change it on the server if you ever paste it somewhere odd.
+        </p>
+      </div>
+
       <div class="card">
         <h3 style="margin-top:0;">Catch one now</h3>
         <p class="muted" style="margin-top:0;">Paste it, pick the shape of reply, copy. Nothing leaves this device — there is no server, no token, and no bot deciding what you say.</p>
@@ -5041,6 +5065,11 @@ function inboxAgo(iso) {
 }
 
 function renderInbox() {
+  const urlEl = document.getElementById('serverUrl');
+  const tokEl = document.getElementById('serverToken');
+  if (urlEl && !urlEl.value && state.settings.serverUrl) urlEl.value = state.settings.serverUrl;
+  if (tokEl && !tokEl.value && state.settings.serverToken) tokEl.value = state.settings.serverToken;
+
   const replyBox = document.getElementById('inboxReplies');
   if (replyBox) {
     replyBox.innerHTML = INBOX_REPLIES.map(r => `
@@ -5073,11 +5102,116 @@ function renderInbox() {
       <p style="margin:6px 0 8px;font-size:0.86rem;white-space:pre-wrap;">${esc(i.text)}</p>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
         ${INBOX_REPLIES.slice(0, 3).map(r => `<button type="button" class="btn btn-outline" style="padding:3px 8px;font-size:0.74rem;" onclick="inboxCopyReply('${attrJs(r.id)}');inboxSetStatus('${attrJs(i.id)}','handled')">${esc(r.label)}</button>`).join('')}
+        ${i.live && i.status === 'new'
+          ? `<button type="button" class="btn" style="padding:3px 8px;font-size:0.74rem;" onclick="inboxSendOnServer('${attrJs(i.id)}','crisis')">Send crisis reply</button>`
+            + `<button type="button" class="btn btn-outline" style="padding:3px 8px;font-size:0.74rem;" onclick="inboxSendOnServer('${attrJs(i.id)}','boundary')">Send boundary</button>`
+          : ''}
         ${i.status === 'new'
           ? `<button type="button" class="btn btn-outline" style="padding:3px 8px;font-size:0.74rem;" onclick="inboxSetStatus('${attrJs(i.id)}','handled')">✓ Handled</button>`
           : `<button type="button" class="btn btn-outline" style="padding:3px 8px;font-size:0.74rem;" onclick="inboxSetStatus('${attrJs(i.id)}','new')">↺ Reopen</button>`}
       </div>
     </div>`).join('');
+}
+
+// ---- The live server, from the browser side ------------------------------------------
+function serverConfig() {
+  state.settings.serverUrl = String((document.getElementById('serverUrl') || {}).value || state.settings.serverUrl || '').trim().replace(/\/+$/, '');
+  state.settings.serverToken = String((document.getElementById('serverToken') || {}).value || state.settings.serverToken || '').trim();
+  return { url: state.settings.serverUrl, token: state.settings.serverToken };
+}
+
+function serverSave() {
+  const cfg = serverConfig();
+  save();
+  if (!cfg.url) return toast('Add the server address first.');
+  toast('Saved. Test it to be sure.');
+  serverStatus('Saved. Press Test.');
+}
+
+function serverStatus(text, cls) {
+  const el = document.getElementById('serverStatus');
+  if (!el) return;
+  el.className = cls || 'muted';
+  el.style.fontSize = '0.84rem';
+  el.style.marginBottom = '10px';
+  el.textContent = text;
+}
+
+async function serverTest() {
+  const cfg = serverConfig();
+  save();
+  if (!cfg.url) return serverStatus('No address yet.', 'crisis-box');
+  serverStatus('Checking…');
+  try {
+    const res = await fetch(cfg.url + '/health', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    serverStatus(`Reachable. ${data.messages || 0} messages, ${data.unanswered || 0} unanswered. Webhook ${data.webhook_ready ? 'armed' : 'not armed — META_APP_SECRET is missing'}. Replying ${data.can_reply ? 'possible' : 'not possible yet — META_PAGE_TOKEN is missing'}.`, 'banner');
+  } catch (err) {
+    serverStatus('Could not reach it: ' + err.message + '. Check the address, and that the server is awake.', 'crisis-box');
+  }
+}
+
+async function serverPull() {
+  const cfg = serverConfig();
+  save();
+  if (!cfg.url || !cfg.token) return serverStatus('Address and token are both needed.', 'crisis-box');
+  serverStatus('Pulling…');
+  try {
+    const res = await fetch(`${cfg.url}/api/inbox?token=${encodeURIComponent(cfg.token)}`, { cache: 'no-store' });
+    if (res.status === 401) throw new Error('the server rejected that token');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const incoming = data.messages || [];
+    const known = new Set(state.inbox.map(i => i.serverId).filter(Boolean));
+    let added = 0;
+    incoming.forEach(m => {
+      if (known.has(m.id)) return;
+      state.inbox.push({
+        id: 's' + m.id,
+        serverId: m.id,
+        threadId: m.thread_id,
+        platform: m.platform === 'instagram' ? 'Instagram' : m.platform === 'threads' ? 'Threads' : m.platform === 'whatsapp' ? 'WhatsApp' : m.platform,
+        who: m.who || '',
+        text: m.text || '',
+        at: m.at,
+        status: m.status === 'handled' ? 'handled' : 'new',
+        live: true
+      });
+      added++;
+    });
+    state.inbox.sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
+    save();
+    renderInbox();
+    serverStatus(`${added} new message${added === 1 ? '' : 's'} pulled. ${incoming.length - added} already here.`, 'banner');
+  } catch (err) {
+    serverStatus('Pull failed: ' + err.message, 'crisis-box');
+  }
+}
+
+async function inboxSendOnServer(id, replyId) {
+  const item = state.inbox.find(i => i.id === id);
+  const reply = INBOX_REPLIES.find(r => r.id === replyId);
+  if (!item || !reply) return;
+  const cfg = serverConfig();
+  if (!cfg.url || !cfg.token) return toast('Connect the server first.');
+  if (!item.threadId) return toast('No thread id on this one — reply from the app itself.');
+  if (!confirm('Send this reply now? It goes out as you, immediately.')) return;
+  try {
+    const res = await fetch(`${cfg.url}/api/reply?token=${encodeURIComponent(cfg.token)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ platform: String(item.platform).toLowerCase(), thread_id: item.threadId, text: reply.text })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.ok === false) throw new Error(data.error || ('HTTP ' + res.status));
+    item.status = 'handled';
+    save();
+    renderInbox();
+    toast('Sent. Marked handled.');
+  } catch (err) {
+    toast('Not sent: ' + err.message);
+  }
 }
 
 // Sends the day to GitHub, which calls Postiz. The key never comes near this page.
