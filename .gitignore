@@ -3,3 +3,4 @@
 __pycache__/
 *.pyc
 output_pack/
+server/inbox.db
