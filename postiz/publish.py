@@ -31,6 +31,11 @@ VOICE = ROOT / "telos_voice.json"
 
 MEDIA_PLATFORMS = ("instagram", "youtube", "tiktok", "pinterest", "dribbble")
 
+# postiz/upload.py sits next to this file; running `python3 postiz/publish.py` puts that
+# directory on sys.path, but importing this module from elsewhere does not, so be explicit.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from upload import upload_one  # noqa: E402
+
 # Postiz Cloud. A self-hosted instance is https://your-host/api — the only value that
 # ever needs setting, which is why the workflow keeps it optional and asks for the key.
 DEFAULT_URL = "https://api.postiz.com"
@@ -162,17 +167,30 @@ def settings_for(platform: str) -> dict:
     return {"__type": platform}
 
 
-def build_payload(day: dict, bank: dict, when: str, kind: str, picked: list[dict], images: list[str]) -> dict:
+def build_payload(day: dict, bank: dict, when: str, kind: str, picked: list[dict],
+                  images: list[str], media: list[dict] | None = None) -> dict:
+    """Postiz references uploaded media by id and path, never by URL.
+
+    `media` is what /upload returned. `images` stays for the URL-shaped case, which Postiz
+    accepts for some platforms but silently drops for others — the reason a post can look
+    scheduled and go out with no picture.
+    """
     text = caption_for(day)
+    attachments = [{"id": m["id"], "path": m["path"]} for m in (media or [])]
+    if not attachments:
+        attachments = [{"id": f"img{i}", "path": url} for i, url in enumerate(images)]
     posts = []
     for ch in picked:
         platform = platform_of(ch)
         settings = settings_for(platform)
+        title = str(day.get("tale", {}).get("title") or day.get("topic"))
         if platform == "youtube":
-            settings["title"] = str(day.get("tale", {}).get("title") or day.get("topic"))[:95]
+            settings["title"] = title[:95]
+        elif platform in ("tiktok", "instagram"):
+            settings.setdefault("title", title[:95])
         posts.append({
             "integration": {"id": ch.get("id")},
-            "value": [{"content": text, "image": [{"id": f"img{i}", "path": url} for i, url in enumerate(images)]}],
+            "value": [{"content": text, "image": attachments}],
             "settings": settings,
         })
     return {"type": kind, "date": when, "shortLink": False, "tags": [], "posts": posts}
@@ -184,6 +202,8 @@ def main() -> None:
     parser.add_argument("--date", default=None, help="YYYY-MM-DD, alternative to --day")
     parser.add_argument("--type", default="draft", choices=["draft", "schedule", "now"])
     parser.add_argument("--images", default="", help="comma-separated public URLs of the rendered slides")
+    parser.add_argument("--media", default="",
+                        help="comma-separated local files to upload first, then attach (the episode-12 flow)")
     parser.add_argument("--channels", default="", help="comma-separated platform names to use; default all safe ones")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
@@ -192,13 +212,27 @@ def main() -> None:
     day = pick_day(bank, args.day, args.date)
     when = schedule_iso(bank, day, args.date, "carousel")
     images = [u.strip() for u in args.images.split(",") if u.strip()]
+    media_sources = [m.strip() for m in args.media.split(",") if m.strip()]
 
     print(f"Day {day['day']}: {day['topic']}")
     print(f"When: {when}  ·  type: {args.type}")
 
+    media: list[dict] = []
+    for source in media_sources:
+        try:
+            uploaded = upload_one(source, dry_run=args.dry_run)
+        except SystemExit:
+            raise
+        except Exception as err:  # noqa: BLE001
+            sys.exit(f"Upload failed for {source}: {err}")
+        media.append(uploaded)
+        size = (f"{uploaded['bytes']} bytes" if uploaded.get("bytes", 0) < 1024
+                else f"{uploaded['bytes']/1024:.0f} KB") if uploaded.get("bytes") else "not sent"
+        print(f"media: {uploaded['name']} → id {uploaded['id']} ({size})")
+
     if args.dry_run:
         picked = [{"id": "dry-integration", "identifier": "threads"}]
-        payload = build_payload(day, bank, when, args.type, picked, images)
+        payload = build_payload(day, bank, when, args.type, picked, images, media)
         print("\n--- payload (nothing sent) ---")
         print(json.dumps(payload, indent=2, ensure_ascii=False))
         return
@@ -210,8 +244,8 @@ def main() -> None:
         name = str(ch.get("name") or platform or ch.get("id"))
         if wanted and platform.lower() not in wanted and name.lower() not in wanted:
             continue
-        if any(platform.lower().startswith(m) for m in MEDIA_PLATFORMS) and not images:
-            skipped.append(f"{name} ({platform}) — needs an image or video; none was given")
+        if any(platform.lower().startswith(m) for m in MEDIA_PLATFORMS) and not images and not media:
+            skipped.append(f"{name} ({platform}) — needs an image or video; pass --media file.mp4 or --images url")
             continue
         if not platform:
             skipped.append(f"{name} — Postiz did not say which platform this is")
@@ -221,9 +255,9 @@ def main() -> None:
     for line in skipped:
         print(f"skip: {line}")
     if not usable:
-        sys.exit("Nothing to post to. Connect a channel in Postiz, or pass --images for the ones that need media.")
+        sys.exit("Nothing to post to. Connect a channel in Postiz, or pass --media for the ones that need it.")
 
-    payload = build_payload(day, bank, when, args.type, usable, images)
+    payload = build_payload(day, bank, when, args.type, usable, images, media)
     status, body = api("POST", "/posts", payload)
     ok = status in (200, 201)
     print(("✓ " if ok else "✗ ") + f"Postiz answered HTTP {status}")
