@@ -197,7 +197,10 @@ hashtag stuffing in prose.
 reel_voiceover: 85–120 words, spoken English sentences, no brackets, no emoji, no stage
 directions, ends with the educational-only reminder.
 caption: 120–180 words, same language as the post, includes the disclosure and 14416.
-hashtags: 10–14, must include #psychtales, Indian mental-health and topic-specific tags.
+hashtags: 3–5, never more. Instagram capped captions at five hashtags on 18 December 2025
+  and generic tags do not help a post reach Explore. One of the five is #psychtales; each
+  other tag must describe THIS post, not the account. Banned: #reels #explore #instagood
+  #love #photooftheday #viral #trending #fyp. Tags go in the caption, not the first comment.
 dm_funnel.keyword: one calm word, not a hype word. Never promise therapeutic value.
 
 === SELF-CHECK BEFORE RETURNING ===
@@ -426,10 +429,22 @@ def validate_pack(pack: Dict[str, Any]) -> List[str]:
     if DEVANAGARI.search(json.dumps(pack, ensure_ascii=False)):
         issues.append("Devanagari found — Hinglish must be Roman script")
     tags = pack.get("hashtags") or []
-    if not (8 <= len(tags) <= 15):
-        issues.append(f"{len(tags)} hashtags (aim 10–14)")
+    if not (3 <= len(tags) <= 5):
+        issues.append(
+            f"{len(tags)} hashtags (3–5 only; Instagram caps captions at 5 since 18 Dec 2025)"
+        )
     if not any("psychtales" in str(t_).lower() for t_ in tags):
         issues.append("#psychtales missing from hashtags")
+    generic_tags = {
+        "#reels", "#explore", "#instagood", "#love", "#photooftheday", "#viral",
+        "#trending", "#fyp", "#follow", "#like", "#instadaily", "#reelitfeelit",
+    }
+    used_generic = [str(t_).lower() for t_ in tags if str(t_).lower() in generic_tags]
+    if used_generic:
+        issues.append(
+            "generic hashtags that Instagram says do not help and may hurt: "
+            + ", ".join(used_generic)
+        )
     combined = json.dumps(
         {k: pack.get(k) for k in ("caption", "hooks", "slides", "reel_voiceover")},
         ensure_ascii=False,

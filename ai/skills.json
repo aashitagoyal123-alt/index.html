@@ -13,7 +13,8 @@
       "status": "free-now",
       "what": "NousResearch agent that loads skills from ~/.hermes/skills and exposes each as a slash command.",
       "install": "already wired: ai/skills + hermes/psychtales-content",
-      "verdict": "Your writer. Keep."
+      "verdict": "Your writer. Keep.",
+      "url": "https://github.com/NousResearch/hermes-agent"
     },
     {
       "name": "Agent Skills (Addy Osmani)",
@@ -130,7 +131,8 @@
       "status": "needs-server",
       "what": "Node-based image generation.",
       "install": "local, needs a decent GPU",
-      "verdict": "Your laptop will crawl and you do not need AI images for a face-and-voice account. Skip."
+      "verdict": "Your laptop will crawl and you do not need AI images for a face-and-voice account. Skip.",
+      "url": "https://github.com/Comfy-Org/ComfyUI"
     },
     {
       "name": "Google Maps scraper",
@@ -165,14 +167,6 @@
       "verdict": "You are not running a website funnel. Skip until there is one."
     },
     {
-      "name": "Hyperframes",
-      "layer": "unknown-verify",
-      "status": "unverified",
-      "what": "Could not confirm which repo you mean.",
-      "install": "send link",
-      "verdict": "Send the GitHub link and I will classify it in a minute."
-    },
-    {
       "name": "Humaniser (/humaniser)",
       "layer": "skills",
       "status": "free-now",
@@ -197,28 +191,13 @@
       "verdict": "Wired — the router does this over ai/skills.json."
     },
     {
-      "name": "UI UX Pro Max",
-      "layer": "skills",
-      "status": "unverified",
-      "what": "Design-review skill pack.",
-      "install": "send link",
-      "verdict": "Send the repo. Likely harmless and mildly useful."
-    },
-    {
-      "name": "Karpathy skills",
-      "layer": "skills",
-      "status": "unverified",
-      "what": "Community pack attributed to Karpathy-style teaching.",
-      "install": "send link",
-      "verdict": "Send the repo; I will check the licence before it goes in."
-    },
-    {
       "name": "Agent-Reach",
       "layer": "hands",
       "status": "local",
       "what": "MIT CLI + agent skill that reads Twitter/X, Reddit, YouTube transcripts, GitHub, Bilibili, XiaoHongShu, V2EX with one command and JSON output, no API keys.",
       "install": "uv tool install https://github.com/Panniantong/Agent-Reach/releases/latest/download/agent-reach.zip && agent-reach setup",
-      "verdict": "Useful for one thing: YouTube transcripts and GitHub search for research. Do NOT enable the X/Instagram/Facebook channels — they are experimental, they rely on a browser binary that is proprietary and paid for its latest major version, and scraping those platforms is a ToS and account risk. Also: the PyPI package called agent-reach is a different project. Never install from PyPI."
+      "verdict": "Useful for one thing: YouTube transcripts and GitHub search for research. Do NOT enable the X/Instagram/Facebook channels — they are experimental, they rely on a browser binary that is proprietary and paid for its latest major version, and scraping those platforms is a ToS and account risk. Also: the PyPI package called agent-reach is a different project. Never install from PyPI.",
+      "url": "https://github.com/Panniantong/Agent-Reach"
     },
     {
       "name": "no-ai-slop (TovaIsME)",
@@ -234,7 +213,8 @@
       "status": "free-now",
       "what": "Apache-2.0 security scanner for agent skills: prompt injection, data exfiltration, supply chain, excessive agency, 71 patterns.",
       "install": "uv tool install --python 3.13 git+https://github.com/NVIDIA/skillspector.git",
-      "verdict": "This is the gate you were missing. Every third-party skill in your list gets scanned before it goes near your laptop — a skill runs with your permissions. Wired into CI in .github/workflows/scan-skills.yml."
+      "verdict": "This is the gate you were missing. Every third-party skill in your list gets scanned before it goes near your laptop — a skill runs with your permissions. Wired into CI in .github/workflows/scan-skills.yml.",
+      "url": "https://github.com/NVIDIA/SkillSpector"
     },
     {
       "name": "STORM (Stanford)",
@@ -242,7 +222,8 @@
       "status": "needs-key",
       "what": "Research agent that discovers perspectives, asks questions from each, and builds a cited outline. Needs an LLM key and dspy.",
       "install": "git clone https://github.com/stanford-oval/storm (needs an API key to run)",
-      "verdict": "The idea is better than the install. /research implements its perspective-guided question asking on your free brain, with the citation discipline a dissertation needs. Use the original if you ever want a long cited draft and are willing to pay tokens."
+      "verdict": "The idea is better than the install. /research implements its perspective-guided question asking on your free brain, with the citation discipline a dissertation needs. Use the original if you ever want a long cited draft and are willing to pay tokens.",
+      "url": "https://github.com/stanford-oval/storm"
     },
     {
       "name": "Feynman technique (/explain)",
@@ -251,14 +232,6 @@
       "what": "Not a repo — a study method: explain plainly until the exact sentence where you break shows.",
       "install": "built in: ai/skills/explain",
       "verdict": "Wired. This is the one that will get you through supervision: it produces the sentence you cannot yet say."
-    },
-    {
-      "name": "Hallmark / Magpei / Graphifyy / AREA / Ponytail / Scraplying / Hypit / Bang Motion / OpenWhisper / Life Is / Claude animated shorts / Claude security / Hyperframes / UI UX Pro Max / Karpathy skills",
-      "layer": "unknown-verify",
-      "status": "unverified",
-      "what": "These names do not resolve to a single repo I can confirm. Some are likely duplicates of the same idea under different marketing names; some may not be repos at all.",
-      "install": "send links",
-      "verdict": "I will not describe code I have not read. Paste the links and each one gets classified like the rest — including the ones I tell you to skip."
     },
     {
       "name": "LifeOS (Daniel Miessler)",
@@ -322,6 +295,155 @@
       "what": "Open-source React component library (shadcn-style primitives) for building interfaces.",
       "install": "copy components, or npx per their docs",
       "verdict": "A component library, not an AI. Your app is a single HTML file with no build step, deliberately — adding React and a bundler would cost you the 'edit one file, works offline' property that makes it maintainable by me and by you. Skip."
+    },
+    {
+      "name": "OpenWhisper",
+      "layer": "hands",
+      "status": "local",
+      "url": "https://github.com/Knuckles92/OpenWhisper",
+      "what": "Local-first dictation and meeting notes for Windows, macOS and Linux. Runs Whisper, Parakeet, Qwen3-ASR or Cohere models on your own machine, with optional cloud APIs, LAN/Tailscale sharing and MCP. Actively developed, 1,735 commits.",
+      "install": "download the Linux build from Releases (x86_64), pick a LOCAL engine",
+      "verdict": "The answer to the friction I flagged: typing a note on a phone is the reason notes do not get written. Dictate on the laptop, in your words, and the text lands where you paste it. Two conditions: LOCAL engine only — never the Cohere or other cloud API options, because a clinical note must not leave the machine — and dictate into a text box you then paste into the app, not into anything that syncs."
+    },
+    {
+      "name": "Instagram agent skill (Jakeschincariol)",
+      "layer": "skills",
+      "status": "free-now",
+      "url": "https://github.com/Jakeschincariol/instagram-agent-skill",
+      "what": "Thirteen MIT skills with no dependencies: a five-property hook panel, a script-to-beat-sheet timer, a caption linter that renders the feed's truncation window, a humanizer pair, and outlier ranking for a swipe file. The hook scorer is documented honestly — AUC 0.83 separating real hooks from deliberately bad ones, but only 0.56 separating a creator's hits from their misses.",
+      "install": "git clone into ~/.claude/skills/ (or copy the skills/ folders)",
+      "verdict": "The most useful repo on your list for what you actually do. The beat-sheet timer and the caption linter are things I should have built. Install it, and read the hook scorer's own caveat before you trust a score: it is better at spotting a bad hook than at predicting a hit."
+    },
+    {
+      "name": "bang-motion",
+      "layer": "skills",
+      "status": "free-now",
+      "url": "https://github.com/bangtutorial/bang-motion",
+      "what": "Agent skill for browser motion graphics: openers, bumpers, kinetic typography, five explainer styles, output as a single index.html.",
+      "install": "copy the skill folder into ~/.claude/skills/",
+      "verdict": "Pairs with Hyperframes: this one makes a moving opener or a kinetic-typography line in a browser, Hyperframes renders the whole video. Good for slide one of a carousel, or a 3-second hook frame. MIT."
+    },
+    {
+      "name": "Hallmark (Nutlope)",
+      "layer": "skills",
+      "status": "free-now",
+      "url": "https://github.com/Nutlope/hallmark",
+      "what": "Anti-AI-slop design skill for Claude Code, Cursor and Codex. 68k stars.",
+      "install": "clone into your agent's skills dir",
+      "verdict": "Overlaps /no-ai-slop and is better funded. Use either; do not install both and expect two opinions to cancel out."
+    },
+    {
+      "name": "ui-ux-pro-max-skill",
+      "layer": "skills",
+      "status": "free-now",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "what": "Design-intelligence skill for building professional UI across platforms. 161k stars.",
+      "install": "npx skills add (per its README) or clone",
+      "verdict": "Fine for a landing page or a native app. Your app is one HTML file on purpose; this would push it toward a component framework. Low priority."
+    },
+    {
+      "name": "Ponytail",
+      "layer": "skills",
+      "status": "free-now",
+      "url": "https://github.com/DietrichGebert/ponytail",
+      "what": "Makes an agent behave like the laziest senior dev in the room: the best code is code you never wrote. 207k stars.",
+      "install": "copy the skill into your agent's skills dir",
+      "verdict": "Genuinely useful for us, in the opposite direction from everything else on this list: it argues against building. Worth installing so that when you ask for a feature, something in the room asks whether the app needs it."
+    },
+    {
+      "name": "andrej-karpathy-skills",
+      "layer": "skills",
+      "status": "free-now",
+      "url": "https://github.com/multica-ai/andrej-karpathy-skills",
+      "what": "A single CLAUDE.md derived from Karpathy's observations on how LLMs write code badly. 239k stars.",
+      "install": "read it; copy the rules into your agent's config",
+      "verdict": "Read it, do not vendor it: the repo carries no licence, so copying it into a project of yours is legally murky. The content is a page of good sense about agents over-engineering."
+    },
+    {
+      "name": "claude-animated-shorts",
+      "layer": "hands",
+      "status": "local",
+      "url": "https://github.com/mromidev/claude-animated-shorts",
+      "what": "Skill that generates animated story shorts with 2D characters in 3D scenes using three.js and Remotion.",
+      "install": "clone + Node; Remotion renders locally",
+      "verdict": "Skip for you. It produces faceless animated shorts, which is the opposite of a face-and-voice account, and a 3D render pipeline on a laptop is hours per minute. Hyperframes plus bang-motion already covers what you need."
+    },
+    {
+      "name": "Feynman (Companion-Inc)",
+      "layer": "brain",
+      "status": "needs-key",
+      "url": "https://github.com/Companion-Inc/feynman",
+      "what": "Open-source AI research agent: a CLI with /lit for literature review, /deepresearch and /summarize, and citation validation in its evals.",
+      "install": "npm i -g (per README); needs a model provider key",
+      "verdict": "The most dissertation-relevant agent on your list, because a literature review is exactly what a 4th-semester Masters needs next. Needs a key to run, so it is not free-free. If you want it, the honest sequence is: /research by hand first, then this when the reading gets to twenty papers."
+    },
+    {
+      "name": "academic-research-skills",
+      "layer": "skills",
+      "status": "local",
+      "url": "https://github.com/Imbad0202/academic-research-skills",
+      "what": "A suite of academic skills covering research, writing, review, revision and finalisation, with a pipeline skill; 954 commits and frequent releases.",
+      "install": "/plugin marketplace add Imbad0202/academic-research-skills",
+      "verdict": "Legitimate and squarely aimed at your dissertation. Heavy — a whole suite with a plugin pipeline — so install it when the synopsis starts, not now. There is a Codex-native twin (academic-research-skills-codex); pick one, do not install both."
+    },
+    {
+      "name": "academic-research-skills-codex",
+      "layer": "skills",
+      "status": "local",
+      "url": "https://github.com/Imbad0202/academic-research-skills-codex",
+      "what": "The same academic suite, packaged for Codex-native workflows.",
+      "install": "per its README",
+      "verdict": "Only if you end up using Codex rather than Claude Code. Otherwise redundant with the main suite."
+    },
+    {
+      "name": "last30days-skill (mvanhorn)",
+      "layer": "hands",
+      "status": "free-now",
+      "url": "https://github.com/mvanhorn/last30days-skill",
+      "what": "An agentic social search skill that reads Reddit, X, YouTube, TikTok, Hacker News, Polymarket and more.",
+      "install": "copy the skill into your agent's skills dir",
+      "verdict": "Live and fast, and it overlaps Agent-Reach and my /last30days. Caveat that matters for you: what it returns is other people's posts, not evidence. Keep my rule — nothing it finds becomes a number in a published post."
+    },
+    {
+      "name": "Hypit",
+      "layer": "hands",
+      "status": "declined",
+      "url": "https://github.com/hypit-ai/hypit",
+      "what": "Clones a viral video: swaps the face, the words and the b-roll, then ships a hundred variants.",
+      "install": "not installing",
+      "verdict": "Refused, firmly. Face-swapping someone else's video onto yours is deepfake-adjacent, it deletes the one asset your account actually has — your face saying things you believe — and deploying it in mental-health content would be indefensible. This is the clearest no on your list."
+    },
+    {
+      "name": "youtube-automation-agent",
+      "layer": "hands",
+      "status": "declined",
+      "url": "https://github.com/darkzOGx/youtube-automation-agent",
+      "what": "Self-hosted agent that runs a channel end to end: research, script, narration, visuals, SEO, publish after approval, then learn from analytics.",
+      "install": "needs provider keys and a long pipeline",
+      "verdict": "Refused in the honest sense: it would automate the talking. A faceless AI-narrated channel on psychoeducation is exactly the content your supervisors and your audience should distrust. Keep the scheduler, keep your voice."
+    },
+    {
+      "name": "google-maps-scraper (gosom)",
+      "layer": "hands",
+      "status": "declined",
+      "url": "https://github.com/gosom/google-maps-scraper",
+      "what": "Scrapes business listings — phone numbers, websites, ratings — to CSV/JSONL, with a CLI, API and MCP server.",
+      "install": "not installing",
+      "verdict": "Against Google's terms, and lead-scraping is how a trainee gets a reputation before she has a licence. Refused."
+    },
+    {
+      "name": "OpenClaude (Twigpine)",
+      "layer": "brain",
+      "status": "local",
+      "url": "https://github.com/Twigpine/openclaude"
+    },
+    {
+      "name": "no-ai-slop (petergyang)",
+      "layer": "skills",
+      "status": "free-now",
+      "url": "https://github.com/petergyang/no-ai-slop",
+      "what": "Anti-AI-slop skill for writing and design; the TovaIsME repo is a variant of the same idea.",
+      "verdict": "Same family as what I adapted. Use whichever; /no-ai-slop here already carries the patterns."
     }
   ]
 }

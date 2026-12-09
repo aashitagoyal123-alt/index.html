@@ -77,7 +77,7 @@ Write **only** JSON, matching this shape, into `pack.json`:
   ],
   "reel_voiceover": "35–45 seconds of spoken words, ~95–115 words, plain sentences",
   "caption": "120–180 words, includes the disclosure and Tele-MANAS 14416",
-  "hashtags": ["10–14 tags, Indian mental-health + topic specific"]
+  "hashtags": ["3–5 tags, each describing THIS post; #psychtales is one of them"]
 }
 ```
 
@@ -89,7 +89,7 @@ small practice, slide 6 gives words she can borrow, slide 7 is the save + disclo
 
 `factory.py` runs a structural check on every pack and prints `SHAPE PROBLEMS` if it
 fails: 7 slides, headline ≤ 12 words, body ≤ 45, caption 100–240 words, reel 70–150
-words, 10–14 hashtags including `#psychtales`, disclosure and 14416 present, Roman
+words, 3–5 hashtags (Instagram caps captions at 5 since 18 Dec 2025) including `#psychtales`, disclosure and 14416 present, Roman
 script only. A pack that fails still renders — it just tells her, in the report, exactly
 what to fix.
 
