@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lifeos-pwa-v6';   // v6: renamed app, new chat tab
+const CACHE_NAME = 'lifeos-pwa-v7';   // v7: local Ollama in the chat
 const APP_SHELL = [
   './',
   './index.html',
@@ -38,6 +38,10 @@ self.addEventListener('fetch', (event) => {
 
   // Never cache GitHub API calls — always fetch live
   if (url.hostname === 'api.github.com') return;
+
+  // Anything that is not this app is not ours to cache or intercept — the local Ollama
+  // calls in particular must go straight to the machine.
+  if (url.origin !== self.location.origin) return;
 
   // Network-first for HTML so app updates arrive automatically, fallback to offline cache
   if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
