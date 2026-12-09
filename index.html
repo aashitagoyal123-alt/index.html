@@ -311,7 +311,10 @@
             <h2 style="margin:0;font-size:1.32rem;" id="todayDate">Today</h2>
             <p class="muted" id="todaySub" style="margin:4px 0 0;"></p>
           </div>
-          <button type="button" class="btn btn-outline" onclick="showPage('content')">📣 Go to content</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn" onclick="postTodayPiece()">✍️ Post today's piece</button>
+            <button type="button" class="btn btn-outline" onclick="showPage('content')">📣 Go to content</button>
+          </div>
         </div>
         <div id="todayBlocks" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:12px;margin-top:14px;"></div>
       </div>
@@ -852,66 +855,34 @@ ollama run lifeos</pre>
       </div>
 
       <div class="card" id="freeCard" style="border:2px solid var(--accent);">
-        <h3 style="margin-top:0;">🆓 Free auto-publish that actually works</h3>
+        <h3 style="margin-top:0;">✍️ Posting by hand — all five, ₹0, nothing connected</h3>
         <p class="muted" style="margin-top:0;">
-          <strong>Not for all five, and nothing free does five connected networks.</strong> Checked, not guessed: Metricool's free plan excludes LinkedIn and X outright, Buffer's free plan is three channels, Publer's is three accounts. Five networks at ₹0 is <strong>three automated and two cheap</strong>, and both of the cheap ones take seconds once the text is already cut to size.
+          Manual is the right call, and it settles the thing that actually bothered you about every other option: <strong>no account, no OAuth, no third party holding posting access to your channels, no slot limit.</strong> You post to all five. What this page removes is the thinking, not the tapping.
         </p>
-        <div class="table-wrap" style="margin-bottom:12px;">
-          <table>
-            <thead><tr><th>Your network</th><th>How it goes out</th><th>Cost</th></tr></thead>
-            <tbody>
-              <tr><td><strong>Instagram</strong></td><td>Buffer slot 1 — auto-publishes</td><td>₹0</td></tr>
-              <tr><td><strong>YouTube</strong></td><td>Buffer slot 2 — auto-publishes</td><td>₹0</td></tr>
-              <tr><td><strong>LinkedIn</strong></td><td>Buffer slot 3 — auto-publishes</td><td>₹0</td></tr>
-              <tr><td><strong>Threads</strong></td><td>Cross-post from Instagram inside Meta Business Suite, desktop — free, no slot</td><td>₹0</td></tr>
-              <tr><td><strong>X</strong></td><td>Paste the 280-character version the plan now builds for you</td><td>₹0</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="muted" style="margin:0 0 12px;">
-          <strong>Why LinkedIn gets the third slot rather than X:</strong> you have a Job page in this app. Recruiters read LinkedIn. X is the one that costs you nothing to drop — and if you would rather keep X in the queue, swap it into slot 3 and let LinkedIn be the paste.
-        </p>
-        <div class="warn-box" style="border-left-color:var(--accent);background:var(--soft);margin-bottom:12px;">
-          <strong>Set it up once, about ten minutes:</strong>
-          <ol style="margin:6px 0 0;padding-left:20px;line-height:1.7;">
-            <li>buffer.com → sign up free. No card asked for.</li>
-            <li>Connect <strong>Instagram</strong> (a Creator or Business account — a personal one only gets reminders, not auto-posting), <strong>YouTube</strong>, and <strong>LinkedIn</strong>. That is all three slots.</li>
-            <li>In this app: Content plan → open a day → <strong>Copy for Instagram</strong> → paste into Buffer → tick <strong>Buffer queue</strong>. Same day, <em>Copy for X</em> if you are posting there.</li>
-          </ol>
-          <strong>The one limit that matters:</strong> ten scheduled posts per channel at a time. Two pieces a day means five days per channel, so every Wednesday and Saturday you refill to ten and you are covered for the week. The line at the top of the plan counts the next ten days for you.
-          <br><br>
-          <strong>Warning worth having:</strong> if Buffer is already connected to five different social accounts somewhere else, the free plan locks the extras rather than charging you. Nothing breaks, but check the slot count before you connect. There is a lifetime cap of eight channel connections per network, so connect your own accounts, not a test one.
-        </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>If you would rather not use Buffer</th><th>Cost</th><th>What it does</th><th>Catch</th></tr></thead>
+            <thead><tr><th>Network</th><th>What you paste</th><th>Roughly</th></tr></thead>
             <tbody>
-              <tr>
-                <td><strong>Meta Business Suite</strong></td>
-                <td>₹0</td>
-                <td>Schedules Instagram + Facebook, unlimited posts, in advance</td>
-                <td>Instagram must be a <em>professional</em> account (Creator/Business)</td>
-              </tr>
-              <tr>
-                <td><strong>YouTube Studio</strong></td>
-                <td>₹0</td>
-                <td>Schedules Shorts and videos as far ahead as you like</td>
-                <td>Upload has to happen from somewhere — a scheduled upload still starts on your device</td>
-              </tr>
-              <tr>
-                <td><strong>LinkedIn</strong></td>
-                <td>₹0</td>
-                <td>Schedule a post from the composer itself</td>
-                <td>Personal profile only, no analytics on the free side</td>
-              </tr>
+              <tr><td><strong>Instagram</strong> — carousel</td><td><em>Copy for Instagram</em>, plus the slides your phone already has</td><td>2 min</td></tr>
+              <tr><td><strong>YouTube</strong> — the PsychTale</td><td>The reel, and <em>Copy for the tale</em> as the description</td><td>2 min</td></tr>
+              <tr><td><strong>LinkedIn</strong></td><td><em>Copy for LinkedIn</em>, text only</td><td>1 min</td></tr>
+              <tr><td><strong>Threads</strong></td><td><em>Copy for Threads</em></td><td>30 sec</td></tr>
+              <tr><td><strong>X</strong></td><td><em>Copy for X</em> — cut to 280 with the credential line kept</td><td>30 sec</td></tr>
             </tbody>
           </table>
         </div>
-        <div class="warn-box" style="margin:12px 0 0;">
-          <strong>Why I would use Buffer rather than the native apps.</strong> Meta Business Suite and YouTube Studio are free and uncapped too — but that is two tabs, two logins and no shared queue, and you would still be doing it by hand on a Wednesday night after supervision. Buffer is one screen. The trade: it holds posting access to your accounts. It cannot read your DMs into this app, and nothing clinical ever goes near it.
+        <div class="warn-box" style="border-left-color:var(--accent);background:var(--soft);margin:12px 0 0;">
+          <strong>The whole routine, on a Wednesday or Saturday:</strong>
+          <ol style="margin:6px 0 0;padding-left:20px;line-height:1.7;">
+            <li>✅ tap the accent banner on <em>Today</em> → it opens the day that falls on today</li>
+            <li>Copy for each network — the counts next to each button tell you it fits</li>
+            <li>Paste, attach the slides or the reel, post</li>
+            <li>Tick the network in <strong>Where it goes</strong>. The app remembers what you shipped.</li>
+          </ol>
+          <strong>Two pieces a day, five networks, nine minutes</strong> if the media is already rendered. That is the honest number.
         </div>
         <p class="muted" style="margin:10px 0 0;font-size:0.83rem;">
-          Other free queues exist — Metricool's free plan covers more networks on one brand, Publer gives three accounts and a monthly cap. Buffer is the one whose free allowance matches your three channels exactly, which is why it is the recommendation rather than a list.
+          If you ever want a queue instead — Buffer's free plan, three channels, ten posts each. Not now, and not needed. The card below is the paid automation path, kept only so you know it exists.
         </p>
       </div>
 
@@ -4512,6 +4483,35 @@ function setBankStart() {
   toast('Day 1 now falls on ' + bankLabel(bankDate(1)) + '. Nothing already made is affected.');
 }
 
+// Manual means the only friction that matters is finding the piece. One button from Today.
+function bankTodayDayNumber() {
+  if (!contentBankCache || !contentBankCache.days) return 0;
+  const startIso = bankStartIso();
+  const today = todayISTDateStr();
+  const hit = contentBankCache.days.find(d => bankIso(bankDate(d.day, startIso)) === today);
+  return hit ? Number(hit.day) : 0;
+}
+
+function postTodayPiece() {
+  if (!contentBankCache) {
+    showPage('content');
+    toast('The plan is still loading. Try again in a moment.');
+    return;
+  }
+  const day = bankTodayDayNumber();
+  if (!day) {
+    showPage('content');
+    toast('Nothing falls on today. The plan opens on the next piece — or use the date box to jump.');
+    return;
+  }
+  bankOpenDay = day;
+  showPage('content');
+  renderBank();
+  const el = document.getElementById('bankDetail-' + day);
+  if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  toast(`Day ${day} open — copy, paste, post, tick.`);
+}
+
 function bankLabel(dt) {
   return `${BANK_DOW[dt.getDay()]} ${dt.getDate()} ${BANK_MON[dt.getMonth()]}`;
 }
@@ -4680,7 +4680,7 @@ function renderBank() {
       .filter(d => BANK_PLATFORMS.some(pf => bankIsPosted(d.day, pf.id)))
       .length;
     head.innerHTML = `<strong>${done} of ${total} made.</strong> ${esc(nextText)}`
-      + `<br><span class="muted">Handled ahead: <strong>${handledAhead} of the next 10 days</strong> — Buffer's free queue holds ten per channel.</span>`;
+      + `<br><span class="muted">Posted or queued: <strong>${handledAhead} of the next 10 days</strong> — a day counts once any network is ticked.</span>`;
 
     const repo = (state.settings.repo || 'aashitagoyal123-alt/index.html').trim();
     const secretsLink = document.getElementById('postizSecretsLink');
