@@ -4578,6 +4578,7 @@ function bankDetailHtml(d, bank) {
       <button type="button" class="btn btn-outline" onclick="bankCopy(${d.day},'talecaption')">Copy its caption</button>
     </div>`;
   }
+  html += bankClippedWarning(d);
   html += bankNetworkRow(d);
   html += bankPublishRow(d);
   html += `</div>`;
@@ -4723,6 +4724,32 @@ function renderBank() {
     </div>`;
   });
   list.innerHTML = html;
+}
+
+// The 30-day bank was extracted from a PDF and the extraction clipped it: every slide stops
+// at about a hundred characters, mid-sentence. That is invisible until it is on a card, so the
+// day says it out loud instead of letting her find out at posting time.
+function bankClippedSlides(d) {
+  const END = /[.!?")\u201d\u2019]$/;
+  return (d.slides || []).filter(raw => {
+    const body = String(raw).replace(/^Slide \d+:\s*/, '').trim();
+    if (!body) return false;
+    if (/\|/.test(body)) return false;                 // COVER lines carry a "| subtitle" separator
+    if (/^-+$/.test(body)) return false;
+    return !END.test(body);
+  });
+}
+
+function bankClippedWarning(d) {
+  const clipped = bankClippedSlides(d);
+  if (!clipped.length) return '';
+  return `<div class="crisis-box" style="margin-bottom:10px;">
+    <strong>⚠ ${clipped.length} of ${(d.slides || []).length} slides on this day stop mid-sentence.</strong>
+    The bank came out of a PDF extraction that cut every slide at about a hundred characters, so the
+    tail of each one is missing — for example “${esc(clipped[0].replace(/^Slide \d+:\s*/, '').slice(-42))}”.
+    Post it as-is and the last card ends in the middle of a thought. Send the PDF again and this is a
+    one-command rebuild; or write the missing tails yourself as you go, which is about four lines a day.
+  </div>`;
 }
 
 function bankDay(day) {
