@@ -1,4 +1,4 @@
-name: Weekly Review Nudge (Sunday 8:00 AM IST)
+name: Weekly Review Nudge (Saturday 6:00 PM IST)
 
 # Why this exists: the app cannot run while your phone is asleep, and nothing
 # should nag you with fake "insights". This job only opens a plain checklist
@@ -7,7 +7,7 @@ name: Weekly Review Nudge (Sunday 8:00 AM IST)
 
 on:
   schedule:
-    - cron: '30 2 * * 0'   # Sunday 02:30 UTC = 08:00 IST
+    - cron: '30 12 * * 6'  # Saturday 12:30 UTC = 06:00 pm IST — Sunday is off
   workflow_dispatch:
 
 permissions:
@@ -28,7 +28,7 @@ jobs:
             exit 0
           fi
           cat > /tmp/review.md <<'MD'
-          ### 🔁 Your 5-minute weekly loop (Sunday)
+          ### 🔁 Your 5-minute weekly loop (Saturday, before the content window)
 
           This is a nudge, not an analysis. Nothing here is measured, scored, or inferred.
 
