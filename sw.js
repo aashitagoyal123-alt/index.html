@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lifeos-pwa-v8';   // v8: the 30-day bank, cached for offline
+const CACHE_NAME = 'lifeos-pwa-v9';   // v9: the boundary-vs-control carousel deck, cached for offline
 const APP_SHELL = [
   './',
   './index.html',
@@ -6,7 +6,8 @@ const APP_SHELL = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
-  './content/bank.json'
+  './content/bank.json',
+  './boundary-vs-control.html'
 ];
 
 self.addEventListener('install', (event) => {
